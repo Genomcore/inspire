@@ -64,6 +64,9 @@ gates:
     config: .oxlintrc.json
   - literal: thresholds
     config: vitest.config.ts
+  # The `lint` script runs `references/check-schema-names.mjs`: no two DTO classes share a name.
+  - literal: check-schema-names.mjs
+    config: package.json
   # Rejected on measured evidence — see [references/quality-gates.md](references/quality-gates.md). Re-adopting it is a decision,
   # so it must come with an edit here rather than arrive quietly. oxlint accepts the rule
   # under both names, so both are refused.
@@ -297,7 +300,7 @@ writing a disable directive or a cast a lint rule refuses, and before adopting o
 dropping a lint rule.
 
 ## Build & verify
-build: `npm run build` · lint: `npm run lint` (`oxlint`) · format: `npx oxfmt --check` ·
+build: `npm run build` · lint: `npm run lint` (`oxlint`, then `check-schema-names.mjs`) · format: `npx oxfmt --check` ·
 types: `npx tsgo --noEmit` · tests: `npm run test` + `npm run test:e2e` (`vitest run`)
 
 The default toolchain is **oxlint** with `oxlint-tsgolint` for the type-aware rules,
@@ -502,3 +505,6 @@ Deep material, read on demand — never load one whose topic the task does not t
 - [`references/quality-gates.md`](references/quality-gates.md) — the lint,
   coverage and escape-hatch rules with their reasons. Read when creating or changing
   `.oxlintrc.json` or the coverage thresholds, or before suppressing a lint rule.
+- [`references/check-schema-names.mjs`](references/check-schema-names.mjs) — the
+  schema-name check the `lint` script runs ([`references/quality-gates.md`](references/quality-gates.md)). Copy it when the
+  package has none.
