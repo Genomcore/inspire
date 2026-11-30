@@ -16,6 +16,13 @@ action that touches a `draft` entity now fails it (`touched-entity-lifecycle`). 
 each entity it names to `accepted` with `/inspire-domain promote`, and fix what its own
 rules then report as errors, such as an entity with no `id` row (`OS-E2`).
 
+The review also warns on each line of `00_bootstrap/stack.md` that names an action
+outside `## Bindings` (`stack-prose`), and on each face process with no `## Runs`. Both
+are warnings: move a behaviour written in `stack.md` into a face process
+(`/inspire-process create {face}/{process}`), and add `## Runs` to the face processes you
+have. A face process's `## Runs` is read only by an INSPIRE Factory that ships with or
+before this release; an earlier one ignores it.
+
 ### Breaking for existing vaults
 
 - **An `accepted` action may touch only entities at `accepted` or later.**
@@ -27,6 +34,35 @@ rules then report as errors, such as an entity with no `id` row (`OS-E2`).
   `/inspire-domain promote` lists those entities when it moves an action to
   `accepted`. `lifecycle-rules.md`, `format-entity.md` and the review references
   follow.
+
+### Added
+
+- **A face process holds behaviour for the whole application.** Renewing a session,
+  sending the person to sign-in when the session ends and warning before an inactivity
+  limit are face processes, which the face's toolchain builds and tests. A face process
+  may start on a time relative to a store key (``1 minute before store `expiresAt` ``),
+  on a call refused with an error class or code (``a call refused as
+  `unauthenticated` ``), or on the person's inactivity. Its steps may set or clear keys
+  of its face's store, open a screen of its face (`with return` keeps the screen the
+  person was on), show a design-system component, retry the refused call once, and reach
+  `in every tab`. Such a process may link no action. It states `## Runs`: `once per tab`
+  or `once per device`, so a renewal runs in one tab at a time. The forms and a worked
+  example are in `inspire-process`'s `references/face-processes.md`, `process-shape.sh`
+  and `store-coherence.sh` check them, and `derived-contract.md` adds the
+  `{process}/runs` claim, the `DR-P3` refusal and the edges to the store, the screens and
+  the components a face process names. `inspire-code-react` gains a `## Processes` seed:
+  timers from the store, a refused-call listener in `api/`, `navigator.locks` for
+  `once per device`, a `BroadcastChannel` for `in every tab`, and fake timers and
+  stubbed refusals in the tests.
+- **`stack.md` says when its prose is ignored.** `stack-prose.sh` warns on a line outside
+  `## Bindings` that names an action of the KB: no unit reads that prose, so the behaviour
+  it describes is never built. The warning points at `/inspire-process`.
+
+### Changed
+
+- **`## STO4: On error` covers failed loads only, and says so.** A dispatch follows its
+  own `On error` cell. `inspire-store` names a face process as the place for what every
+  refused call does, and lists a face process's store reads and writes beside a screen's.
 
 ## 0.25.0 — 2026-11-26
 
