@@ -144,8 +144,10 @@ of one wire.
   [`keyed-heads.md`](../_references/keyed-heads.md)) makes it a mutation;
   anything else is a query.
 - **Data keys** → MUST be one query hook per key, `use{ActionIdCamelCased}`
-  (`useAuthUserList`), built on TanStack Query (`@tanstack/react-query`, added with the
-  first data key if the project lacks it) unless the project names another query
+  (`useAuthUserList`), built on TanStack Query (`@tanstack/react-query` 5.102.0 or
+  later, added with the first data key if the project lacks it; a unit never changes a
+  version the project already has, because `/inspire:update` raises an older one once)
+  unless the project names another query
   cache, with cache key `['{screen-id}', '{key}']` so a screen binding the same action twice
   stays two independent reads.
 - **Dispatch keys** → MUST be one mutation hook per key, named the same way. The row's
@@ -178,8 +180,14 @@ components reach it through hooks only.
   function from `## Bindings`. Every server key is `staleTime: Infinity`, so it is
   fetched only on its own trigger and on a ``refresh store `k` ``, never again because a
   reader mounts or the window regains focus.
-  - `start-up` → fetched with `queryClient.ensureQueryData`, with the hook's own query
-    function, before the router renders its first route.
+  - `start-up` → fetched with `queryClient.query({ ...options, staleTime: 'static' })`
+    before the router renders its first route. `options` is the object that
+    `useStore{Key}` passes to `useQuery`, built once with `queryOptions` and spread
+    inline in the call (held in a variable first, `'static'` widens to `string` and the
+    call does not type-check). `'static'` holds for that call only: it returns the
+    cached data and fetches only when there is none. The key stays
+    `staleTime: Infinity`, so a ``refresh store `k` `` still fetches it again.
+    `queryClient.ensureQueryData` is deprecated and MUST NOT be used.
   - `first read` → fetched by the first hook that mounts.
   - ``on change of `k` `` → cache key `['store', '{key}', {value of k}]`, `enabled`
     while `k` holds a value, which is the action's input.
