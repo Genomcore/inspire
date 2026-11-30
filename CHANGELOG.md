@@ -17,9 +17,14 @@ each entity it names to `accepted` with `/inspire-domain promote`, and fix what 
 rules then report as errors, such as an entity with no `id` row (`OS-E2`).
 
 In a React project on `@tanstack/react-query` 5.102.0 or later whose face store loads a
-`start-up` key with `queryClient.ensureQueryData`, the update rewrites it to
-`queryClient.query` (Step 12) and runs the face's unit tests; review the changed files
-and commit them with the update. On an older version nothing changes.
+`start-up` key with `queryClient.ensureQueryData`, the update offers to rewrite it to
+`queryClient.query` (the `0.26.0-react-start-up-query` migration) and runs the face's
+unit tests; review the changed files and commit them with the update. On an older
+version nothing changes.
+
+The update now offers each release's one-off change as a migration, and only once: the
+update that crosses its release asks, and a later update does not ask again. A
+migration that was skipped or found nothing to do is not offered again.
 
 The review also warns on each line of `00_bootstrap/stack.md` that names an action
 outside `## Bindings` (`stack-prose`), and on each face process with no `## Runs`. Both
@@ -68,6 +73,18 @@ before this release; an earlier one ignores it.
 - **`## STO4: On error` covers failed loads only, and says so.** A dispatch follows its
   own `On error` cell. `inspire-store` names a face process as the place for what every
   refused call does, and lists a face process's store reads and writes beside a screen's.
+- **`/inspire:update` offers each release's one-off change as a migration.** Before,
+  every release that needed something more than the file merge — the ADR split, the
+  heading-key rewrite, the e2e template database, the React store fixes — added a step
+  to the update skill, and every update ran each step's detection. Each one is now a
+  file of its own, named after the release that introduced it, and `--mode plan` lists
+  in `migrations` only the ones between the project's version and the plugin's. The
+  update reads those files and no other. Every migration asks before it writes, and
+  the React store's `clear` fix, which applied without asking, now asks too, with
+  applying recommended. A migration is offered by the update that crosses its release
+  and not again: skipped, it stays skipped. On a KB still on the layered layout, the
+  ADR split and the heading keys wait, and the update names the file to follow once
+  `/inspire:migrate` is committed.
 
 ### Fixed
 
@@ -81,10 +98,11 @@ before this release; an earlier one ignores it.
   data and fetches only when there is none, as before. That call exists from 5.102.0, the
   version that deprecates the old one, so the seed follows the installed version: on an
   older one it keeps `ensureQueryData`, which that version does not deprecate. Nobody
-  raises the version, so parallel units never edit `package.json` or the lockfile. Step 12
-  of `/inspire:update` rewrites the call in a store built before once the installed
-  version is 5.102.0 or later; it runs on every update, so a project that raises the
-  version later gets it on its next update.
+  raises the version, so parallel units never edit `package.json` or the lockfile. The
+  `0.26.0-react-start-up-query` migration of `/inspire:update` offers to rewrite the
+  call in a store built before when the installed version is 5.102.0 or later. It is
+  offered only by the update that crosses 0.26.0, so a project that raises the version
+  after that update rewrites the call by hand, as `inspire-code-react` § Store says.
 
 ## 0.25.0 — 2026-11-26
 
