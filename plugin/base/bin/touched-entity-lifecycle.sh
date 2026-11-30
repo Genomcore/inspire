@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # .inspire/bin/touched-entity-lifecycle.sh
 #
-# Rule: every action at lifecycle: stable must touch only entities whose
-# own lifecycle is >= accepted. Promotion gating is one-directional:
-# entities promote independently of touching actions, but stabilizing an
-# action requires the entities it touches to be at least accepted.
+# Rule: every action at lifecycle: accepted or stable must touch only
+# entities whose own lifecycle is >= accepted. accepted is the lifecycle
+# INSPIRE Factory builds, and derive reads every entity an action touches:
+# a draft entity's warnings (OS-E2 among them) become a refusal of the
+# action at run time, so review reports the pair before the run.
+# Promotion gating is one-directional: entities promote independently of
+# touching actions, but accepting an action requires the entities it
+# touches to be at least accepted.
 #
 # The touch graph (action ↔ entity) is bipartite by construction —
 # cross-object cycles cannot form, so the gate is a simple per-action
@@ -49,7 +53,10 @@ lifecycle_ge_accepted() {
 while IFS= read -r action; do
   [ -z "$action" ] && continue
   lifecycle="$(sdd_fm_value "$action" '.lifecycle')"
-  [ "$lifecycle" != "stable" ] && continue
+  case "$lifecycle" in
+    accepted|stable) ;;
+    *) continue ;;
+  esac
 
   action_id="$(sdd_fm_value "$action" '.id')"
 
@@ -61,7 +68,7 @@ while IFS= read -r action; do
     target_file="$(sdd_resolve_entity_id "$rid" 2>/dev/null || true)"
     if [ -z "$target_file" ]; then
       sdd_finding "error" "touched-entity-lifecycle" "$action" \
-        "stable action $action_id touches entity $rid but no entity document found at expected path"
+        "$lifecycle action $action_id touches entity $rid but no entity document found at expected path"
       sdd_count_error
       continue
     fi
@@ -69,7 +76,7 @@ while IFS= read -r action; do
     target_lifecycle="$(sdd_fm_value "$target_file" '.lifecycle')"
     if ! lifecycle_ge_accepted "$target_lifecycle"; then
       sdd_finding "error" "touched-entity-lifecycle" "$action" \
-        "stable action $action_id touches entity $rid which is at lifecycle: ${target_lifecycle:-<unset>} (must be at least accepted)"
+        "$lifecycle action $action_id touches entity $rid which is at lifecycle: ${target_lifecycle:-<unset>} (must be at least accepted)"
       sdd_count_error
     fi
   done < <(sdd_entities_touched "$action" | cut -f1 | sort -u)

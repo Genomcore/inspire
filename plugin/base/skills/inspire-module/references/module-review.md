@@ -85,7 +85,7 @@ Run `.inspire/bin/review.sh inspire_kb/01_spec/_modules/{module}/` and incorpora
 findings. The rule set covers:
 - `acyclic-deps` — no cycles or self-loops in the `requires` graph
 - `stable-blockers` — stable actions don't require non-stable targets
-- `touched-entity-lifecycle` — stable actions touch only entities ≥ accepted
+- `touched-entity-lifecycle` — accepted and stable actions touch only entities ≥ accepted
 - `entity-coherence` — per-field type-conflict, unsourced, and orphan-write findings
 
 Render findings via the shared format at

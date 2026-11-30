@@ -1,1 +1,6 @@
-{ "exit": 0, "findings": [] }
+{
+  "exit": 1,
+  "findings": [
+    { "rule": "touched-entity-lifecycle", "severity": "error", "message_substring": "accepted action auth::user::create touches entity auth::user which is at lifecycle: draft" }
+  ]
+}

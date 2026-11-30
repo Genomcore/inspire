@@ -9,7 +9,7 @@ superseded_by: null
 ---
 
 ## Purpose
-Accepted action touching a draft entity — gate does NOT apply at this lifecycle.
+Accepted action touching a draft entity — the gate refuses it: the Factory builds accepted actions.
 
 ## Inputs
 
