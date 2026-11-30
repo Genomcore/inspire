@@ -52,8 +52,8 @@ the target version ships, and emits:
   (the array of paths that actually need a decision, the same union). `--mode update`'s own
   stdout carries the identical `ask` field: whatever a hop asked and no `--take-base`/
   `--take-mine` answered is still listed there once the run is done (Step 3). Also
-  `migrations`: the ids of the update migrations this upgrade crosses, in order
-  (Step 8).
+  `migrations`: the ids of the update migrations to offer, in order — the ones still
+  pending from an earlier update and the ones this upgrade crosses (Step 8).
 - **stderr** — the grouped human report (RUNTIME / KNOWLEDGE BASE / HARNESS / PRODUCT /
   LEFT ALONE). In `--mode update` (never in `--mode plan`, which writes nothing at all)
   the same report is also saved to `.inspire/last-upgrade.log`, overwritten on each run —
@@ -216,7 +216,7 @@ the skills and validators read the specification only from `inspire_kb/01_spec/`
 this update moved nothing in the KB, because it never does. The next step is
 `/inspire:migrate`, after the update is committed. Skip Step 5 and every migration
 that needs the concept KB — they act on `01_spec/` — and run them after the migration
-instead (Step 8 names them).
+instead (they stay pending, and `/inspire:migrate` offers them at its end).
 
 **Wikilinks.** When a warning counts wikilinks in `inspire_kb/`, say that from 0.17.0
 a KB link is a relative Markdown link to the target file, that this update changed no
@@ -294,27 +294,34 @@ report`. What its groups mean is explained at
 A release whose change the merge cannot make — a KB rewrite, a fix to generated
 code — ships an **update migration**: one file,
 `${CLAUDE_PLUGIN_ROOT}/skills/update/migrations/<id>.md`, named after that release.
-The plan's `migrations` array lists the ones this upgrade crosses, in order; read only
+Step 3 stored the ones to offer in `.inspire/migrations-pending`, before it rewrote the
+lock, and its JSON's `migrations` array lists them in order: the ones this upgrade
+crosses, and any an earlier update left unsettled because it was cut off. Read only
 those, one at a time, and never the others. An empty array: skip to Step 9.
 
 For each id:
 
 1. **Read** its file. When its frontmatter says `needs: concept-kb` and the KB is
-   still on the layered layout (Step 4), do not run it: collect it for the report
-   below.
-2. **Detect** as its `## Detect` says. Nothing to do: go on to the next id, and
-   mention it in the report as already in line.
+   still on the layered layout (Step 4), do not run it and do not settle it: it stays
+   pending, and `/inspire:migrate` offers it at its end.
+2. **Detect** as its `## Detect` says. Nothing to do: settle it (below) and go on.
 3. **Offer** as its `## Offer` says, in one `AskUserQuestion`. Every migration asks;
    none writes before the operator's yes.
 4. **Apply** on yes, as its `## Apply` says, through the skill it names. On skip, the
    project stays as the merge left it, and say plainly that no later update offers
-   this migration again: it is tied to the release that introduced it.
+   this migration again.
+5. **Settle** it once it is applied, skipped or had nothing to do, and only then:
 
-Then relay, per migration, whether it was applied, skipped or had nothing to do, and
-the files it changed, which the operator reviews and commits with the rest of the
-update. For each migration held back on a layered KB, name its id and its file's
-absolute path, with `${CLAUDE_PLUGIN_ROOT}` expanded, and say to have an agent follow
-that file once `/inspire:migrate` is committed.
+   ```bash
+   "${CLAUDE_PLUGIN_ROOT}/scripts/migrations.sh" settle --project-root "$(git rev-parse --show-toplevel)" <id>
+   ```
+
+   A migration the session never reached stays pending, and the next update offers
+   it again.
+
+Then relay, per migration, whether it was applied, skipped, had nothing to do or is
+held back for `/inspire:migrate`, and the files it changed, which the operator reviews
+and commits with the rest of the update, `.inspire/migrations-pending` included.
 
 ## Step 9 — The factory's project file
 
@@ -357,7 +364,8 @@ skill waits on it: everything above is what the current release actually does.
 ## Rules
 
 1. **All runtime file operations go through `materialize.sh`.** No copying, hashing
-   or settings editing in prose. The other writes this flow causes are Step 5's and the
+   or settings editing in prose, and the pending migrations change only through
+   `migrations.sh settle`. The other writes this flow causes are Step 5's and the
    migrations' of Step 8; each follows the skill that owns those files, never this one,
    writes only on the operator's yes, relays every file it changed and commits none.
    Content classification is `--mode plan` (`--mode drift-check` is accepted as a

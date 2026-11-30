@@ -28,7 +28,10 @@ repo is both its source and its own marketplace.
     a `title`, an optional `needs: concept-kb` and `## Detect`, `## Offer` and
     `## Apply` sections, which `--mode plan` lists only when the upgrade crosses that
     version, the update reads only then, and every one asks before it writes; a
-    release adds a migration file, never a step to the update skill) and
+    release adds a migration file, never a step to the update skill; a migration
+    waits in the project's `.inspire/migrations-pending`, written before the lock,
+    until it is applied, skipped or found clean, and `/inspire:migrate` offers the
+    `needs: concept-kb` ones at its end, through `plugin/scripts/migrations.sh`) and
     `/inspire:migrate` (moves a KB
     written in the layered layout — `01_adr` … `05_screens` and the surface roster —
     to the concept layout under `inspire_kb/01_spec/`, then, in a second run after

@@ -168,7 +168,31 @@ Tell the operator to commit the conversion:
 git add -A inspire_kb && git commit -m "chore(kb): convert KB links to relative Markdown links (/inspire:migrate)"
 ```
 
-## Step 5 — Review, then narrow
+## Step 5 — The migrations that need the concept KB
+
+Some update migrations rewrite `01_spec/` and wait for it: the ones whose frontmatter
+says `needs: concept-kb`. List them, and the ones still pending:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/scripts/migrations.sh" concept-kb
+"${CLAUDE_PLUGIN_ROOT}/scripts/migrations.sh" pending --project-root "$(git rev-parse --show-toplevel)"
+```
+
+When Step 2 moved the KB in this run, offer **every** id of the first list, whatever
+its version: a layered KB never had any of them. When this run started at Step 4, offer
+only the ids on both lists. Run each one exactly as `/inspire:update` Step 8 does —
+read `${CLAUDE_PLUGIN_ROOT}/skills/update/migrations/<id>.md`, detect, offer in one
+`AskUserQuestion`, apply on yes — and settle it once it is applied, skipped or had
+nothing to do:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/scripts/migrations.sh" settle --project-root "$(git rev-parse --show-toplevel)" <id>
+```
+
+Relay what each one did, and tell the operator to commit the result,
+`.inspire/migrations-pending` included.
+
+## Step 6 — Review, then narrow
 
 ```bash
 .inspire/bin/review.sh inspire_kb
@@ -184,7 +208,7 @@ Expected after a migration, and fine to fix in a later commit:
 Anything else the review reports was already wrong before the migration, or is a
 defect in it: report the second kind.
 
-## Step 6 — The INSPIRE Factory
+## Step 7 — The INSPIRE Factory
 
 Tell the operator what comes next for code already built: INSPIRE Factory 0.16.0 or
 later reads `_migration/id-map.json`, rewrites the screen
