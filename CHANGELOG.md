@@ -39,6 +39,13 @@ are warnings: move a behaviour written in `stack.md` into a face process
 have. A face process's `## Runs` is read only by an INSPIRE Factory that ships with or
 before this release; an earlier one ignores it.
 
+A NestJS project with actions that carry an `actor(…)` precondition gets one
+`guard-owner-missing` warning from `/inspire-domain review`. Name, once, the unit that
+builds `AuthGuard` and `RolesGuard`, on a `**Guard owner:**` line in its
+`inspire-code-nestjs` § Bindings. Naming it moves no fingerprint and rebuilds nothing.
+It orders the build only with an INSPIRE Factory that reads it, which ships with or
+before this release.
+
 ### Breaking for existing vaults
 
 - **An `accepted` action may touch only entities at `accepted` or later.**
@@ -73,6 +80,25 @@ before this release; an earlier one ignores it.
 - **`stack.md` says when its prose is ignored.** `stack-prose.sh` warns on a line outside
   `## Bindings` that names an action of the KB: no unit reads that prose, so the behaviour
   it describes is never built. The warning points at `/inspire-process`.
+- **A guarded action is built after the unit that builds its guard** (0230). The binding
+  profile's `## Bindings` takes a `**Guard owner:**` line, written once for the whole
+  product, naming the one unit that builds the guard code: usually an internal action
+  that resolves the caller and their roles. Every action with an `actor(…)`
+  precondition requires that unit with one ordering edge, and so is built after
+  everything the owner reaches, the session, the users and the memberships included.
+  Its agent applies the guard the owner built instead of stopping on a guard whose
+  inputs do not exist yet. Nothing goes in each action's `requires:`. The line is never
+  hashed, so naming or changing the owner moves no fingerprint. `inspire-code-nestjs`
+  § Bindings says how to write it; `derived-contract.md` § Binding claims states the
+  edge, the `guard_owner` contract field and the `DR-B2` refusal.
+- **`guard-owner.sh` checks the line before a run.** An owner line that names nothing
+  or no unit of the knowledge base, an owner that is itself an action with an
+  `actor(…)` precondition, and two `**Guard owner:**` lines are errors, since INSPIRE
+  Factory refuses every guarded action on each of them. So is an owner whose
+  `requires:` reaches a guarded action, a cycle the planner refuses. Guarded actions
+  with no owner named are one warning, and so is an owner that touches no entity
+  through itself or what it requires, since it then orders nothing the guard reads.
+  `review.sh` runs it.
 
 ### Changed
 
