@@ -2,7 +2,7 @@
 id: 0230-guard-before-its-providers
 title: "0230 — A guarded action is planned before the units its guard reads"
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-30
 reporter: "@djessy.czaplicki"
 closed_by: null
 closed_at: null
@@ -57,64 +57,83 @@ calls another lists it in `requires:`, and the team has added it.
 
 ### Review
 
-- **The planner cannot guess them.** Which units a guard reads depends on how the project
-  designs its auth, so the answer has to be written down once, by the project. Road to 1.0
-  also keeps the planner off the KB: it reads only the inventory's `requires`, and the spec's
-  producer writes them (D-INV-2, D-INV-4).
-- **Listing them in every action's `requires:` is the wrong place.** It is 119 copies of one
-  project-wide rule, against the "no authoring" of § Binding claims and against D-BIND-1: the
-  binding rule is decided once, for the whole product.
-- **The binding rule names them.** `## Bindings` gains a `### Guard providers` table, one
-  row per unit the guard reads or that builds it:
+Revised on 2026-11-30 after a maintainer's review. The first version declared every
+unit the guard reads in a `### Guard providers` table; this one declares only the unit
+that builds the guard.
 
-  | unit | provides |
-  |---|---|
-  | `auth.session` | the session `AuthGuard` reads |
-  | `auth.api_key` | API-key authentication |
-  | `users.user` | the caller |
-  | `users.membership` | the roles `RolesGuard` checks |
-
-  Every action that selects a guard row keyed `actor(` gets an ordering edge to each of those
-  units, with `source: contract`. The planner and `claim_fingerprints` need no change: they
-  already read `requires`.
-- **The table moves no fingerprint.** A binding claim hashes what its test sends and checks
+- **The planner cannot guess it.** Which unit builds the guard depends on how the project
+  designs its auth, so the answer has to be written down once, by the project. Road to
+  1.0 also keeps the planner off the KB: it reads only the inventory's `requires`, and
+  the spec's producer writes them (D-INV-2, D-INV-4).
+- **Listing units in every action's `requires:` is the wrong place.** It is 119 copies of
+  one project-wide rule, against the "no authoring" of § Binding claims and against
+  D-BIND-1: the binding rule is decided once, for the whole product.
+- **Declare the guard's owner, not what it reads.** The binding rule names one unit, on a
+  `**Guard owner:**` line in `## Bindings`: the unit that builds `AuthGuard`, `RolesGuard`
+  and `@Roles`, typically an internal action that resolves the caller and their roles.
+  That unit reaches the session, the API key, the users and their memberships through
+  its own contract, the way an action reaches `audit.entry.record` through its
+  `requires:`. Every guarded action gets one ordering edge to the owner, with
+  `source: contract`. This also answers who builds the guard code, and since it adds a
+  line rather than a table, D-BIND-2 keeps its three tables.
+- **One edge is enough.** The Factory's `orderUnits` places units in levels over every
+  ordering edge, direct or not, so the memberships are always built before the owner and
+  so before every guarded action. The agent can read any code and the KB, so a guard test
+  can create a user with a role without a direct edge to `users.membership`.
+  `claim_fingerprints` only hands out the fingerprints a unit cites, and an action cites
+  only its own claims, so F26's refusal to read `users.membership` was a symptom: the
+  stop came from building the guard before its inputs existed.
+- **Guarded means not public.** The edge goes to every action whose guard is not public,
+  not to every action with an `actor(…)` precondition: if `090-actor-head-without-a-role`
+  adds a head for "signed in, any role", its actions need the owner too. The rule is not
+  "every action that selects a guard row other than `public`", because the shipped seed
+  has no guard rows: its guard rule is prose, so no action selects a row.
+- **The line moves no fingerprint.** A binding claim hashes what its test sends and checks
   (D-BIND-3). The guard test sends a request with and without the role, and that does not
-  change with who provides the guard. So the new table is never hashed, and adding it
-  re-emanates nothing. The published Factory reads only `### Routes`, `### Plurals` and
-  `### Guard`, so it ignores the table.
-- **Cycles.** A provider that is itself a guarded action closes a cycle. The plan checks
-  already refuse a cycle of ordering edges (D-ASM-12). A validator reports it earlier.
-- **The seed cannot fill it.** `inspire-code-nestjs` does not know a project's unit ids, so
-  its seed ships the table empty, with one sentence on what it is for.
-- **Open: who builds `AuthGuard` and `RolesGuard`.** The rule that a unit may not build what
-  another owns only works if the guard code has an owner. The proposal is that the owning
-  unit is a row of the table as well. The answer may be another one, and the acceptance
-  criteria leave room for it.
-- **D-BIND-2 lists three tables.** A fourth one changes that decision, so the design needs
-  the maintainers' agreement before it is built.
+  change with who builds the guard. So the line is never hashed, and adding it
+  re-emanates nothing. The published Factory reads only the tables of `## Bindings`, so
+  it ignores the line.
+- **Cycles.** An owner that is itself a guarded action waits on itself. The plan checks
+  already refuse a cycle of ordering edges (D-ASM-12); a validator reports it earlier.
+- **The seed cannot name it.** `inspire-code-nestjs` does not know a project's unit ids, so
+  its seed says how to write the line and names no owner.
+- **Where `## Bindings` lives.** D-BIND-1 moves `## Bindings` out of the stack skill and
+  into `00_bootstrap/stack.md`, written by `/inspire-config`. Until that lands, the line
+  sits in the stack skill's § Bindings, where the rest of the binding rule is today; it
+  moves with the section when D-BIND-1 is built.
+- **After `B3-entry-points`.** B3 moves exposure, and the guard with it, from the action to
+  its entry point. 0230 still holds then: the edge moves with the guard, from the guarded
+  action to whatever unit applies the guard, and the owner stays the one unit that builds
+  it.
 
 ## Acceptance criteria
 
-- [ ] The maintainers agree where the guard's providers are declared. If it is not a
-      `### Guard providers` table in `## Bindings`, the criteria below follow the chosen
-      form.
-- [ ] `derived-contract.md` § Binding claims states that an action with an `actor(…)`
-      precondition requires, with an ordering edge, every unit the table names, and that
-      the table is never hashed into a binding claim.
-- [ ] `inspire-code-nestjs` § Bindings ships the table empty, says what a row means, and
-      says which unit owns the guard code.
-- [ ] A validator warns when some action has an `actor(…)` precondition and the binding
-      rule names no provider. It reports an error when a provider names no unit of the KB,
-      or is an action with an `actor(…)` precondition. It has fixtures and a row in
+- [ ] The maintainers agree that the binding rule names the guard's owner on a
+      `**Guard owner:**` line in `## Bindings`. If they choose another form, the criteria
+      below follow it.
+- [ ] `derived-contract.md` § Binding claims states that every guarded action (one whose
+      guard is not public) requires the owner with one ordering edge, and that the line
+      is never hashed into a binding claim.
+- [ ] `inspire-code-nestjs` § Bindings says how to name the owner, what the owner builds,
+      and that an action's agent applies the guard instead of building it. The seed names
+      no owner.
+- [ ] A validator warns when some action is guarded and the binding rule names no owner.
+      It reports an error when the owner names no unit of the KB, or is a guarded action,
+      or when `## Bindings` names two owners. It has fixtures and a row in
       `plugin/base/bin/README.md`.
-- [ ] A project with no table derives the same contracts and fingerprints as today.
+- [ ] A project with no `**Guard owner:**` line derives the same contracts and
+      fingerprints as today.
 
 ## Notes
 
 - **Factory.** The edge is added by the deriver, which still lives in the INSPIRE Factory
-  until D-INV-2 moves it into the spec. Its reading of the table, its fixtures and a test
-  that a guarded action's `requires` holds the providers are filed in the Factory's tracker
+  until D-INV-2 moves it into the spec. Its reading of the line, its fixtures and a test
+  that a guarded action's `requires` holds the owner are filed in the Factory's tracker
   when this lands. That release ships before INSPIRE's or with it.
-- **Run length.** Each guarded action waits for the providers, so the plan's critical path
-  grows by their depth, once, at the start of a first build. They are real dependencies.
-  Today the run pays for them with stopped units instead.
+- **Factory prompt.** `prompts/build-unit-task.ts` tells every exposed action to build
+  "route, controller method and guard as part of this unit". Once a project names an
+  owner, it must say to apply the guard the owner builds, and name that unit; only the
+  owner's own task builds the guard code.
+- **Run length.** Each guarded action waits for the owner, so the plan's critical path
+  grows by the owner's depth, once, at the start of a first build. That is a real
+  dependency. Today the run pays for it with stopped units instead.
