@@ -7,7 +7,8 @@ lifecycle: draft
 
 # Bundle: {bundle}
 
-{One paragraph: what this bundle exposes, and to whom.}
+{One paragraph: what this bundle exposes, and to whom. The file is named
+{bundle}.{type}.bundle.md, type one of api · cli · sdk · library.}
 
 ## Actions
 

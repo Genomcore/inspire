@@ -1,5 +1,5 @@
 ---
 id: portal
-bundles: [api]
+bundles: [platform]
 ---
 # Face: portal

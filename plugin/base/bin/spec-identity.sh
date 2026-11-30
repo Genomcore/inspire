@@ -22,6 +22,14 @@
 #               that exist, and its `shell_layout:` a layout that exists; a
 #               bundle declares its `package:` (warning — the Factory cannot plan
 #               its mount test without one).
+#   BUNDLE TYPE — a bundle's file is `{id}.{type}.bundle.md`, type one of api ·
+#               cli · sdk · library, read from the end. A bundle with no type, an
+#               unknown type, or an id that is a type word is an error: the
+#               Factory refuses the run and names it. A project whose backend
+#               renders binding claims (`layer: backend` with `## Bindings`) and
+#               has no `api` bundle is an error too, since every action would be
+#               private (0240-private-actions-get-no-route). `/inspire-face type`
+#               fixes both.
 #
 # Scope: `$1 ∩ 01_spec` for what is reported; the indexes are spec-wide, because a
 # duplicate is not local.
@@ -139,7 +147,7 @@ while IFS= read -r face; do
   while IFS= read -r b; do
     [ -n "$b" ] || continue
     printf '%s\n' "$bundles" | grep -qxF "$b" || \
-      emit "error" "$face" "face uses bundle '$b', which no {bundle}.bundle.md declares"
+      emit "error" "$face" "face uses bundle '$b', which no {bundle}.{type}.bundle.md declares"
   done < <(sdd_fm_list "$face" '.bundles')
   shell_layout="$(sdd_fm_value "$face" '.shell_layout')"
   if [ -n "$shell_layout" ] && [ "$shell_layout" != "null" ]; then
@@ -155,6 +163,37 @@ while IFS= read -r bundle; do
   if [ -z "$pkg" ] || [ "$pkg" = "null" ]; then
     emit "warning" "$bundle" "bundle declares no package: — the package that exposes its actions is recorded nowhere"
   fi
+  btype="$(sdd_bundle_type "$bundle")"
+  bname="$(sdd_bundle_name_id "$bundle")"
+  if [ -z "$btype" ]; then
+    if sdd_is_bundle_type "$bname"; then
+      emit "error" "$bundle" "bundle file names type '$bname' and no id — name it {id}.$bname.bundle.md; /inspire-face type does it"
+    else
+      emit "error" "$bundle" "bundle declares no type — name it $bname.{api|cli|sdk|library}.bundle.md; the Factory refuses a run with an untyped bundle, and /inspire-face type walks every bundle without one"
+    fi
+  elif ! sdd_is_bundle_type "$btype"; then
+    emit "error" "$bundle" "bundle type '$btype' is not one of: $SDD_BUNDLE_TYPES"
+  else
+    bid="$(sdd_artifact_id "$bundle")"
+    if sdd_is_bundle_type "$bid"; then
+      emit "error" "$bundle" "bundle id '$bid' is a type word — the type is read from the end of the file name, so choose another id"
+    elif [ "$bid" != "$bname" ]; then
+      emit "error" "$bundle" "bundle id '$bid' differs from the id its file name gives, '$bname' — rename one of them"
+    fi
+  fi
 done < <(sdd_find_bundles "$SDD_SPEC_ROOT")
+
+# A backend that renders binding claims needs an `api` bundle: only an action that
+# an `api` bundle lists gets a route. Checked on a whole-spec run only.
+if [ "$(sdd_scope_norm "$SCOPE")" = "$(sdd_scope_norm "$SDD_SPEC_ROOT")" ] \
+   && [ -n "$(sdd_binding_profiles)" ]; then
+  has_api=0
+  while IFS= read -r bundle; do
+    [ -n "$bundle" ] || continue
+    [ "$(sdd_bundle_type "$bundle")" = "api" ] && { has_api=1; break; }
+  done < <(sdd_find_bundles "$SDD_SPEC_ROOT")
+  [ "$has_api" = 1 ] || \
+    emit "error" "$SDD_BOOTSTRAP_ROOT/stack.md" "the backend renders binding claims, and no {id}.api.bundle.md lists an action — every action would be private and get no route; the Factory refuses the run. /inspire-face type offers one api bundle per module"
+fi
 
 sdd_exit_with_counters

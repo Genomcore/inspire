@@ -52,7 +52,7 @@ faces_inferred:
     package: apps/admin
     profiles: [react]
     shell: /admin
-    bundles: [api]
+    bundles: [platform]
     evidence: [apps/admin/src]
 bundles_inferred:
   - id: api

@@ -5,7 +5,7 @@ Two file types, authored by `/inspire-face` and by nothing else:
 | Type | File | Where | Id |
 |---|---|---|---|
 | Face | `{face}.face.md` | `inspire_kb/01_spec/_faces/{face}/` | `id:` (`{face}`) |
-| Bundle | `{bundle}.bundle.md` | `inspire_kb/01_spec/_bundles/` | `id:` (`{bundle}`) |
+| Bundle | `{bundle}.{type}.bundle.md` | `inspire_kb/01_spec/_bundles/` | `id:` (`{bundle}`) |
 
 Tools find them by extension, anywhere under `inspire_kb/01_spec/`, and never by
 directory. The set of faces is the set of `*.face.md` files; the set of bundles is
@@ -25,7 +25,7 @@ id: portal
 package: apps/portal
 profiles: [react]
 shell: /portal
-bundles: [api]
+bundles: [platform]
 lifecycle: accepted
 ---
 
@@ -64,7 +64,7 @@ own organisation's data; the back office is a separate face.
   entry, and that entry lists the face in `faces:`: a shell binds its face's
   store and bundles, so one entry cannot be the shell of two faces that bind data.
   `spec-identity.sh` checks that the layout exists.
-- **bundles** — every id names an existing `{bundle}.bundle.md`. A screen of this
+- **bundles** — every id names an existing `{bundle}.{type}.bundle.md`. A screen of this
   face binds only actions these bundles expose (`face-exposure.sh`).
 
 ### Body
@@ -90,17 +90,46 @@ _faces/{face}/
 
 ## Bundle
 
+### File name and type
+
+A bundle's file is `{id}.{type}.bundle.md`, at `_bundles/platform.api.bundle.md` for
+the example below. It is still found by `*.bundle.md`. The type is read from the end
+of the name: the segment before `.bundle.md`.
+
+| type | the bundle is | its actions get |
+|---|---|---|
+| `api` | an API that other systems and the faces call | a route, a dispatch and a guard each |
+| `cli` | a command-line tool | no claim per action |
+| `sdk` | a client library for an API | no claim per action |
+| `library` | a package other code imports | no claim per action |
+
+- **No default type.** A bundle with no type, with a type outside the table, or
+  whose id is a type word (the type would be ambiguous) is a `spec-identity` error,
+  and the INSPIRE Factory refuses the run and names the bundle. `/inspire-face type`
+  fixes each one with the operator.
+- **An action that no `api` bundle lists is private.** It gets a service method,
+  and no route, controller or guard. Other actions and processes call it. One action
+  may sit in several bundles, of any type.
+- **A backend that renders binding claims needs an `api` bundle.** A project whose
+  backend stack skill has `layer: backend` and a `## Bindings` section, and no
+  `api` bundle, is a `spec-identity` error: every action would be private. A
+  project with no such backend may have no bundle at all.
+- **What a change does to built code.** An action that leaves every `api` bundle
+  loses its route, controller and HTTP tests on the next run, and keeps its service
+  method. Changing an `api` bundle's `## Actions` makes the actions that enter or
+  leave it drift. Renaming the file or the id moves no action's claims; a new id renames the bundle's own mount claim.
+
 ### Worked example
 
 ```markdown
 ---
-id: api
+id: platform
 package: apps/api
 profiles: [nestjs]
 lifecycle: accepted
 ---
 
-# Bundle: api
+# Bundle: platform
 
 The platform API. Every face calls it; partners call it with their own keys.
 
@@ -114,12 +143,12 @@ The platform API. Every face calls it; partners call it with their own keys.
 
 | key | form | required | default |
 |---|---|---|---|
-| `id` | kebab slug, unique among bundles, never starting with `_` | yes | — |
+| `id` | kebab slug, unique among bundles, never starting with `_`, never a type word (`api` · `cli` · `sdk` · `library`); the same as the id the file name gives | yes | — |
 | `package` | path relative to `source_root` | yes (`spec-identity.sh` warns without it) | `apps/{id}` |
 | `profiles` | bracketed list of stack profile ids | no | the global `profiles:` in `00_bootstrap/stack.md` |
 | `lifecycle` | `draft` · `accepted` · `stable` · `superseded` | yes | `draft` |
 
-**No version.** The id is `api`, never `api@v1`, and no field carries one. The
+**No version.** The id is `platform`, never `platform@v1`, and no field carries one. The
 specification does not change when a new version of the package is published.
 
 A bundle has no `shell`: it is not something a person navigates.
@@ -136,8 +165,9 @@ A bundle has no `shell`: it is not something a person navigates.
   specification decision, made from the use cases.
 
 **Exposure stays on the action.** An action's route, dispatch and guard come from
-its own bindings. A bundle lists which actions it publishes; it never redefines a
-route or adds a binding.
+the project's binding rule and the action's own id and preconditions. A bundle lists
+which actions it publishes; it never redefines a route or adds a binding. An `api`
+bundle decides only whether its actions have them.
 
 ### Claims
 

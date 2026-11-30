@@ -105,7 +105,7 @@ inspire_kb/
 │   │       ├── _domain/{entity}/   ← {entity}.entity.md and its actions
 │   │       └── _processes/
 │   ├── _bundles/
-│   │   └── {bundle}.bundle.md
+│   │   └── {bundle}.{type}.bundle.md
 │   ├── _faces/
 │   │   └── {face}/
 │   │       ├── {face}.face.md
@@ -154,7 +154,7 @@ never collide with a name the operator chose, and they sort first without number
 | Action | `{entity}.{action}.action.md` | `id:` (`{module}::{entity}::{action}`) | entity | `action.template.md` |
 | ADR (decision) | `{slug}.adr.md` | `adr-{slug}` | project | `adr.template.md` |
 | ADR (rationale) | `{slug}.adr.rationale.md` | `adr-{slug}.rationale` | project | `adr.rationale.template.md` |
-| Bundle | `{bundle}.bundle.md` | `{bundle}` | project | `bundle.template.md` |
+| Bundle | `{bundle}.{type}.bundle.md` | `{bundle}` | project | `bundle.template.md` |
 | Face | `{face}.face.md` | `{face}` | project | `face.template.md` |
 | Screen | `{slug}.screen.md` | `id:` (`{face}.{slug}`, D5) | face | `screen.template.md` |
 | Process | `{process}.process.md` | `id:` (`{scope}.{process}`) | project | `process.template.md` |
@@ -252,28 +252,32 @@ use cases. INSPIRE can suggest a grouping (one bundle per module), but does not 
 it.
 
 ```
+# _bundles/studio.api.bundle.md
 ---
-id: api
+id: studio
 package: apps/studio/api
 profiles: [nestjs]
 ---
-# Bundle: api
+# Bundle: studio
 ## Actions
 - [[studies]] (whole module)
 - [[cases::case::close]]
 ```
 
-A face declares the bundles it uses (`bundles: [api]` in `{face}.face.md`). That gives
+A face declares the bundles it uses (`bundles: [studio]` in `{face}.face.md`). That gives
 a check: **a screen that depends on an action outside its face's bundles is a
 finding.**
 
-Four rules. They are what keeps code that is already built from being rebuilt, so they
+Five rules. They are what keeps code that is already built from being rebuilt, so they
 are not open to trade-off:
 
 - **R1 — Exposure stays on the action.** An action's route, dispatch and guard claims
   (`{action}/binding/route|dispatch|guard`, derived from the stack skill's
   `## Bindings`) neither move to the bundle nor change id. A bundle never redefines a
-  route. Moving them would leave genomics-suite with 778 dangling citations, and no id
+  route. *Amended 2026-11-30 (`0240-private-actions-get-no-route`):* bundle membership
+  decides whether those claims exist. Only an action that an `api` bundle lists has
+  them; every other action is private, a service method that other actions and
+  processes call. The claims keep their ids on the action, so no citation moves. Moving them would leave genomics-suite with 778 dangling citations, and no id
   map can fix that: it would be moving claims between units, not renaming them.
 - **R2 — A bundle that only groups actions has exactly one claim,
   `{bundle}/mount/every-action`.** It is an aggregate claim on the model of the shell's
@@ -293,6 +297,14 @@ are not open to trade-off:
   library or a backend for a frontend has code of its own, and its claims describe it.
   The migration never creates one of these.
 - **R4 — A face has no claims of its own.** Its screens do.
+
+- **R5 — A bundle's type is in its file name** (added 2026-11-30). The file is
+  `{id}.{type}.bundle.md`, type `api` · `cli` · `sdk` · `library`, read from the end;
+  an id is never a type word. There is no default type: an untyped bundle is a
+  `spec-identity` error and the Factory refuses the run (`DR-N3`). A backend that
+  renders binding claims with no `api` bundle is refused too (`DR-N4`). A project
+  with no such backend may have no bundle. `/inspire-face type` types the bundles
+  of an existing project one at a time, and offers one `api` bundle per module.
 
 **A bundle has no version in the specification.** Its id is `api`, never `api@v1`, so
 the specification does not change when a new version is published. Detecting that a

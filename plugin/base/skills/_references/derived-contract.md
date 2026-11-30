@@ -23,7 +23,7 @@ directory:
 | `component` | `{name}.component.md` | `data-table` |
 | `pattern` | `{name}.pattern.md` | `filtered-list` |
 | `layout` | `{name}.layout.md` | `collection` · `shell` |
-| `bundle` | `{bundle}.bundle.md` | `api` |
+| `bundle` | `{bundle}.{type}.bundle.md` | `platform` |
 | `process` | `{process}.process.md` | `auth.refresh-tokens` (`{scope}.{process}`) |
 | `store` | `{face}.store.md` | `portal` (its face's id) |
 
@@ -44,8 +44,13 @@ entry carries no identity block at all, and the three catalogs are global, in
 no `module` either: a shared pattern, layout or component belongs to every
 module that instantiates it, so the key is absent rather than guessed.
 
-**A bundle carries no version.** Its id is `api`, never `api@v1`: publishing a
-new version of a bundle changes nothing in the specification.
+**A bundle carries no version.** Its id is `platform`, never `platform@v1`:
+publishing a new version of a bundle changes nothing in the specification.
+
+**A bundle's type is part of its file name, never of its id.** The file is
+`{id}.{type}.bundle.md`, type one of `api` · `cli` · `sdk` · `library`, read from the
+end: `platform.api.bundle.md` is the `api` bundle `platform`. The type decides which
+actions have binding claims (§ Binding claims). A bundle has no default type.
 
 **A face is not a unit.** It has no claims of its own; its screens and its store
 do. A face's file gives its screens their shell and the bundles they may bind.
@@ -515,9 +520,21 @@ built is not built again because its entry now declares what it renders.
 
 ### Binding claims
 
-An action is reachable only through the application its backend profile renders, so
-the profile's `## Bindings` section ([`stack-skills.md`](stack-skills.md)) derives
-three claims per action with no authoring: **the route exists** · **it
+**Only an action that an `api` bundle lists has binding claims.** A bundle lists an
+action by name or by its whole module, and one `api` bundle is enough. Every other
+action is **private**: it carries no binding claims, and its unit builds a service
+method that other actions and processes call, with no route, controller or guard.
+`cli`, `sdk` and `library` bundles give their actions no claim of their own; each
+keeps its one mount claim. Two consequences for built code: an action that leaves
+every `api` bundle loses its binding claims, so the next run removes its route,
+controller and HTTP tests and keeps its service method; and editing an `api`
+bundle's `## Actions` makes the actions that enter or leave it drift, and nothing
+else.
+
+An action that an `api` bundle lists is reachable only through the application its
+backend profile renders, so the profile's `## Bindings` section
+([`stack-skills.md`](stack-skills.md)) derives three claims per such action with no
+authoring: **the route exists** · **it
 dispatches to this action's service method** · **its guard matches the
 `actor(…)` preconditions**. Without them a unit can be satisfied by tests that
 build its service by hand, and the running application never exposes it.
@@ -532,7 +549,8 @@ derived by INSPIRE Factory's deriver.
   skills. Each id reads the skill whose frontmatter `stack:` is that id; an id
   no skill declares is skipped.
   A face's or bundle's own `profiles:` list is not consulted: exposure stays
-  on the action, whichever bundle publishes it.
+  on the action, whichever bundle publishes it. A bundle decides only whether the
+  action has binding claims, by being an `api` bundle that lists it.
 - **The binding profile** is the one profile in that set whose frontmatter says
   `layer: backend` and whose `## Bindings` section is not blank. None: the action
   carries no binding claims. More than one: `DR-B1`.
@@ -673,6 +691,8 @@ this table name the same thing.
 | `DR-C6` | a layout entry declares no `## Geometry` table, or one with no rows: its measurements are the whole of what it owns | touch the entry |
 | `DR-N1` | a bundle declares no `package`, so its mount claim names no application | touch the bundle |
 | `DR-N2` | a bundle's `## Actions` entry resolves to no module or action, or the bundle names no action at all | touch the bundle |
+| `DR-N3` | a bundle's file name declares no type, a type outside `api` · `cli` · `sdk` · `library`, or an id that is a type word. INSPIRE Factory refuses the run and names the bundle, because no action's binding claims can be decided while one bundle's type is unknown | `/inspire-face type` |
+| `DR-N4` | the project has a binding profile and no `api` bundle, so every action would be private. INSPIRE Factory refuses the run | `/inspire-face type` |
 | `DR-P1` | a process's `## Trigger` is absent or empty | touch the process |
 | `DR-P2` | a `## Before` or `## After` entry links no action, or links one already linked in that section | touch the process |
 | `DR-P3` | a process's `## Runs` is neither `once per tab` nor `once per device`, or a process that is not scoped to a face has one | touch the process |

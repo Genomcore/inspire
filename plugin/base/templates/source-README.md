@@ -23,7 +23,7 @@ the knowledge base and de-risked in prototypes, then **realized here**.
 > Template note: this folder starts empty (just this README). Scaffold the
 > production monorepo here — packages/apps, build tooling, and its own tech-stack
 > docs — when the project moves from prototype to build. Packages map onto the
-> `package:` paths each face (`{face}.face.md`) and bundle (`{bundle}.bundle.md`)
+> `package:` paths each face (`{face}.face.md`) and bundle (`{bundle}.{type}.bundle.md`)
 > declares, relative to this root. Faces never import each other directly, and
 > sharing flows through bundles and the design system instead. See
 > [`.claude/skills/_references/face-scope.md`](../.claude/skills/_references/face-scope.md)

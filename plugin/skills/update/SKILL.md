@@ -410,6 +410,18 @@ step is what brings the code to the rule.
 4. **Relay** the changed files, which store keys had the loop, and that the operator
    reviews and commits them with the rest of the update.
 
+## Step 13 — Bundle types
+
+A bundle's file is now `{id}.{type}.bundle.md`, type `api`, `cli`, `sdk` or `library`,
+with no default, and only an action that an `api` bundle lists gets a route. A
+backend that renders binding claims needs at least one `api` bundle. Run
+`.inspire/bin/spec-identity.sh` and count its bundle-type findings: bundles with no
+type, an unknown type or an id that is a type word, and the missing `api` bundle.
+When there are any, say how many, say that the INSPIRE Factory refuses a run until
+they are fixed, and offer — never run unprompted — `/inspire-face type`, which walks
+them one at a time with the operator. The KB is the operator's, so this update renames
+and writes no bundle.
+
 ## What this skill is, and what is missing from it
 
 Update has two halves, and only one of them can be a script:
