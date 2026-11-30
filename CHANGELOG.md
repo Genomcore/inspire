@@ -115,7 +115,10 @@ before this release; an earlier one ignores it.
   `0.26.0-react-start-up-query` migration of `/inspire:update` offers to rewrite the
   call in a store built before when the installed version is 5.102.0 or later. It is
   offered only by the update that crosses 0.26.0, so a project that raises the version
-  after that update rewrites the call by hand, as `inspire-code-react` § Store says.
+  after that update rewrites the call by hand: each `ensureQueryData` that loads a
+  `start-up` key becomes `queryClient.query({ ...options, staleTime: 'static' })`. An
+  update run before the dependencies are installed cannot read the version, and keeps
+  the migration pending for the next one.
 
 ## 0.25.0 — 2026-11-26
 
