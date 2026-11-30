@@ -1,10 +1,10 @@
 ---
-id: api
+id: platform
 package: apps/api
 lifecycle: accepted
 ---
 
-# Bundle: api
+# Bundle: platform
 
 The session actions every face of the project calls.
 
