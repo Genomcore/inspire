@@ -37,10 +37,15 @@ check "update skill: names the legitimate no-lock pre-0.3 case" \
   "grep -qi 'may legitimately have no lock' '$US_FLAT'"
 check "update skill: warns that redirecting to init is the closed loop" \
   "grep -qi 'closed loop' '$US_FLAT'"
-check "update skill: brings an old React store's clear to the rule" \
-  "grep -q '## Step 12 — The store' '$US_FLAT' && grep -q 'removeQueries' '$US_FLAT' && grep -q 'staleTime: Infinity' '$US_FLAT'"
-check "update skill: the store step applies without asking and commits nothing" \
-  "grep -q 'Step 12 writes without asking' '$US_FLAT' && grep -q 'commits none' '$US_FLAT'"
+check "update skill: reads only the migrations the plan lists" \
+  "grep -q '## Step 8 — Migrations' '$US_FLAT' && grep -q 'read only those, one at a time, and never the others' '$US_FLAT'"
+check "update skill: every migration asks, and a skipped one is not offered again" \
+  "grep -q 'Every migration asks; none writes before the operator' '$US_FLAT' && grep -q 'no later update offers this migration again' '$US_FLAT'"
+check "update skill: a layered KB holds back the migrations that need the concept KB" \
+  "grep -q 'needs: concept-kb' '$US_FLAT' && grep -q 'once \`/inspire:migrate\` is committed' '$US_FLAT'"
+check "update skill: the writes it causes commit nothing" "grep -q 'commits none' '$US_FLAT'"
+check "update skill: no one-off release step is left in its body" \
+  "! grep -q 'removeQueries' '$US_FLAT' && ! grep -q 'heading-keys.sh' '$US_FLAT' && ! grep -q 'adr-split.sh' '$US_FLAT'"
 rm -f "$US_FLAT"
 
 summary

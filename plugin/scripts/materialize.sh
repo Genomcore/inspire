@@ -35,6 +35,8 @@
 # --mode plan is read-only: it detects the project's version, verifies its
 # layout, enumerates the hop chain in RECORD mode, classifies content and
 # reports the result — a JSON summary on stdout, a grouped report on stderr.
+# The summary also lists the update migrations the upgrade crosses
+# (lib/migrations.sh), which /inspire:update offers after the merge.
 # It writes nothing to the project. `drift-check` is accepted as a deprecated
 # alias for it.
 #
@@ -50,6 +52,7 @@ SCRIPT_DIR="$(cd -P "$(dirname "$0")" && pwd -P)"
 . "$SCRIPT_DIR/lib/manifest.sh"
 . "$SCRIPT_DIR/lib/hop-ops.sh"
 . "$SCRIPT_DIR/lib/chain.sh"
+. "$SCRIPT_DIR/lib/migrations.sh"
 . "$SCRIPT_DIR/lib/merge.sh"
 . "$SCRIPT_DIR/lib/report.sh"
 
@@ -972,14 +975,17 @@ run_plan() {
   ask_json="$(_ask_paths "$HOP_JOURNAL" "$verdicts" \
     | jq -R -s 'split("\n")|map(select(length>0))')"
 
-  local counts_json
+  local counts_json migrations_json
   counts_json="$(_counts_json "$HOP_JOURNAL" "$verdicts")"
+  migrations_json="$(migrations_between "$PLUGIN_ROOT" "$src" "$target" \
+    | jq -R -s 'split("\n")|map(select(length>0))')"
 
   jq -n \
     --arg src "$src" --arg tgt "$target" --arg sc "$score" --arg ly "$layout" \
     --argjson chain "$chain_json" --argjson ask "$ask_json" --argjson counts "$counts_json" \
+    --argjson migrations "$migrations_json" \
     '{mode:"plan", source_version:$src, target_version:$tgt, score:($sc|tonumber),
-      layout:$ly, chain:$chain, verdicts:$counts, ask:$ask}'
+      layout:$ly, chain:$chain, verdicts:$counts, ask:$ask, migrations:$migrations}'
 
   rm -f "$verdicts" "$HOP_JOURNAL"
 }

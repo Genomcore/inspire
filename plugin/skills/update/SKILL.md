@@ -51,7 +51,9 @@ the target version ships, and emits:
   stream, the same union the stderr footer counts, never a classify-only tally), and `ask`
   (the array of paths that actually need a decision, the same union). `--mode update`'s own
   stdout carries the identical `ask` field: whatever a hop asked and no `--take-base`/
-  `--take-mine` answered is still listed there once the run is done (Step 3).
+  `--take-mine` answered is still listed there once the run is done (Step 3). Also
+  `migrations`: the ids of the update migrations this upgrade crosses, in order
+  (Step 8).
 - **stderr** — the grouped human report (RUNTIME / KNOWLEDGE BASE / HARNESS / PRODUCT /
   LEFT ALONE). In `--mode update` (never in `--mode plan`, which writes nothing at all)
   the same report is also saved to `.inspire/last-upgrade.log`, overwritten on each run —
@@ -212,8 +214,9 @@ before `/agents` lists it. Then remind the operator to review the git diff and c
 (`01_adr` … `05_screens`), say plainly that the migration is **mandatory**: from 0.15.0
 the skills and validators read the specification only from `inspire_kb/01_spec/`, and
 this update moved nothing in the KB, because it never does. The next step is
-`/inspire:migrate`, after the update is committed. Skip Steps 5, 8 and 9 — they act on
-`01_spec/` — and run them after the migration instead.
+`/inspire:migrate`, after the update is committed. Skip Step 5 and every migration
+that needs the concept KB — they act on `01_spec/` — and run them after the migration
+instead (Step 8 names them).
 
 **Wikilinks.** When a warning counts wikilinks in `inspire_kb/`, say that from 0.17.0
 a KB link is a relative Markdown link to the target file, that this update changed no
@@ -286,69 +289,33 @@ If `.inspire/bin/trust.sh` exists, offer — never run unprompted — `.inspire/
 report`. What its groups mean is explained at
 `.claude/skills/_references/trust-stamps.md`; point there rather than restating it.
 
-## Step 8 — Single-file ADRs
+## Step 8 — Migrations
 
-If `.inspire/bin/adr-split.sh` exists, run `.inspire/bin/adr-split.sh --list`. It writes
-nothing. When it lists files, say how many ADRs are still single files, and offer —
-never run unprompted — `/inspire-adr migrate`, which splits each one into a decision and
-a rationale. The KB is the operator's (`adr-upgrade-path` D10), so the upgrade itself
-never splits them.
+A release whose change the merge cannot make — a KB rewrite, a fix to generated
+code — ships an **update migration**: one file,
+`${CLAUDE_PLUGIN_ROOT}/skills/update/migrations/<id>.md`, named after that release.
+The plan's `migrations` array lists the ones this upgrade crosses, in order; read only
+those, one at a time, and never the others. An empty array: skip to Step 9.
 
-## Step 9 — Heading keys
+For each id:
 
-If `.inspire/bin/heading-keys.sh` exists, run `.inspire/bin/heading-keys.sh --list`. It
-writes nothing. When it lists files, say how many KB artifacts still name their
-sections by the English name (`## Fields`) and **recommend** rewriting them into the
-`{ID}: {label}` shape (`_references/output-language.md`): the KB then has one heading
-shape, the one every skill now writes, and its headings read in `output_language`. Present it as the
-recommended option, not as one of two equal choices. The KB is the operator's
-(`adr-upgrade-path` D10), so rewrite only on their yes:
+1. **Read** its file. When its frontmatter says `needs: concept-kb` and the KB is
+   still on the layered layout (Step 4), do not run it: collect it for the report
+   below.
+2. **Detect** as its `## Detect` says. Nothing to do: go on to the next id, and
+   mention it in the report as already in line.
+3. **Offer** as its `## Offer` says, in one `AskUserQuestion`. Every migration asks;
+   none writes before the operator's yes.
+4. **Apply** on yes, as its `## Apply` says, through the skill it names. On skip, the
+   project stays as the merge left it, and say plainly that no later update offers
+   this migration again: it is tied to the release that introduced it.
 
-1. Run `.inspire/bin/heading-keys.sh`. Each rewritten heading carries its section id,
-   and keeps its label or takes the English name as one: `## Fields` becomes
-   `## ENT4: Fields`.
-2. If `output_language` in `inspire_kb/00_bootstrap/project.md` is not English, translate
-   every English label the script wrote, in the files it reported. Change only the text
-   after `: `. The id stays verbatim.
-3. Run `.inspire/bin/review.sh inspire_kb` and report anything it finds.
+Then relay, per migration, whether it was applied, skipped or had nothing to do, and
+the files it changed, which the operator reviews and commits with the rest of the
+update. For each migration held back on a layered KB, name its id and its file, and
+say to have it followed once `/inspire:migrate` is committed.
 
-The validators still read the English name as its section, so a project that declines
-keeps validating.
-
-## Step 10 — The e2e template database
-
-`inspire-code-nestjs` now names the e2e template database per run
-(§ "Each e2e FILE gets its own database"). A setup written before keeps one fixed
-name, and the shards of its suite, or an INSPIRE Factory phase that runs them at the
-same time, then drop or recreate the template another shard is copying from. This
-step brings that setup to the rule, through the skill that owns it, so the shards
-can run together again.
-
-1. **Detect.** Only when `nestjs` is among the profiles in
-   `inspire_kb/00_bootstrap/stack.md`. Read the e2e `globalSetup` named in each
-   `vitest.e2e.config.ts` under the source root, and the test helpers it calls. A gap
-   is a template database whose name is a fixed string: a constant, or a literal in the
-   `CREATE DATABASE` or `DROP DATABASE` that builds it, with no per-run part. A name
-   with a random or per-run part, or no template at all, is no gap: skip to Step 11.
-2. **Ask once**, in one `AskUserQuestion`: name each file and the fixed name, say what
-   breaks (shards of the suite that run at the same time fail creating it, `23505`),
-   and offer **apply the rule** (recommended) or **skip for now**.
-3. **Apply** on yes, following `inspire-code-nestjs` § "Each e2e FILE gets its own
-   database": the `globalSetup` names the template with a random suffix, hands the name
-   to the files with Vitest's `project.provide` and `inject`, and its teardown drops
-   only that template. Change nothing else in the test code.
-4. **Verify.** Run the e2e suite as `stack.md`'s `## Build & verify` says, with its
-   test infrastructure up. When it cannot run here, say the change is unverified, give
-   the command, and leave the change for the operator to run first.
-5. **Relay** the changed files, and that the operator reviews and commits them with
-   the rest of the update. When `.inspire/emanate.yml` runs this suite's shards in a
-   phase each, say that they can run together again: Step 11's `/inspire-config init`
-   proposes it.
-
-**Skip for now** leaves the test code as it was, and says so: shards of the suite
-must stay in a phase each, and running this update again offers the change again.
-
-## Step 11 — The factory's project file
+## Step 9 — The factory's project file
 
 If `.inspire/emanate.yml` exists, run `/inspire-config review`. It writes nothing. A new
 release can change how the file is derived (a check's flags, a top-level key), and this
@@ -358,57 +325,6 @@ against the current one and writes only on the operator's yes. Without a factory
 checkout (`INSPIRE_FACTORY_ROOT` unset, or a factory older than 0.18.1), the review says
 *validation pending*: relay it and the warnings it could still check, and go on; never
 stop the update to ask for a path.
-
-## Step 12 — The store's `clear` outcome and `start-up` load
-
-`inspire-code-react` § Store now empties a key with a `clear` outcome by returning
-`null` from its query function, and makes every server key `staleTime: Infinity`. A
-store built before calls `queryClient.removeQueries` instead, and a component that
-still reads the key, such as the shell reading `me`, then fetches it again in an
-endless loop for as long as the failure lasts. § Store also loads a `start-up` key with
-`queryClient.query` on TanStack Query 5.102.0 or later, which deprecates the
-`queryClient.ensureQueryData` a store built before calls, and a type-aware lint refuses
-it. The specification did not change, so INSPIRE Factory builds nothing again: this
-step is what brings the code to the rule.
-
-1. **Detect.** Only when `react` is among the profiles in
-   `inspire_kb/00_bootstrap/stack.md`. Under the source root, outside `node_modules/`,
-   search each face's `src/store/` and every file that imports from it for:
-   - a `removeQueries` call that a `clear` outcome reaches, whether it names a
-     `['store', …]` cache key or takes the failing query's key, as a `QueryCache`
-     `onError` that applies the outcomes does;
-   - a `useStore{Key}` query hook without `staleTime: Infinity`;
-   - an `ensureQueryData` call that loads a `start-up` key, when the installed
-     `@tanstack/react-query` (its version in
-     `node_modules/@tanstack/react-query/package.json`, not the range in
-     `package.json`) is 5.102.0 or later. An older version has no `queryClient.query`
-     and does not deprecate the call, so it stays.
-
-   None found: skip the rest of this step.
-2. **Apply**, without asking: the code is generated from the rule, and this is the
-   rule's fix. Follow `inspire-code-react` § Store, and change nothing else:
-   - each `removeQueries` on a store key goes; the key's query function catches a
-     failure whose class has the `clear` outcome (the key's own, or the store's
-     default in `{face}.store.md` `## On error`) and returns `null`, and throws every
-     other class again;
-   - every server key's hook gets `staleTime: Infinity`, and a `start-up` key is
-     loaded with the hook's own query options, so its query function and its `clear`
-     catch are the hook's;
-   - each `ensureQueryData` found above becomes
-     `queryClient.query({ ...options, staleTime: 'static' })`;
-   - a reader that tells the key's empty state by its error, by the missing query or
-     by `undefined` (`isError`, `status === 'error'`, `data === undefined`,
-     `data !== undefined`) takes `null` as empty too (`data == null`,
-     `data != null`), so the screen it shows stays the same;
-   - each key with a `clear` outcome gets the one-request test of
-     `inspire-code-react` `references/testing.md` § Store, in the face's tests.
-3. **Verify.** Run the face's unit tests as `stack.md`'s `## Build & verify` says. A
-   test the change breaks is fixed only when it asserted the old behaviour (a removed
-   query, an error state for a `clear` class); any other failure is reported, and
-   the change is left for the operator to look at. When the tests cannot run here,
-   say the change is unverified and give the command.
-4. **Relay** the changed files, which store keys had the loop, and that the operator
-   reviews and commits them with the rest of the update.
 
 ## What this skill is, and what is missing from it
 
@@ -440,12 +356,11 @@ skill waits on it: everything above is what the current release actually does.
 ## Rules
 
 1. **All runtime file operations go through `materialize.sh`.** No copying, hashing
-   or settings editing in prose. The one KB write this flow causes is Step 5's, and
-   the code writes are Step 10's and Step 12's; each follows the skill that owns those
-   files, never this one. Steps 5 and 10 write on the operator's yes. Step 12 writes
-   without asking, because it only brings generated code to a rule that fixes a defect
-   in it, and it relays every file it changed and commits none. Content classification is `--mode plan` (`--mode drift-check` is
-   accepted as a deprecated alias).
+   or settings editing in prose. The other writes this flow causes are Step 5's and the
+   migrations' of Step 8; each follows the skill that owns those files, never this one,
+   writes only on the operator's yes, relays every file it changed and commits none.
+   Content classification is `--mode plan` (`--mode drift-check` is accepted as a
+   deprecated alias).
 2. **Never silently overwrite an operator's file.** An `ask` row left unresolved defaults
    to keeping the operator's version — doing nothing is how work survives. Only
    `--take-base` moves a conflicted path to the new base version; only a `merge` you write
