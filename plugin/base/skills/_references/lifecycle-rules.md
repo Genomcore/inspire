@@ -7,8 +7,8 @@ Every SDD object — **action descriptor** (`inspire_kb/01_spec/_modules/{module
 | State | Meaning |
 |---|---|
 | `draft` | In design. Free authoring; very few invariants enforced. |
-| `accepted` | Design closed. The contract is being implemented; for entities, the field shape is locked; for screens, the bindings are locked. |
-| `stable` | Implementation locked. For actions, all `requires:` deps and all touched entities must be at least accepted (entities must themselves be ≥ accepted; deps must be stable). For screens, every declared component is `**State:** implemented`. Treated as a release contract. |
+| `accepted` | Design closed. The contract is being implemented; for entities, the field shape is locked; for screens, the bindings are locked. For actions, every touched entity must be at least accepted, because the INSPIRE Factory builds accepted actions. |
+| `stable` | Implementation locked. For actions, all `requires:` deps must be stable, and touched entities stay at least accepted, as from `accepted` on. For screens, every declared component is `**State:** implemented`. Treated as a release contract. |
 | `superseded` | Escape hatch. The object exists for backward reference but is no longer authoritative; carries a `superseded_by:` pointer. |
 
 ## State diagram
@@ -58,7 +58,7 @@ The quality gate (D24) — rule families across three severity tiers, plus the s
 | `entity-datastore` (datastore-missing, datastore-undeclared, datastore-default-undeclared, datastore-unserved, embedded-parent-missing, embedded-chain, embedded-datastore, embedded-constraint) | error | error | error | error |
 | `entity-datastore` (reference-crosses-datastore, embedded-reference) | warning | warning | warning | warning |
 | `stable-blockers` (`requires:` deps must be stable) | exempt | exempt | error | exempt |
-| `touched-entity-lifecycle` (touched entities must be ≥ accepted) | exempt | exempt | error | exempt |
+| `touched-entity-lifecycle` (touched entities must be ≥ accepted) | exempt | error | error | exempt |
 
 `sections-present` splits its severity by **artifact type**, because two of the
 types it checks carry no `lifecycle:` field at all: a use-case file and an ADR have
@@ -162,8 +162,8 @@ Each object kind is promoted by the skill that owns it — `/inspire-domain prom
 
 `/inspire-domain promote {id}` confirms the target state, then re-runs the gates that would apply at that state. If any error finding is emitted, the promotion is refused — operator fixes, then retries.
 
-- `draft → accepted` — confirm explicitly; the mechanical and coherence tiers already applied at draft, so promotion is a contract-locking act.
-- `accepted → stable` — run stable-blockers + touched-entity-lifecycle; refuse if any `requires` target is not yet stable, or any touched entity is below `accepted`. The two gates are **one-directional**: stable actions need their `requires:` deps at `stable` and their touched entities at ≥ `accepted`. Entities promote independently; the bipartite touch graph means stabilising an entity never has consumer-side preconditions. An INSPIRE Factory run **does not walk this transition at all**: it never writes the knowledge base, so what it built is recorded by its release branch and by the tests citing each claim's fingerprint. `stable` therefore keeps its meaning as the operator's spec-level statement about a contract.
+- `draft → accepted` — confirm explicitly, then run touched-entity-lifecycle; refuse if any touched entity is below `accepted`, and list those entities so the operator promotes them first. The INSPIRE Factory builds accepted actions, and its derive refuses an action whose touched entity fails a rule that is only a warning on a draft (an entity with no `id` row, `OS-E2`, for one). The mechanical and coherence tiers already applied at draft, so the rest of the promotion is a contract-locking act.
+- `accepted → stable` — run stable-blockers + touched-entity-lifecycle; refuse if any `requires` target is not yet stable, or any touched entity is below `accepted`. The two gates are **one-directional**: stable actions need their `requires:` deps at `stable`, and accepted and stable actions need their touched entities at ≥ `accepted`. Entities promote independently; the bipartite touch graph means stabilising an entity never has consumer-side preconditions. An INSPIRE Factory run **does not walk this transition at all**: it never writes the knowledge base, so what it built is recorded by its release branch and by the tests citing each claim's fingerprint. `stable` therefore keeps its meaning as the operator's spec-level statement about a contract.
 - `stable → accepted` (regression) — confirm explicitly; no gates rerun (the contract is loosening, not tightening).
 - `accepted → draft` (regression) — confirm explicitly; no gates rerun (drafts are permissive).
 - `{any} → superseded` — confirm explicitly; require `superseded_by` to point to an existing action; do not rerun other gates (the descriptor is being archived, not promoted).
