@@ -152,8 +152,8 @@ that builds the guard.
 - **Measure it.** Repeat the Genomics Studio run (119 guarded actions, the usual
   concurrency) with both releases. Record the units stopped by `claim_fingerprints`,
   the run's length, the owner's and `users.membership`'s level in the plan, and the
-  turns per guarded unit. The run summary counts the units `claim_fingerprints`
-  stopped, so the next run shows whether F26 is gone.
+  turns per guarded unit. The Factory's run summary should also count the units
+  `claim_fingerprints` stopped, so every later run shows whether F26 is back.
 - **Run length.** Each guarded action waits for the owner, so the plan's critical path
   grows by the owner's depth, once, at the start of a first build. That is a real
   dependency. Today the run pays for it with stopped units instead.
