@@ -312,8 +312,9 @@ For each id:
 
 Then relay, per migration, whether it was applied, skipped or had nothing to do, and
 the files it changed, which the operator reviews and commits with the rest of the
-update. For each migration held back on a layered KB, name its id and its file, and
-say to have it followed once `/inspire:migrate` is committed.
+update. For each migration held back on a layered KB, name its id and its file's
+absolute path, with `${CLAUDE_PLUGIN_ROOT}` expanded, and say to have an agent follow
+that file once `/inspire:migrate` is committed.
 
 ## Step 9 — The factory's project file
 
