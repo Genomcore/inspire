@@ -11,11 +11,11 @@ the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 
 ## 0.26.0 — 2026-11-30
 
-Upgrade with `/inspire:update`. In a React project whose face store loads a `start-up`
-key with `queryClient.ensureQueryData`, the update rewrites it to `queryClient.query`
-(Step 12), raising `@tanstack/react-query` to 5.102.0 first when the installed version
-is older, and runs the face's unit tests; review the changed files, `package.json` and
-the lockfile included, and commit them with the update.
+Upgrade with `/inspire:update`. In a React project on `@tanstack/react-query` 5.102.0 or
+later whose face store loads a `start-up` key with `queryClient.ensureQueryData`, the
+update rewrites it to `queryClient.query` (Step 12) and runs the face's unit tests;
+review the changed files and commit them with the update. On an older version nothing
+changes.
 
 ### Fixed
 
@@ -26,12 +26,13 @@ the lockfile included, and commit them with the update.
   type-aware lint gate (`no-deprecated`) refused the store, so the unit could not
   finish. The seed now loads the key with
   `queryClient.query({ ...options, staleTime: 'static' })`, which returns the cached
-  data and fetches only when there is none, as before, and § Bindings asks for
-  `@tanstack/react-query` 5.102.0 or later. A unit never changes a version the project
-  already has, so parallel units do not each edit `package.json` and the lockfile:
-  Step 12 of `/inspire:update` raises an older version once, then rewrites the call in
-  a store built before. Step 12 runs on every update, so a project already on 0.25.0
-  gets it too.
+  data and fetches only when there is none, as before. That call exists from 5.102.0, the
+  version that deprecates the old one, so the seed follows the installed version: on an
+  older one it keeps `ensureQueryData`, which that version does not deprecate. Nobody
+  raises the version, so parallel units never edit `package.json` or the lockfile. Step 12
+  of `/inspire:update` rewrites the call in a store built before once the installed
+  version is 5.102.0 or later; it runs on every update, so a project that raises the
+  version later gets it on its next update.
 
 ## 0.25.0 — 2026-11-26
 
