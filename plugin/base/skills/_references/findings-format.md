@@ -73,7 +73,7 @@ The set of finding types is closed — every rule emits one of these. If a rule 
 | `datastore-unserved` | entity-datastore | The entity's datastore maps to a stack id `profiles:` does not list, or no stack skill with that `stack:` has a `## Persistence` section. |
 | `requires target not found` | stable-blockers | A `requires` entry points to an id not present in the SDD tree. |
 | `stable action requires X which is at lifecycle: Y` | stable-blockers | A stable action lists a non-stable target in `requires`. |
-| `stable action touches entity X which is at lifecycle: Y` | touched-entity-lifecycle | A stable action touches an entity below `accepted`. |
+| `{accepted\|stable} action touches entity X which is at lifecycle: Y` | touched-entity-lifecycle | An accepted or stable action touches an entity below `accepted`. |
 
 ### Lifecycle-progressive (draft → warning, accepted / stable → error, superseded → warning)
 
