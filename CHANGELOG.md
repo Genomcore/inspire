@@ -16,6 +16,11 @@ action that touches a `draft` entity now fails it (`touched-entity-lifecycle`). 
 each entity it names to `accepted` with `/inspire-domain promote`, and fix what its own
 rules then report as errors, such as an entity with no `id` row (`OS-E2`).
 
+In a React project on `@tanstack/react-query` 5.102.0 or later whose face store loads a
+`start-up` key with `queryClient.ensureQueryData`, the update rewrites it to
+`queryClient.query` (Step 12) and runs the face's unit tests; review the changed files
+and commit them with the update. On an older version nothing changes.
+
 The review also warns on each line of `00_bootstrap/stack.md` that names an action
 outside `## Bindings` (`stack-prose`), and on each face process with no `## Runs`. Both
 are warnings: move a behaviour written in `stack.md` into a face process
@@ -63,6 +68,23 @@ before this release; an earlier one ignores it.
 - **`## STO4: On error` covers failed loads only, and says so.** A dispatch follows its
   own `On error` cell. `inspire-store` names a face process as the place for what every
   refused call does, and lists a face process's store reads and writes beside a screen's.
+
+### Fixed
+
+- **A face store no longer loads a `start-up` key with a deprecated call.**
+  `inspire-code-react` § Store, a seed the code follows exactly, prescribed
+  `queryClient.ensureQueryData`, which TanStack Query 5.102.0 deprecates. A project
+  that added `@tanstack/react-query` at its latest version got the deprecation, and a
+  type-aware lint gate (`no-deprecated`) refused the store, so the unit could not
+  finish. The seed now loads the key with
+  `queryClient.query({ ...options, staleTime: 'static' })`, which returns the cached
+  data and fetches only when there is none, as before. That call exists from 5.102.0, the
+  version that deprecates the old one, so the seed follows the installed version: on an
+  older one it keeps `ensureQueryData`, which that version does not deprecate. Nobody
+  raises the version, so parallel units never edit `package.json` or the lockfile. Step 12
+  of `/inspire:update` rewrites the call in a store built before once the installed
+  version is 5.102.0 or later; it runs on every update, so a project that raises the
+  version later gets it on its next update.
 
 ## 0.25.0 — 2026-11-26
 
