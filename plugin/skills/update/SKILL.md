@@ -366,7 +366,7 @@ stop the update to ask for a path.
 store built before calls `queryClient.removeQueries` instead, and a component that
 still reads the key, such as the shell reading `me`, then fetches it again in an
 endless loop for as long as the failure lasts. § Store also loads a `start-up` key with
-`queryClient.query`, because TanStack Query 5.102.0 deprecates the
+`queryClient.query` on TanStack Query 5.102.0 or later, which deprecates the
 `queryClient.ensureQueryData` a store built before calls, and a type-aware lint refuses
 it. The specification did not change, so INSPIRE Factory builds nothing again: this
 step is what brings the code to the rule.
@@ -378,7 +378,11 @@ step is what brings the code to the rule.
      `['store', …]` cache key or takes the failing query's key, as a `QueryCache`
      `onError` that applies the outcomes does;
    - a `useStore{Key}` query hook without `staleTime: Infinity`;
-   - an `ensureQueryData` call that loads a `start-up` key.
+   - an `ensureQueryData` call that loads a `start-up` key, when the installed
+     `@tanstack/react-query` (its version in
+     `node_modules/@tanstack/react-query/package.json`, not the range in
+     `package.json`) is 5.102.0 or later. An older version has no `queryClient.query`
+     and does not deprecate the call, so it stays.
 
    None found: skip the rest of this step.
 2. **Apply**, without asking: the code is generated from the rule, and this is the
@@ -390,14 +394,8 @@ step is what brings the code to the rule.
    - every server key's hook gets `staleTime: Infinity`, and a `start-up` key is
      loaded with the hook's own query options, so its query function and its `clear`
      catch are the hook's;
-   - each `ensureQueryData` that loads a `start-up` key becomes
-     `queryClient.query({ ...options, staleTime: 'static' })`. An installed
-     `@tanstack/react-query` older than 5.102.0 (its version in
-     `node_modules/@tanstack/react-query/package.json`, not the range in
-     `package.json`) has no `queryClient.query`: raise it first, once for the whole
-     project, to `^5.102.0` in each `package.json` that declares it, and refresh the
-     lockfile with the project's package manager. This step is the only place that
-     raises it: a unit never does;
+   - each `ensureQueryData` found above becomes
+     `queryClient.query({ ...options, staleTime: 'static' })`;
    - a reader that tells the key's empty state by its error, by the missing query or
      by `undefined` (`isError`, `status === 'error'`, `data === undefined`,
      `data !== undefined`) takes `null` as empty too (`data == null`,
@@ -409,9 +407,8 @@ step is what brings the code to the rule.
    query, an error state for a `clear` class); any other failure is reported, and
    the change is left for the operator to look at. When the tests cannot run here,
    say the change is unverified and give the command.
-4. **Relay** the changed files, which store keys had the loop, the
-   `@tanstack/react-query` version raised, if any, and that the operator reviews and
-   commits them with the rest of the update.
+4. **Relay** the changed files, which store keys had the loop, and that the operator
+   reviews and commits them with the rest of the update.
 
 ## What this skill is, and what is missing from it
 

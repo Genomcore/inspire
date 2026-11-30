@@ -144,10 +144,8 @@ of one wire.
   [`keyed-heads.md`](../_references/keyed-heads.md)) makes it a mutation;
   anything else is a query.
 - **Data keys** → MUST be one query hook per key, `use{ActionIdCamelCased}`
-  (`useAuthUserList`), built on TanStack Query (`@tanstack/react-query` 5.102.0 or
-  later, added with the first data key if the project lacks it; a unit never changes a
-  version the project already has, because `/inspire:update` raises an older one once)
-  unless the project names another query
+  (`useAuthUserList`), built on TanStack Query (`@tanstack/react-query`, added with the
+  first data key if the project lacks it) unless the project names another query
   cache, with cache key `['{screen-id}', '{key}']` so a screen binding the same action twice
   stays two independent reads.
 - **Dispatch keys** → MUST be one mutation hook per key, named the same way. The row's
@@ -187,7 +185,11 @@ components reach it through hooks only.
     call does not type-check). `'static'` holds for that call only: it returns the
     cached data and fetches only when there is none. The key stays
     `staleTime: Infinity`, so a ``refresh store `k` `` still fetches it again.
-    `queryClient.ensureQueryData` is deprecated and MUST NOT be used.
+    That call needs the installed `@tanstack/react-query` (its version in
+    `node_modules/@tanstack/react-query/package.json`) at 5.102.0 or later, which
+    deprecates `queryClient.ensureQueryData`; there it MUST NOT be used. An older
+    installed version has no `queryClient.query`: load the key with
+    `queryClient.ensureQueryData(options)`, which that version does not deprecate.
   - `first read` → fetched by the first hook that mounts.
   - ``on change of `k` `` → cache key `['store', '{key}', {value of k}]`, `enabled`
     while `k` holds a value, which is the action's input.
