@@ -13,7 +13,7 @@ Bash rule scripts under `.inspire/bin/*.sh` emit findings as **JSON Lines on std
 Fields:
 
 - `severity` — `error` | `warning` | `info`
-- `rule` — short identifier. The quality gate (D24) emits findings under: `lifecycle-valid`, `requires-resolves`, `superseded-by-resolves`, `acyclic-deps`, `component-deps`, `sections-present`, `no-todos`, `action-fields-in-entity`, `entity-coherence`, `entity-datastore`, `stable-blockers`, `touched-entity-lifecycle`, `screen-coherence`, `screen-presentation`, `design-system-coherence`, `field-coverage`, `type-cells`, `rationale-link`, `links-resolve`, `keys-present`, `constraints-mechanics`, `head-referents`, `prose-style`.
+- `rule` — short identifier. The quality gate (D24) emits findings under: `lifecycle-valid`, `requires-resolves`, `superseded-by-resolves`, `acyclic-deps`, `component-deps`, `sections-present`, `no-todos`, `action-fields-in-entity`, `entity-coherence`, `entity-datastore`, `guard-owner`, `stable-blockers`, `touched-entity-lifecycle`, `screen-coherence`, `screen-presentation`, `design-system-coherence`, `field-coverage`, `type-cells`, `rationale-link`, `links-resolve`, `keys-present`, `constraints-mechanics`, `head-referents`, `prose-style`.
 - `target` — path or id the finding applies to (a file path or a `module::entity[::action]` id)
 - `message` — human-readable description prefixed with the finding *type* (e.g. `field-conflict:`, `self-loop detected:`)
 
@@ -70,6 +70,10 @@ The set of finding types is closed — every rule emits one of these. If a rule 
 | `embedded-chain` | entity-datastore | The entity's `embedded_in:` names an entity that is itself embedded. |
 | `embedded-datastore` | entity-datastore | An embedded entity's `datastore:` names a datastore other than its parent's. |
 | `embedded-constraint` | entity-datastore | A field of an embedded entity other than `id` carries `unique` or `immutable`, which no store enforces on one element of an array. |
+| `guard-owner-unknown` | guard-owner | The binding profile's `**Guard owner:**` line names nothing, or a unit the knowledge base does not have. INSPIRE Factory refuses every guarded action (`DR-B2`). |
+| `guard-owner-guarded` | guard-owner | The binding profile's `**Guard owner:**` line names an action with an `actor(…)` precondition, which would be planned after itself. INSPIRE Factory refuses every guarded action (`DR-B2`). |
+| `guard-owner-repeated` | guard-owner | The binding profile's `## Bindings` has more than one `**Guard owner:**` line. One unit builds the guard. |
+| `guard-owner-cycle` | guard-owner | The owner's `requires:`, directly or through other actions, reaches an action with an `actor(…)` precondition, which waits on the owner. INSPIRE Factory refuses the plan (`PR-11`). |
 | `datastore-unserved` | entity-datastore | The entity's datastore maps to a stack id `profiles:` does not list, or no stack skill with that `stack:` has a `## Persistence` section. |
 | `requires target not found` | stable-blockers | A `requires` entry points to an id not present in the SDD tree. |
 | `stable action requires X which is at lifecycle: Y` | stable-blockers | A stable action lists a non-stable target in `requires`. |
@@ -100,6 +104,8 @@ The set of finding types is closed — every rule emits one of these. If a rule 
 |---|---|---|
 | `component used without an edge` | component-deps | A catalog component named in a component's `## CMP1: Structure`, in backticks or by a link, is on neither its `**Components:**` nor its `**Deferred components:**` line. A heuristic, since a name there is not always a use, so a flat warning forever. |
 | `component lists itself` · `component listed on both lines` | component-deps | A component's own entry on one of its lines, which adds no edge, or one component on both lines, which is built first, as `**Components:**` says. |
+| `guard-owner-missing` | guard-owner | Some action in scope has an `actor(…)` precondition, and the binding profile's `## Bindings` has no `**Guard owner:**` line, so the guarded actions are planned without the unit that builds their guard. Reported once, against the profile. |
+| `guard-owner-orders-nothing` | guard-owner | Neither the owner nor any action its `requires:` reaches touches an entity, so nothing the guard reads is built before the guarded actions. |
 | `field-orphan-write` | entity-coherence | Field has at least one `Touch=written` declaration but no `Touch=read` declaration. Writing for no-one. |
 | `type-record-legacy` | type-cells | A nested-row shape written before `list<record>` and `record` existed: rows under a row of any other type (`json`, a project type, a scalar), a dotted row with no parent row, a row named `x[]`, or a dotted name in an entity's `## Fields`. The message names the type or row to use. A flat warning at every lifecycle, so a project that wrote these goes no redder on upgrade. |
 | `reference-crosses-datastore` | entity-datastore | A `references(…)` names an entity in another datastore. No foreign key spans two engines, so the application keeps the reference. |
