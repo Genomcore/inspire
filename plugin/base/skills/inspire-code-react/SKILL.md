@@ -178,8 +178,18 @@ components reach it through hooks only.
   function from `## Bindings`. Every server key is `staleTime: Infinity`, so it is
   fetched only on its own trigger and on a ``refresh store `k` ``, never again because a
   reader mounts or the window regains focus.
-  - `start-up` → fetched with `queryClient.ensureQueryData`, with the hook's own query
-    function, before the router renders its first route.
+  - `start-up` → fetched with `queryClient.query({ ...options, staleTime: 'static' })`
+    before the router renders its first route. `options` is the object that
+    `useStore{Key}` passes to `useQuery`, built once with `queryOptions` and spread
+    inline in the call (held in a variable first, `'static'` widens to `string` and the
+    call does not type-check). `'static'` holds for that call only: it returns the
+    cached data and fetches only when there is none. The key stays
+    `staleTime: Infinity`, so a ``refresh store `k` `` still fetches it again.
+    That call needs the installed `@tanstack/react-query` (its version in
+    `node_modules/@tanstack/react-query/package.json`) at 5.102.0 or later, which
+    deprecates `queryClient.ensureQueryData`; there it MUST NOT be used. An older
+    installed version has no `queryClient.query`: load the key with
+    `queryClient.ensureQueryData(options)`, which that version does not deprecate.
   - `first read` → fetched by the first hook that mounts.
   - ``on change of `k` `` → cache key `['store', '{key}', {value of k}]`, `enabled`
     while `k` holds a value, which is the action's input.
