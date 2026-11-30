@@ -20,7 +20,9 @@
 #              ``set store `k` from param `p` `` in a navigation `Then` name a key
 #              of their face's store; a refresh names a server key and a `Then`
 #              a client key. A shell resolves its face through `faces:`, and one
-#              that frames several faces binds no store.
+#              that frames several faces binds no store. A face process reads the
+#              key its trigger names (``{n} {unit} before store `k` ``) and writes
+#              the keys its steps name (``set store `k` ``, ``clear store `k` ``).
 #   UNREAD   — a key no reader reads and no `on change of` watches is a warning.
 #
 # Severity: lifecycle-progressive by the store's `lifecycle:` for its own rows, by
@@ -249,25 +251,25 @@ store_tokens() {
   }'
 }
 
+need() {
+  local k="$1" use="$2" want="$3"
+  kind="$(key_kind "$face" "$k")"
+  if [ "$have_store" = 0 ]; then
+    [ "$report" = 1 ] && emit "$sev" "$file" "$what $use store key '$k', and face '$face' has no store ($face.store.md)"
+    return
+  fi
+  if [ -z "$kind" ]; then
+    [ "$report" = 1 ] && emit "$sev" "$file" "$what $use store key '$k', which the store of face '$face' does not declare"
+  elif [ -n "$want" ] && [ "$kind" != "$want" ]; then
+    [ "$report" = 1 ] && emit "$sev" "$file" "$what $use store key '$k', which is a $kind key — only a $want key can be"
+  fi
+}
+
 check_reader() {
   local file="$1" face="$2" sev="$3" report="$4" what="$5"
   local key action rest trig ok oe target trigger then k kind
   local have_store=0
   [ -n "$(store_file "$face")" ] && have_store=1
-
-  need() {
-    local k="$1" use="$2" want="$3"
-    kind="$(key_kind "$face" "$k")"
-    if [ "$have_store" = 0 ]; then
-      [ "$report" = 1 ] && emit "$sev" "$file" "$what $use store key '$k', and face '$face' has no store ($face.store.md)"
-      return
-    fi
-    if [ -z "$kind" ]; then
-      [ "$report" = 1 ] && emit "$sev" "$file" "$what $use store key '$k', which the store of face '$face' does not declare"
-    elif [ -n "$want" ] && [ "$kind" != "$want" ]; then
-      [ "$report" = 1 ] && emit "$sev" "$file" "$what $use store key '$k', which is a $kind key — only a $want key can be"
-    fi
-  }
 
   while IFS=$'\t' read -r key action rest; do
     while IFS= read -r k; do
@@ -316,6 +318,36 @@ while IFS= read -r layout; do
   check_reader "$layout" "$faces" "$sev" "$report" "shell"
 done < <(sdd_find_catalog "$SDD_SPEC_ROOT" layouts)
 
+check_process() {
+  local file="$1" face="$2" sev="$3" report="$4" what="process"
+  local k kind trigger steps
+  local have_store=0
+  [ -n "$(store_file "$face")" ] && have_store=1
+  trigger="$(sdd_body_section "$file" "Trigger")"
+  steps="$(sdd_body_section "$file" "Behaviour")"
+
+  while IFS= read -r k; do
+    [ -n "$k" ] || continue
+    printf '%s\t%s\n' "$face" "$k" >> "$READS"
+    need "$k" "starts on" ""
+  done < <(store_tokens "$trigger" '(before|after) store `[^`]+`')
+  while IFS= read -r k; do
+    [ -n "$k" ] && need "$k" "sets" ""
+  done < <(store_tokens "$steps" 'set store `[^`]+`')
+  while IFS= read -r k; do
+    [ -n "$k" ] && need "$k" "clears" ""
+  done < <(store_tokens "$steps" 'clear store `[^`]+`')
+}
+
+while IFS= read -r proc; do
+  [ -n "$proc" ] || continue
+  id="$(sdd_fm_value "$proc" '.id')"
+  face="${id%%.*}"
+  [ -n "$face" ] && [ "$face" != "$id" ] && [ -n "$(face_file "$face")" ] || continue
+  report=0; in_scope "$proc" && report=1
+  check_process "$proc" "$face" "$(sdd_progressive_severity "$(sdd_fm_value "$proc" '.lifecycle')")" "$report"
+done < <(sdd_find_processes "$SDD_SPEC_ROOT")
+
 while IFS= read -r store; do
   [ -n "$store" ] || continue
   check_store "$store"
@@ -324,7 +356,7 @@ while IFS= read -r store; do
   while IFS= read -r k; do
     [ -n "$k" ] || continue
     awk -F'\t' -v f="$face" -v k="$k" '$1 == f && $2 == k { found = 1; exit } END { exit !found }' "$READS" && continue
-    emit "warning" "$store" "store key '$k' has no reader: no screen or shell of face '$face' reads it, and no key loads on its change"
+    emit "warning" "$store" "store key '$k' has no reader: no screen, shell or process of face '$face' reads it, and no key loads on its change"
   done < <(awk -F'\t' -v f="$face" '$1 == f { print $3 }' "$KEYS")
 done < <(sdd_find_stores "$SCOPE")
 

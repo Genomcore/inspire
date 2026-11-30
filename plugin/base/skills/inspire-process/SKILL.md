@@ -24,7 +24,9 @@ A process is captured as one file, `{process}.process.md`, with
 Pick the narrowest scope whose domain the process touches: a process that only
 calls one module's actions is that module's; a face-level process (an interceptor,
 a session refresh) runs inside one application; a process that spans modules is
-global. Tools find a process by its `.process.md` extension and resolve it by id,
+global. A face process may also start on a time relative to a store key, a refused
+call or the person's inactivity, write its face's store, open a screen and show a
+component: [references/face-processes.md](references/face-processes.md). Tools find a process by its `.process.md` extension and resolve it by id,
 never by directory, so the placement is for people — but it must agree with the id.
 
 This skill owns every `*.process.md` under `inspire_kb/01_spec/`. It does not own
@@ -45,16 +47,17 @@ Template: [`templates/process.template.md`](templates/process.template.md).
 
 | Section | What it holds |
 |---|---|
-| `## Trigger` | What starts it: a schedule, an event (an action succeeding, a message arriving), start-up, or another process. Exactly one trigger. |
-| `## Requires` | The actions it calls, as links `[{module}::{entity}::{action}](../_domain/{entity}/{entity}.{action}.action.md)`. Dependencies, not claims: each action is tested as its own unit. |
+| `## Trigger` | What starts it: a schedule, an event (an action succeeding, a message arriving), start-up, or another process. A face process also a time relative to a store key, a refused call or the person's inactivity, in the forms of [face-processes.md](references/face-processes.md#triggers). Exactly one trigger. |
+| `## Runs` | A face process only: `once per tab` or `once per device`. No other process has it. |
+| `## Requires` | The actions it calls, as links `[{module}::{entity}::{action}](../_domain/{entity}/{entity}.{action}.action.md)`. Dependencies, not claims: each action is tested as its own unit. Empty only for a face process whose steps write its store, open a screen or show a component. |
 | `## Before` | Its pre-actions, in order — what must run before the steps. `None.` when there are none. |
 | `## Behaviour` | Its steps, keyed `B{n}`, in the order they run. |
 | `## After` | Its post-actions, in order. `None.` when there are none. |
 | `## Affects` | The entities it changes, as links `[{module}::{entity}](../_domain/{entity}/{entity}.entity.md)`. |
 
 **Claims.** The INSPIRE Factory derives one claim for the trigger
-(`{process}/trigger`), one per `B{n}` step, and one per pre-action and post-action,
-so their order is tested. `## Requires` and `## Affects` produce no test of their
+(`{process}/trigger`), one per `B{n}` step, one per pre-action and post-action,
+so their order is tested, and one for a face process's `## Runs` (`{process}/runs`). `## Requires` and `## Affects` produce no test of their
 own: the first is the unit's dependencies, the second is checked against what the
 required actions touch.
 
@@ -73,7 +76,9 @@ renumbered, never reused. Deleting a step leaves a gap.
    starts with `_`, unique in the project.
 4. **Interview the sections** in template order: trigger, required actions,
    pre-actions, steps, post-actions, affected entities. State each step as one
-   observable thing the system does.
+   observable thing the system does. A face process also states `## Runs` after
+   `## Trigger`, and writes its face-only triggers and steps in the forms of
+   [face-processes.md](references/face-processes.md).
 5. **Every link has a file.** Links follow [kb-links.md](../_references/kb-links.md). An action in `## Requires`, `## Before` or `## After`,
    or an entity in `## Affects`, that does not exist yet is created as a draft from
    its template (`inspire-domain`'s [action.template.md](../inspire-domain/templates/action.template.md) or [entity.template.md](../inspire-domain/templates/entity.template.md))
@@ -114,7 +119,12 @@ Read-only. It reports, recommends and offers; it never edits.
      module's actions belongs to that module. A module process whose id scope and
      placement disagree is a finding.
    - **Is the trigger testable?** A schedule names its cadence and timezone; an
-     event names the action or message that raises it.
+     event names the action or message that raises it. A relative time names its
+     offset and a store key that holds a time; a refused call names its error
+     class or code; inactivity names its duration. Each runs against a clock or a
+     response the test controls.
+   - **Does a face process say where it runs?** Two tabs that renew a session at
+     once spend one refresh token twice: renewal is `once per device`.
    - **Do pre- and post-actions and steps agree?** Each `B{n}` that calls an action
      names one in `## Requires`; each pre- and post-action is in `## Requires` too.
    - **What happens on failure?** A step that can fail and states no outcome is a
@@ -144,7 +154,8 @@ findings name their rule; the judgment checks name the check in the rule slot.
 
 1. **A process has nobody behind it.** If a person starts it, it is a feature.
 2. **A process changes domain only through actions.** It never writes an entity
-   directly, and `## Affects` names only what its actions touch.
+   directly, and `## Affects` names only what its actions touch. A face process
+   may also write its own face's store, which is not domain.
 3. **One file per process.** The file name is the process slug; the id is
    `{scope}.{process}`, and placement agrees with the scope.
 4. **`review` is read-only.** `update` requires the operator's approval of the plan
@@ -165,6 +176,7 @@ findings name their rule; the judgment checks name the check in the rule slot.
 - `/inspire-domain` — owns the actions and entities a process requires and affects.
 - `/inspire-module` — the module a module-scoped process belongs to.
 - `/inspire-face` — the face a face-scoped process belongs to.
+- `/inspire-store` — the store whose keys a face process reads and writes.
 - `/inspire-feature` — person-driven use cases; a process is what is left when no
   person is involved.
 - `/inspire-workspace` — the global pre-PR review runs `process-shape.sh` over the KB.

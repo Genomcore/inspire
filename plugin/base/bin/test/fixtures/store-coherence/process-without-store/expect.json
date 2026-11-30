@@ -1,0 +1,1 @@
+{"exit": 1, "findings": [{"rule": "store-coherence", "severity": "error", "message_substring": "process starts on store key 'expiresAt', and face 'portal' has no store"}]}

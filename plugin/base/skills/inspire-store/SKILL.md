@@ -79,6 +79,11 @@ across both tables, and are the names readers and writers use.
 `other` for every error no row of its own matches. Each class has at most one row.
 `Outcome` takes the same three forms as a key's own `On error`.
 
+`## STO4` covers failed loads only. A dispatch follows its own `On error` cell.
+Behaviour for every refused call, such as sending the person to sign-in when the
+session ends, is a face process triggered by ``a call refused as `unauthenticated` ``
+([face-processes.md](../inspire-process/references/face-processes.md)).
+
 A reader shows a failed key as one of its own states, anchored on its data key; the
 store says what happens to the key, the screen says what the person sees.
 
@@ -94,6 +99,15 @@ Written in a screen or the shell, owned by `inspire-screens`
 | `### Dispatches` → `On success` | ``refresh store `k` `` | server key `k` loads again |
 | `### Navigation` → `Then` | ``set store `k` from param `p` `` | client key `k` takes the value of parameter `p` of the target |
 
+A face process reads and writes the store too, in its own file, owned by
+`inspire-process` ([face-processes.md](../inspire-process/references/face-processes.md)):
+
+| Where | Form | Means |
+|---|---|---|
+| `## Trigger` | ``{n} {unit} before store `k` `` | the process starts that long before the time key `k` holds |
+| `## Behaviour` | ``set store `k` ``, ``set store `k` from `f` `` | the key becomes the step's action output, or field `f` of it |
+| `## Behaviour` | ``clear store `k` `` | the key becomes empty |
+
 ### Claims
 
 | Claim id | Payload |
@@ -104,8 +118,8 @@ Written in a screen or the shell, owned by `inspire-screens`
 | `{face}/store/{key}/on-error` | the key's own outcome, when it declares one |
 | `{face}/store/on-error/{class}` | the outcome |
 
-Reads and writes are claims of the screen or shell that declares them, never of the
-store. The full contract is
+Reads and writes are claims of the screen, shell or process that declares them,
+never of the store. The full contract is
 [`_references/derived-contract.md`](../_references/derived-contract.md) § `store`.
 
 ## Subcommand: create
@@ -210,6 +224,7 @@ Render findings in the shared operator-facing format from
 - `/inspire-face` — owns the face the store belongs to and the bundles that expose
   its actions.
 - `/inspire-domain` — owns the actions server keys load through.
-- `/inspire-process` — a process does not write the store.
+- `/inspire-process` — a face process reads a key in its trigger and sets or clears
+  keys in its steps; no other process touches the store.
 - `/inspire-workspace` — the global pre-PR review runs `store-coherence.sh` over the
   KB.

@@ -150,7 +150,9 @@ the grouped human report.
   component itself, which adds no edge; a layout's
   `**Pattern:**` line; a bundle's member actions, a whole-module entry expanded
   to every action of that module; a process's `## Requires` actions and every
-  action its `## Before` and `## After` entries link; a store's server-key actions;
+  action its `## Before` and `## After` entries link; for a face process, its
+  face's store when its trigger or a step names a store key, every screen a step
+  opens and every component a step shows; a store's server-key actions;
   and, for a screen or a shell layout that reads or writes its face's store, that
   store. A shell layout's binding edges are a screen's, store included.
   **Catalog entries order only by an edge one of them declares** (the
@@ -203,7 +205,7 @@ the grouped human report.
   component its props then its states; for a pattern its regions; for a layout
   its geometry rows, then its breakpoint rows, then — for a shell alone — its
   binding claims in a screen's order and its mount claim; for a bundle its one mount claim; for a process its trigger, its
-  `## Before` entries, its behaviour steps, then its `## After` entries, in the
+  `## Runs` (a face process that states one), its `## Before` entries, its behaviour steps, then its `## After` entries, in the
   order the file writes them; for a store each server key's load and own
   on-error claims in row order, then each client key's initial and persist
   claims in row order, then its `## On error` rows.
@@ -268,7 +270,7 @@ and every other V1 word is `store`.
 | `pattern` | `structure` · `variants` · `regions` (each `{region, fill, accepts, holds}`) |
 | `layout` | `frame` · `geometry` (each `{element, property, value, source}`) · `breakpoints` (each `{range, region, change, source}`) · `composition` · `variants` · `bindings` (a shell's, else absent) |
 | `bundle` | `members` (sorted action ids) |
-| `process` | `trigger` · `before` · `behavior` · `after` (each `before` / `after` item `{action, prose}`) · `affects` (entity ids) |
+| `process` | `trigger` · `runs` (`once per tab`, `once per device`, or absent) · `before` · `behavior` · `after` (each `before` / `after` item `{action, prose}`) · `affects` (entity ids) |
 | `store` | `server` (each `{key, action, load, on_error}`) · `client` (each `{key, type, initial, persist}`) · `on_error` (each `{class, outcome}`) |
 
 - **`outputs`** is `{ "entity", "fields" }`. The whole-entity one-liner
@@ -377,6 +379,7 @@ declared key, the way every other kind's are:
 {bundle-id}/mount/every-action
 {process-id}/trigger                     {process-id}/step/B{n}
 {process-id}/before/{action-id}          {process-id}/after/{action-id}
+{process-id}/runs
 {face}/store/{key}/load                  {face}/store/{key}/on-error
 {face}/store/{key}/initial               {face}/store/{key}/persist
 {face}/store/on-error/{class}
@@ -448,8 +451,11 @@ or write is the reading or writing row's claim, never the store's.
 
 **A process makes one claim per keyed entry**, on the action's model: one for its
 trigger, one per behaviour step `B{n}`, and one per `## Before` and `## After`
-entry, keyed by the action the entry links, so their order is tested. Its
-`## Requires` actions make no claim, and neither does `## Affects`.
+entry, keyed by the action the entry links, so their order is tested. A face
+process that states `## Runs` makes one more, for it. A step that writes the
+store, opens a screen or shows a component is a step claim like any other: its
+prose carries the form. Its `## Requires` actions make no claim, and neither does
+`## Affects`.
 
 ## The fingerprint
 
@@ -489,6 +495,7 @@ whitespace-collapsed and trimmed:
 | store on-error class | canonical outcome |
 | bundle mount | the member action ids, sorted and comma-joined · the bundle's `package` |
 | process trigger | the `## Trigger` prose |
+| process runs | the `## Runs` value: `once per tab` or `once per device` |
 | process behaviour step | the canonical head text (always empty) · the prose |
 | process before · after | the action id · the action ids of the entries before it in that section, in order, comma-joined · the prose |
 
@@ -668,6 +675,7 @@ this table name the same thing.
 | `DR-N2` | a bundle's `## Actions` entry resolves to no module or action, or the bundle names no action at all | touch the bundle |
 | `DR-P1` | a process's `## Trigger` is absent or empty | touch the process |
 | `DR-P2` | a `## Before` or `## After` entry links no action, or links one already linked in that section | touch the process |
+| `DR-P3` | a process's `## Runs` is neither `once per tab` nor `once per device`, or a process that is not scoped to a face has one | touch the process |
 | `DR-K1` | a store's file name names no face a `*.face.md` declares, or two stores share a face | touch the store |
 | `DR-K2` | a store row with no key or a key used twice; a `Load`, `Persist`, `Class` or outcome outside its closed vocabulary; an `on change of` naming no key of the store, or a chain of them that loops | touch the store |
 | `DR-K3` | a store read or write names a key the face's store does not declare, or a `refresh` a client key, or a `Then` a server key | touch the screen or the shell |
