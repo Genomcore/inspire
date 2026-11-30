@@ -154,7 +154,10 @@ nothing already built.
 INSPIRE specifies; [INSPIRE Factory](https://inspire.openbims.dev/factory.html) writes
 the code. `/inspire-config init` writes `.inspire/emanate.yml`, the factory's only
 configuration, from your stack, and validates it with the factory's own reader. The
-factory then builds every accepted unit and opens one pull request.
+factory then builds every accepted unit and opens one pull request. When a change of
+the knowledge base touches units it already built, a run with `--refactor` brings them
+to their current spec; without the flag, a normal run plans them as `update` units, as
+before.
 [QARA](https://github.com/Genomcore/inspire-qara) is an optional layer on top, for
 the assurance of quality, security, personal data and responsible AI use.
 
