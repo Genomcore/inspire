@@ -1,5 +1,5 @@
 {
-  "commit": "5392db19025b1ed07e37a58ea3d42a12d2aa052d",
+  "commit": "7e5b7e2852f742826767568a60e44314efcfbc02",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -86,7 +86,7 @@
     ".claude/skills/inspire-domain/references/subcommands/demote.md": "977390f27701fbe2d1be5967eb5b8a3f5bea38ea01da86e6170931b76b5d32ff",
     ".claude/skills/inspire-domain/references/subcommands/graph.md": "e9227c06c9bfc7a2ab82cd007fd3964556c40e1087a2c4002ed0399840c44ac1",
     ".claude/skills/inspire-domain/references/subcommands/promote.md": "99b2d54560e57c5860cfa6950b3924e70ddf954d9d8f88e3a10e156b3cbfc940",
-    ".claude/skills/inspire-domain/references/subcommands/refactor.md": "1be0aec7a586c88c4e65dee2bef0db95fc2279e6a64890efcffd0c2efcab3b57",
+    ".claude/skills/inspire-domain/references/subcommands/refactor.md": "9016c350de275507949a45e1114a21a06a75f7a7b8fc15f7e4be2a21e750b999",
     ".claude/skills/inspire-domain/references/subcommands/review.md": "399cdd1314e99d9c5e8271adbeda3ca8abbcfdb05e7617814df309b435b16803",
     ".claude/skills/inspire-domain/references/subcommands/show.md": "078edb72dd2b73873decbb67e137edbcf154d31547541ffe73e6745f0e0f5afa",
     ".claude/skills/inspire-domain/references/subcommands/source.md": "fd069e50acf5b882b835a45a95a6a84ff1abaa2488766b90bb3540c8f36ce4c8",
