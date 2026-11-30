@@ -216,7 +216,8 @@ the skills and validators read the specification only from `inspire_kb/01_spec/`
 this update moved nothing in the KB, because it never does. The next step is
 `/inspire:migrate`, after the update is committed. Skip Step 5 and every migration
 that needs the concept KB — they act on `01_spec/` — and run them after the migration
-instead (they stay pending, and `/inspire:migrate` offers them at its end).
+instead: `/inspire:migrate` marks them pending when it moves the KB and offers them at
+its end.
 
 **Wikilinks.** When a warning counts wikilinks in `inspire_kb/`, say that from 0.17.0
 a KB link is a relative Markdown link to the target file, that this update changed no
@@ -305,6 +306,9 @@ For each id:
    still on the layered layout (Step 4), do not run it and do not settle it: it stays
    pending, and `/inspire:migrate` offers it at its end.
 2. **Detect** as its `## Detect` says. Nothing to do: settle it (below) and go on.
+   When the detection cannot tell — a file it reads is missing, such as a dependency
+   that is not installed — do not settle it: it stays pending, say what is missing,
+   and go on.
 3. **Offer** as its `## Offer` says, in one `AskUserQuestion`. Every migration asks;
    none writes before the operator's yes.
 4. **Apply** on yes, as its `## Apply` says, through the skill it names. On skip, the

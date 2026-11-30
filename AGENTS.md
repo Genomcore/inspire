@@ -24,7 +24,9 @@ repo is both its source and its own marketplace.
     pre-0.3 project is the longest chain, and the run ends by offering the trust
     report: an upgrade diverges skills en masse; a release whose change the file
     merge cannot make — a KB rewrite or a fix to generated code — ships it as an
-    **update migration**, `plugin/skills/update/migrations/<version>-<slug>.md` with
+    **update migration**, `plugin/skills/update/migrations/<version>-<slug>.md`, named
+    after the release that ships the file (a fix to a shipped migration reaches only the
+    projects that have not crossed it; the others need a new file at the new version), with
     a `title`, an optional `needs: concept-kb` and `## Detect`, `## Offer` and
     `## Apply` sections, which `--mode plan` lists only when the upgrade crosses that
     version, the update reads only then, and every one asks before it writes; a
