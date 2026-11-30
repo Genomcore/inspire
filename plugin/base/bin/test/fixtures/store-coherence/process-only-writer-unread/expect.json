@@ -1,0 +1,1 @@
+{"exit": 0, "findings": [{"rule": "store-coherence", "severity": "warning", "message_substring": "store key 'expiresAt' has no reader: no screen, shell or process"}]}

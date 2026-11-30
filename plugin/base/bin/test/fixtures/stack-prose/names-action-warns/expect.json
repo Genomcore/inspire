@@ -1,0 +1,1 @@
+{"exit": 0, "findings": [{"rule": "stack-prose", "severity": "warning", "message_substring": "line 8 names action auth::session::renew outside '## Bindings'"}]}

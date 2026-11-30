@@ -213,6 +213,35 @@ components reach it through hooks only.
   key with a `clear` outcome MUST have the one-request test of
   [`references/testing.md`](references/testing.md) § Store.
 
+## Processes
+
+> **Seed**, as above.
+
+How a face process (`_faces/{face}/_processes/{process}.process.md`) becomes code. It
+lives in the face's `src/processes/{process}.ts`, as one hook, `use{Process}`, that
+the face's root component mounts once, above the router.
+
+- **Triggers** → a schedule or a relative time is a `setTimeout` set from the store
+  key's value, set again each time the key changes and cleared on unmount. A refused
+  call is a listener the `api/` layer calls with the failure's class and code, after it
+  classifies the failure and before the caller sees it. Inactivity is a timer reset by
+  `pointerdown`, `keydown` and `visibilitychange`, and by the same events in the
+  face's other tabs.
+- **`retry the call`** → the `api/` layer sends the refused request again once, after
+  the steps resolve, and hands its result to the original caller. A request that is
+  itself a retry MUST NOT trigger the process again.
+- **`once per device`** → the hook runs its steps inside
+  `navigator.locks.request('{face}:{process}', …)`, so one tab at a time runs them.
+- **`in every tab`** → the step posts a message on a `BroadcastChannel('{face}')`, and
+  every tab's hook applies it. A `local` store key also reaches other tabs through the
+  `storage` event.
+- **`→ … with return`** → navigates with `state: { returnTo: location }`, and the
+  target screen's success navigation goes to `returnTo` when it is set.
+- **Tests** → each trigger MUST be driven by something the test controls:
+  `vi.useFakeTimers()` and `vi.setSystemTime()` for a relative time and inactivity,
+  and a centralized mock of the action's client function that rejects with the class
+  or code for a refused call. Each `B{n}` step claim is one test, GIVEN/WHEN/THEN.
+
 ## Persistence
 
 **Not applicable.** Every write of domain data leaves through a dispatch binding to a

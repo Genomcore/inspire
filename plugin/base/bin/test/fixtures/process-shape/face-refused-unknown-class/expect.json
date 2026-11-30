@@ -1,0 +1,1 @@
+{"exit": 1, "findings": [{"rule": "process-shape", "severity": "error", "message_substring": "trigger refuses as 'expired', which is not an error class"}]}
