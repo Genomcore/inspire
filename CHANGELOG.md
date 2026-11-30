@@ -9,6 +9,25 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.26.0 — 2026-11-30
+
+Upgrade with `/inspire:update`, then run `/inspire-workspace review`: an `accepted`
+action that touches a `draft` entity now fails it (`touched-entity-lifecycle`). Promote
+each entity it names to `accepted` with `/inspire-domain promote`, and fix what its own
+rules then report as errors, such as an entity with no `id` row (`OS-E2`).
+
+### Breaking for existing vaults
+
+- **An `accepted` action may touch only entities at `accepted` or later.**
+  `touched-entity-lifecycle` checked only `stable` actions, but INSPIRE Factory builds
+  `accepted` ones and reads every entity they touch. A draft entity's warnings, such as
+  `OS-E2` for an entity with no `id` row, passed review and became a refusal of every
+  action touching it at the start of a run. The rule now reports an error on an
+  `accepted` or `stable` action whose touched entity is below `accepted`, and
+  `/inspire-domain promote` lists those entities when it moves an action to
+  `accepted`. `lifecycle-rules.md`, `format-entity.md` and the review references
+  follow.
+
 ## 0.25.0 — 2026-11-26
 
 Upgrade with `/inspire:update`. In a React project whose face store clears a key with
