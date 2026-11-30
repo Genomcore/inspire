@@ -68,6 +68,13 @@ before this release; an earlier one ignores it.
 - **`## STO4: On error` covers failed loads only, and says so.** A dispatch follows its
   own `On error` cell. `inspire-store` names a face process as the place for what every
   refused call does, and lists a face process's store reads and writes beside a screen's.
+- **Renaming a built action says how its code follows.** `/inspire-domain refactor` tells
+  the operator to run INSPIRE Factory with `--refactor`, which moves the action's code and
+  tests to the new id instead of writing them again. The Factory recognises the rename only
+  while tests cite more than half of its claims with their current fingerprints, so the
+  rename goes in a change of its own and edits to the claims in another. Without
+  `--refactor`, the Factory builds the renamed action as a new one. The README's factory
+  step names the flag: a normal run still plans changed built units as `update` units.
 
 ### Fixed
 
