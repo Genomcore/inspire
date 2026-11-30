@@ -5,6 +5,7 @@
 #
 # Usage:
 #   migrations.sh pending    --project-root PATH        # the pending ids, in order
+#   migrations.sh add        --project-root PATH ID...  # add ids to the pending file
 #   migrations.sh settle     --project-root PATH ID...  # drop ids from the pending file
 #   migrations.sh concept-kb                            # every id with needs: concept-kb
 #
@@ -18,7 +19,7 @@ PLUGIN_ROOT="$(cd -P "$SCRIPT_DIR/.." && pwd -P)"
 . "$SCRIPT_DIR/lib/migrations.sh"
 
 usage() {
-  sed -n '6,9p' "$0" | sed 's/^# \{0,1\}//' >&2
+  sed -n '6,10p' "$0" | sed 's/^# \{0,1\}//' >&2
   exit 1
 }
 
@@ -37,6 +38,10 @@ case "$command" in
   pending)
     [ -n "$project_root" ] && [ $# -eq 0 ] || usage
     migrations_pending "$PLUGIN_ROOT" "$project_root"
+    ;;
+  add)
+    [ -n "$project_root" ] && [ $# -ge 1 ] || usage
+    migrations_add "$PLUGIN_ROOT" "$project_root" "$@"
     ;;
   settle)
     [ -n "$project_root" ] && [ $# -ge 1 ] || usage

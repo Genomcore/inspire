@@ -47,7 +47,7 @@ check "update skill: a migration is settled only once applied, skipped or had no
   "grep -q 'migrations.sh\" settle' '$US_FLAT' && grep -q 'A migration the session never reached stays pending' '$US_FLAT'"
 MS_FLAT="$(mktemp)"; tr '\n' ' ' < "$PLUGIN_ROOT/skills/migrate/SKILL.md" | tr -s ' ' > "$MS_FLAT"
 check "migrate skill: offers the concept-KB migrations after the links" \
-  "grep -q '## Step 5 — The migrations that need the concept KB' '$MS_FLAT' && grep -q 'migrations.sh\" concept-kb' '$MS_FLAT'"
+  "grep -q '## Step 5 — The migrations that need the concept KB' '$MS_FLAT' && grep -q 'migrations.sh\" concept-kb' '$MS_FLAT' && grep -q 'migrations.sh\" add' '$MS_FLAT'"
 rm -f "$MS_FLAT"
 check "update skill: the writes it causes commit nothing" "grep -q 'commits none' '$US_FLAT'"
 check "update skill: no one-off release step is left in its body" \

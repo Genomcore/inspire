@@ -78,6 +78,14 @@ Ask the operator to confirm before Step 2.
   --skeleton "${CLAUDE_PLUGIN_ROOT}/base/kb/01_spec"
 ```
 
+Then mark the migrations that wait for the concept KB as pending, so the commit of
+Step 3 records them and a session cut off before Step 5 still offers them:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/scripts/migrations.sh" add --project-root "$(git rev-parse --show-toplevel)" \
+  $("${CLAUDE_PLUGIN_ROOT}/scripts/migrations.sh" concept-kb)
+```
+
 `--skeleton` adds the READMEs, the starter patterns and the default theme the layered
 layout never had, and seeds `design-system.md` from the theme if the project had none —
 only where nothing is on disk. The plan it applied is saved to
@@ -171,16 +179,16 @@ git add -A inspire_kb && git commit -m "chore(kb): convert KB links to relative 
 ## Step 5 — The migrations that need the concept KB
 
 Some update migrations rewrite `01_spec/` and wait for it: the ones whose frontmatter
-says `needs: concept-kb`. List them, and the ones still pending:
+says `needs: concept-kb`. Step 2 marked every one of them pending, whatever version the
+project came from, since a layered KB never had any; an update on a layered KB leaves
+the ones it crossed pending too. Offer the ids on both lists:
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/scripts/migrations.sh" concept-kb
 "${CLAUDE_PLUGIN_ROOT}/scripts/migrations.sh" pending --project-root "$(git rev-parse --show-toplevel)"
 ```
 
-When Step 2 moved the KB in this run, offer **every** id of the first list, whatever
-its version: a layered KB never had any of them. When this run started at Step 4, offer
-only the ids on both lists. Run each one exactly as `/inspire:update` Step 8 does —
+Run each one exactly as `/inspire:update` Step 8 does —
 read `${CLAUDE_PLUGIN_ROOT}/skills/update/migrations/<id>.md`, detect, offer in one
 `AskUserQuestion`, apply on yes — and settle it once it is applied, skipped or had
 nothing to do:

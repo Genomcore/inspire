@@ -77,6 +77,21 @@ migrations_write_pending() {
   printf '%s\n' "$ids" > "$tmp" && mv "$tmp" "$file"
 }
 
+# migrations_add <plugin_root> <project_root> <id>... — adds ids to the pending
+# file. /inspire:migrate adds the concept-KB ones when it moves the KB, so the
+# commit of the moves records them and a cut-off session still offers them.
+migrations_add() {
+  local plugin_root="$1" project_root="$2" file ids tmp
+  file="$(migrations_pending_path "$project_root")"
+  shift 2
+  ids="$({ migrations_pending "$plugin_root" "$project_root"; printf '%s\n' "$@"; } \
+    | _migrations_order "$plugin_root")"
+  [ -n "$ids" ] || return 0
+  mkdir -p "$(dirname "$file")" || return 1
+  tmp="$(mktemp "${file}.XXXXXX")" || return 1
+  printf '%s\n' "$ids" > "$tmp" && mv "$tmp" "$file"
+}
+
 # migrations_settle <project_root> <id>... — removes each id from the pending
 # file, and the file when nothing is left in it.
 migrations_settle() {
@@ -100,11 +115,11 @@ migrations_settle() {
 # migrations_needing_concept_kb <plugin_root> → every migration whose
 # frontmatter says `needs: concept-kb`, whatever its version.
 migrations_needing_concept_kb() {
-  local dir f
+  local dir f needs
   dir="$(_migrations_dir "$1")"
   for f in "$dir"/*.md; do
     [ -f "$f" ] || continue
-    sed -n '1{/^---$/!q;};2,/^---$/{/^needs: concept-kb$/p;}' "$f" | grep -q . \
-      && basename "$f" .md
+    needs="$(sed -n '1{/^---$/!q;};2,/^---$/{/^needs: concept-kb$/p;}' "$f")"
+    [ -n "$needs" ] && basename "$f" .md
   done | _migrations_order "$1"
 }

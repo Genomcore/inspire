@@ -64,6 +64,14 @@ eq "cli: settle drops the id" "$(cat "$proj/.inspire/migrations-pending")" "0.26
 has "cli: concept-kb lists the shipped ones" "$(bash "$CLI" concept-kb | tr '\n' ' ')" "0.15.0-heading-keys"
 bash "$CLI" settle --project-root "$proj" >/dev/null 2>&1
 eq "cli: settle with no id is a usage error" "$?" "1"
+bash "$CLI" add --project-root "$proj" 0.15.0-heading-keys 0.26.0-react-start-up-query gone-0.1.0
+eq "cli: add merges in order, once, and drops an id with no file" \
+   "$(tr '\n' ' ' < "$proj/.inspire/migrations-pending")" "0.15.0-heading-keys 0.26.0-react-start-up-query "
+fresh="$(mktemp -d)"
+bash "$CLI" add --project-root "$fresh" $(bash "$CLI" concept-kb)
+eq "cli: add creates the file, as /inspire:migrate does when it moves the KB" \
+   "$(bash "$CLI" pending --project-root "$fresh" | tr '\n' ' ')" "$(bash "$CLI" concept-kb | tr '\n' ' ')"
+rm -rf "$fresh"
 rm -rf "$proj" "$fake"
 
 # ---- an update cut off after the lock -------------------------------------
