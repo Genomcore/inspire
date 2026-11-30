@@ -1,5 +1,5 @@
 {
-  "commit": "daf81c17ca8720401f05fe32618f14cd9a7390bf",
+  "commit": "d106b6d4618030683635c9767e030ff8dff90722",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -29,7 +29,7 @@
     ".claude/skills/_references/ui-reference.md": "a9e70398d302ffea7b7643880603cb3278a9ea1dc366b8bd2d4ec81b2210262c",
     ".claude/skills/_references/write-checks.md": "5f60ddf7ca504f3435cb5732b3699c9033a24ab2e899e585ba36a7d29c88d298",
     ".claude/skills/_references/writing-style.md": "375bf942ebc42a39d3ac8af3c5b1fa391d466f41d371989cafa19db61fd54da1",
-    ".claude/skills/inspire-adr/SKILL.md": "b29618efddb411f9d022d8f31c25b084c134e1ff2364f454594d57cfa512bbb9",
+    ".claude/skills/inspire-adr/SKILL.md": "38408d408c0e26a50f68b0d433568f7db006787a78a511074d2ef5490c904b03",
     ".claude/skills/inspire-adr/templates/adr.rationale.template.md": "eaa9e169ccaeb41e053c62a13417d003fbcdc9a40f94068dc860a4bcc2959b78",
     ".claude/skills/inspire-adr/templates/adr.template.md": "375adc29ff58d0c86901d285471372f9f52f79466ba8baf52a3ab9f6922b8b60",
     ".claude/skills/inspire-bootstrap/SKILL.md": "931841691f9b0de8c94f74ddc7c824539fb9406dea6d2d60aafcf04349c0b84e",
@@ -148,7 +148,7 @@
     ".claude/skills/inspire-workspace/references/workspace-review.md": "fe34f57e56e236a68b4f507d3f4c5a4c1315fa3e2c68fa7265b15b07cc626b45",
     ".claude/skills/inspire-workspace/references/workspace-structure.md": "761418c0878f26fdac0482a8be7e13096c634ad3b4e758b8c5a6682813e25bbd",
     ".claude/skills/inspire-workspace/review.workflow.mjs": "14172a2d0211aafd56c519258ed04fa56554247f04ff892aeed3e9babf067c69",
-    ".inspire/bin/README.md": "2d8e0b4bb7e611de6ab58c4754b69dffb3af1366cc0ae098f2bf7a866ddac8b4",
+    ".inspire/bin/README.md": "37d45960ade187e7f955a1f410e53b061b9f9b00ef72e6327db7b0a3cc690cf6",
     ".inspire/bin/_keyed-heads.sh": "3bf835ce3ca5da8f5c5824fd35f5df77df28a4bade06b8ee517f6d6e75303d9a",
     ".inspire/bin/_lib.sh": "e4300e7729dedc2a8f1e63d1ee6ce2afdde3b020b1476f365aaebfe24b84324e",
     ".inspire/bin/_link-reads.sh": "dc701491f52e33acca45cb02be5dc8611aaefdc6bad44048f91cf7c9437b1e82",
