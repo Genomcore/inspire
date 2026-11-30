@@ -28,7 +28,30 @@ are warnings: move a behaviour written in `stack.md` into a face process
 have. A face process's `## Runs` is read only by an INSPIRE Factory that ships with or
 before this release; an earlier one ignores it.
 
+**Bundles now carry a type, and only an `api` bundle gives its actions a route.** After
+the update, `/inspire:update` counts the bundles that need it; run `/inspire-face type`,
+which walks them one at a time with you: rename each bundle to
+`{id}.{type}.bundle.md` (`api`, `cli`, `sdk` or `library`), and check that every action
+a client calls sits in an `api` bundle. An action that no `api` bundle lists loses its
+route, controller and HTTP tests on the next run of an INSPIRE Factory that reads
+bundle types. Until every bundle has a type, and while a backend with `## Bindings` has
+no `api` bundle, such a Factory refuses the run; an earlier one still routes every
+action.
+
 ### Breaking for existing vaults
+
+- **A bundle's type is in its file name, and only an `api` bundle routes its actions.**
+  A bundle's file is `{id}.{type}.bundle.md`, type `api`, `cli`, `sdk` or `library`,
+  read from the end of the name, with no default; an id is never a type word. Only an
+  action that an `api` bundle lists has route, dispatch and guard claims; every other
+  action is private, a service method that other actions and processes call, so a
+  start-up action called by a process no longer gets a public route.
+  `spec-identity` reports a bundle with no type, an unknown type, an id that is a type
+  word or differs from its file name, and a backend with `## Bindings` and no `api`
+  bundle. `derived-contract.md` adds the refusals `DR-N3` and `DR-N4`, and `adr-kb-structure`
+  D6 amends R1 and adds R5. `/inspire-face add bundle` asks the type, and the new
+  `/inspire-face type` pass types existing bundles and offers one `api` bundle per
+  module. `/inspire:update` counts what is left and writes no bundle.
 
 - **An `accepted` action may touch only entities at `accepted` or later.**
   `touched-entity-lifecycle` checked only `stable` actions, but INSPIRE Factory builds
