@@ -9,6 +9,30 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.26.0 — 2026-11-30
+
+Upgrade with `/inspire:update`. In a React project whose face store loads a `start-up`
+key with `queryClient.ensureQueryData`, the update rewrites it to `queryClient.query`
+(Step 12), raising `@tanstack/react-query` to 5.102.0 first when the installed version
+is older, and runs the face's unit tests; review the changed files, `package.json` and
+the lockfile included, and commit them with the update.
+
+### Fixed
+
+- **A face store no longer loads a `start-up` key with a deprecated call.**
+  `inspire-code-react` § Store, a seed the code follows exactly, prescribed
+  `queryClient.ensureQueryData`, which TanStack Query 5.102.0 deprecates. A project
+  that added `@tanstack/react-query` at its latest version got the deprecation, and a
+  type-aware lint gate (`no-deprecated`) refused the store, so the unit could not
+  finish. The seed now loads the key with
+  `queryClient.query({ ...options, staleTime: 'static' })`, which returns the cached
+  data and fetches only when there is none, as before, and § Bindings asks for
+  `@tanstack/react-query` 5.102.0 or later. A unit never changes a version the project
+  already has, so parallel units do not each edit `package.json` and the lockfile:
+  Step 12 of `/inspire:update` raises an older version once, then rewrites the call in
+  a store built before. Step 12 runs on every update, so a project already on 0.25.0
+  gets it too.
+
 ## 0.25.0 — 2026-11-26
 
 Upgrade with `/inspire:update`. In a React project whose face store clears a key with
