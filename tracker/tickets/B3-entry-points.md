@@ -2,7 +2,7 @@
 id: B3-entry-points
 title: "B3 — Entry points: how an action gets called"
 created: 2026-10-27
-updated: 2026-11-27
+updated: 2026-11-30
 reporter: "@dario.blasco"
 closed_by: null
 closed_at: null
@@ -12,7 +12,7 @@ importance: High
 skills: [domain, screens, code]
 status: Open
 blocked_by: []
-related_to: [B3-action-effects, 090-actor-head-without-a-role]
+related_to: [B3-action-effects, 090-actor-head-without-a-role, 0240-private-actions-get-no-route]
 ---
 
 ## Origin
@@ -46,8 +46,8 @@ tracks the authorization half.
 - A new KB artifact type that binds a kind of caller to an action: direct (screen, API,
   CLI) · scheduled · event / trigger · listener / interceptor · system condition.
 - Exposure (API, MCP, gRPC, none) belongs to the entry point, not the action. A direct
-  call through an API, a CLI or a library is declared by bundle membership (amended
-  2026-11-27). An action that no bundle lists is internal and never gets a route.
+  call through an API, a CLI or a library is declared by bundle membership, and an action
+  that no bundle lists gets no route. That rule is `0240-private-actions-get-no-route`.
 - Screens' `### Dispatches` stay as they are: they are the direct kind, already declared.
 - A trigger is **one kind** of entry point, not the whole concept.
 - A final name for the artifact, chosen from the candidates below.
@@ -88,11 +88,6 @@ reader more than an odd one.
   overlaps with part 3 of `B1-kb-structure` (surface or module).
 - Does `090-actor-head-without-a-role` fold into this ticket, or stay separate as the
   authorization half?
-- How does a bundle say it is an API and not a CLI: from its `profiles`, or from a new
-  field?
-- Does a KB with no bundle make every action private?
-- Should an API bundle be able to set the route of each action it lists, against
-  `adr-kb-structure` D6 R1, which derives the route from the action's id?
 - With bundles for direct calls and processes for schedules, events, start-up and
   interceptors, which caller kind still needs a new artifact? If none does, this ticket
   closes Done with the mapping in the 2026-11-27 note.
@@ -102,12 +97,6 @@ reader more than an odd one.
 - [ ] The artifact has a final name, recorded in this ticket's close note or in an ADR.
 - [ ] The artifact type has a format reference, a KB home and a skill that authors it,
       covering every caller kind listed above.
-- [ ] Binding claims exist only for an action that at least one bundle lists, in
-      `_references/derived-contract.md` and the NestJS skill's `## Bindings`. An action
-      in no bundle gets a service method and no route, controller or guard. The claim ids
-      stay `{action}/binding/route|dispatch|guard`, on the action, and
-      `adr-kb-structure` D6 R1 is amended to say that bundle membership decides whether
-      they exist.
 - [ ] Screens' `### Dispatches` are read as direct entry points with no format change.
 - [ ] The open questions have written answers in this ticket's close note.
 
@@ -166,3 +155,10 @@ gave such an action a public route.
 - *Factory port.* The INSPIRE Factory gives every action binding claims without reading the
   bundles. Its matching work, binding claims only for an action that a bundle lists, is
   filed in the Factory's tracker now and starts when this rule ships.
+
+**Amended 2026-11-30 (bundle rule split out).** The bundle rule of the 2026-11-27 note,
+its three open questions on bundles and the acceptance criterion it rewrote move to
+`0240-private-actions-get-no-route`, so it can ship before the rest of this ticket. Two
+teams meet it in their runs, and it needs no new artifact. The run 9 evidence above is
+that ticket's evidence too: a start-up action is called by a process and listed in no
+bundle. This ticket keeps the entry-point artifact, its name and the caller-kind mapping.
