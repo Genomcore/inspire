@@ -83,6 +83,11 @@ that builds the guard.
   `claim_fingerprints` only hands out the fingerprints a unit cites, and an action cites
   only its own claims, so F26's refusal to read `users.membership` was a symptom: the
   stop came from building the guard before its inputs existed.
+  This holds only if the owner's own ordering edges reach what the guard reads: the
+  entities it touches and the actions its `requires:` lists. `orderUnits` follows only
+  `requires` with `ordering: true`, so an owner that reaches `users.membership` by a link
+  alone orders nothing, and F26 comes back on every guarded action, one level later. The
+  owner lists them, and a validator checks it.
 - **Guarded means not public.** The edge goes to every action whose guard is not public,
   not to every action with an `actor(…)` precondition: if `090-actor-head-without-a-role`
   adds a head for "signed in, any role", its actions need the owner too. The rule is not
@@ -119,8 +124,11 @@ that builds the guard.
       no owner.
 - [ ] A validator warns when some action is guarded and the binding rule names no owner.
       It reports an error when the owner names no unit of the KB, or is a guarded action,
-      or when `## Bindings` names two owners. It has fixtures and a row in
-      `plugin/base/bin/README.md`.
+      or when `## Bindings` names two owners.
+      For an owner that is an action, it also walks the owner's `requires:` closure: an
+      error when it reaches a guarded action (a cycle the plan checks refuse), and a
+      warning when no action in it touches an entity (the owner orders nothing the
+      guard reads). It has fixtures and a row in `plugin/base/bin/README.md`.
 - [ ] A project with no `**Guard owner:**` line derives the same contracts and
       fingerprints as today.
 
@@ -134,6 +142,18 @@ that builds the guard.
   "route, controller method and guard as part of this unit". Once a project names an
   owner, it must say to apply the guard the owner builds, and name that unit; only the
   owner's own task builds the guard code.
+- **Factory tests.** Besides the deriver's tests, a `planEmanation` test places
+  `users.membership`, the owner and a guarded action in successive levels, with the
+  owner between them and no direct edge from the action to the membership.
+- **If the owner fails.** The guarded actions are not launched to stop one by one: a unit
+  pending behind a failed ordering dependency stays pending and the run counts it
+  `stalled` (`solver/count-unit-outcomes.ts`). One failed owner then shows as one
+  failure and N stalled units, not N stops.
+- **Measure it.** Repeat the Genomics Studio run (119 guarded actions, the usual
+  concurrency) with both releases. Record the units stopped by `claim_fingerprints`,
+  the run's length, the owner's and `users.membership`'s level in the plan, and the
+  turns per guarded unit. The run summary counts the units `claim_fingerprints`
+  stopped, so the next run shows whether F26 is gone.
 - **Run length.** Each guarded action waits for the owner, so the plan's critical path
   grows by the owner's depth, once, at the start of a first build. That is a real
   dependency. Today the run pays for it with stopped units instead.
