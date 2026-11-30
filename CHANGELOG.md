@@ -22,9 +22,15 @@ In a React project on `@tanstack/react-query` 5.102.0 or later whose face store 
 unit tests; review the changed files and commit them with the update. On an older
 version nothing changes.
 
-The update now offers each release's one-off change as a migration, and only once: the
-update that crosses its release asks, and a later update does not ask again. A
-migration that was skipped or found nothing to do is not offered again.
+The update now offers each release's one-off change as a migration, once. The update
+that crosses its release offers it, and it stays in `.inspire/migrations-pending` until
+it is applied, skipped or found nothing to do, so an update cut off half-way offers it
+again on the next run; commit that file with the update. A skipped migration is not
+offered again. This is new in this release: the e2e template database change of 0.24.0,
+which its notes said every update would offer again, is no longer offered to a project
+already on 0.24.0 or 0.25.0; apply it by hand following `inspire-code-nestjs` § "Each
+e2e FILE gets its own database". A KB still on the layered layout gets the ADR split and
+the heading-key rewrite from `/inspire:migrate`, at its end.
 
 The review also warns on each line of `00_bootstrap/stack.md` that names an action
 outside `## Bindings` (`stack-prose`), and on each face process with no `## Runs`. Both
@@ -81,10 +87,17 @@ before this release; an earlier one ignores it.
   in `migrations` only the ones between the project's version and the plugin's. The
   update reads those files and no other. Every migration asks before it writes, and
   the React store's `clear` fix, which applied without asking, now asks too, with
-  applying recommended. A migration is offered by the update that crosses its release
-  and not again: skipped, it stays skipped. On a KB still on the layered layout, the
-  ADR split and the heading keys wait, and the update names the file to follow once
-  `/inspire:migrate` is committed.
+  applying recommended. The update stores the migrations it offers in
+  `.inspire/migrations-pending` before it rewrites the lock, and each one leaves the
+  file once it is applied, skipped or found nothing to do; a migration the session
+  never reached is offered again by the next update. Skipped, a migration stays
+  skipped.
+- **`/inspire:migrate` ends with the migrations that need the concept KB.** The ADR
+  split and the heading-key rewrite read `01_spec/`, so an update leaves them pending
+  on a layered KB. After converting the links, `/inspire:migrate` offers every such
+  migration when it moved the KB, whatever version the project came from, and the
+  pending ones otherwise. A project already on 0.15.0 or later with a layered KB gets
+  them there too.
 
 ### Fixed
 
