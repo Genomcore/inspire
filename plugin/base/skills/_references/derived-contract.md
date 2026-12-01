@@ -98,6 +98,7 @@ the grouped human report.
             "package"? },
   "purpose": "…",
   "requires": [ { "kind", "id", "ordering" } … ],
+  "guard_owner"?: "…",
   … kind-specific sections …
   "claims": [ { "id", "oracle", "fingerprint" } … ] }
 ```
@@ -140,7 +141,8 @@ the grouped human report.
   which has no such section. It is what the unit's agent would otherwise have to
   reconstruct from links.
 - **`requires`** is the dependency edge set, deduplicated and sorted: an
-  action's frontmatter `requires:` plus every entity it touches; an entity's
+  action's frontmatter `requires:` plus every entity it touches and, when it is
+  guarded, the guard owner its binding profile names (§ Binding claims); an entity's
   `references(…)` targets and, for an embedded entity, its parent; a screen's data and dispatch actions, its navigation
   targets (including a dispatch outcome that navigates), its pattern, every
   layout its `**Layout:**` line names and its components — plus the shell
@@ -165,6 +167,11 @@ the grouped human report.
   neither line derives no `requires` at all, as it did before it could declare
   one. Whether a required id exists is
   the planner's question — derive records the edge.
+- **`guard_owner`** is the dotted id of the action the binding profile names on its
+  `**Guard owner:**` line (§ Binding claims). It is carried by every guarded
+  action, which applies the guard that action builds, and by the owner itself, which
+  builds it. Every other unit, and every unit of a project that names no owner,
+  carries no `guard_owner`.
 - **`requires[].ordering`** says whether the edge is a *build-time* dependency —
   whether the target must be finished first. It is `true` everywhere except on a
   **deferred reference** — or on a **deferred component**, a link on a
@@ -568,6 +575,38 @@ derived by INSPIRE Factory's deriver.
   rows did not change.
 - **The roles** are the first argument of every `## Preconditions` entry whose
   head word is `actor`, deduplicated and sorted bytewise.
+- **The guard owner** is the one action that builds the guard code, which every
+  guarded action applies to its route. An action is **guarded** when its guard is
+  not public, which today means an `actor(…)` precondition. The binding profile
+  names the owner once, on a
+  `**Guard owner:**` line in `## Bindings`, by its action id in backticks (`::` reads
+  as `.`; a line inside a fenced block is an example, not a declaration). Every
+  guarded action requires the owner with one ordering edge, so the planner builds
+  it after the owner and its agent applies the guard the owner built. A public
+  action, and any other kind of unit, gains no edge. The owner is an action: a
+  bundle, a process or a screen requires the actions it exposes or calls, so as the
+  owner it would wait on the guarded actions that wait on it. The owner reaches what the
+  guard reads (the session, the API key, the users, their memberships) through its
+  own contract, typically as an internal action that resolves the caller and their
+  roles. The planner orders by every ordering edge, direct or not, so those units
+  are built before the owner and therefore before every guarded action, but only
+  when the owner's own edges reach them: the entities it touches and the actions
+  its `requires:` lists. An owner with no such edge orders nothing, and the guarded
+  actions start before what their guard reads, as if no owner were named. The line
+  is never hashed into a binding claim: a binding claim hashes what its test sends and
+  checks, and the guard test sends the same request whoever builds the guard.
+  Adding, changing or removing the line moves no fingerprint; it changes only the
+  order of the next plan, so an owner that is already realized is not built again
+  and never builds a guard it did not build before. Unless the guard code already
+  exists, name an accepted action that is not yet realized, or re-emanate it. With no line, a
+  guarded action requires what it required before. A line that names nothing, no
+  unit of the knowledge base, a unit that is not an action, or a guarded action
+  (which would wait on itself or on another guarded action), and two such lines,
+  each refuse every guarded action with `DR-B2`. An owner whose `requires:` reaches a
+  guarded action, directly or through other actions, closes a cycle, which the
+  planner refuses with `PR-11`. `guard-owner.sh` reports all of these before a run,
+  and warns when some action is guarded and the profile names no owner, or when
+  neither the owner nor any action it requires touches an entity.
 - **The input names** feed the route: whether the action takes the entity's
   identifier decides its path.
 
@@ -647,6 +686,7 @@ this table name the same thing.
 | `DR-T2` | a `Type` cell that must declare a type declares none | touch the artifact |
 | `DR-T3` | a project semantic type declares no universal base type | declare a `Base type` in `00_bootstrap/semantic-types.md` |
 | `DR-B1` | more than one profile in the stack is `layer: backend` and declares `## Bindings`, so no single rule renders the action's route | declare one backend profile with `## Bindings` in `00_bootstrap/stack.md` |
+| `DR-B2` | the binding profile's `**Guard owner:**` line names nothing, a unit the knowledge base does not have, a unit that is not an action, or a guarded action, or `## Bindings` has two such lines; reported against each guarded action | name on `**Guard owner:**` one action of the knowledge base that is not a guarded action |
 | `DR-R1` | an action's `## Entities` names an entity with no document on disk | touch the artifact |
 | `DR-R2` | a screen binding names an action id that resolves to no descriptor | touch the screen |
 | `DR-R3` | a transition target — a `### Navigation` row, or a `→ [{screen-id}](…)` dispatch outcome — resolves to no screen id | touch the screen |
