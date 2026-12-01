@@ -27,6 +27,8 @@ eq "plan targets the plugin"     "$(printf '%s' "$out" | jq -r .target_version)"
 eq "plan names the pre-0.3 layout" "$(printf '%s' "$out" | jq -r .layout)" "pre-0.3"
 check "plan lists the 0.3.0 hop" \
   "[ \"\$(printf '%s' \"\$out\" | jq -r '.chain|index(\"0.3.0\")')\" != null ]"
+check "plan lists the 0.15.0 heading-keys migration" \
+  "[ \"\$(printf '%s' \"\$out\" | jq -r '.migrations|index(\"0.15.0-heading-keys\")')\" != null ]"
 check "plan counts verdicts" \
   "[ \"\$(printf '%s' \"\$out\" | jq -r '.verdicts.replace')\" -ge 0 ]"
 # The counts are a tally over the MERGED stream (hop journal + verdicts), not

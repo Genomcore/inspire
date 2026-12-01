@@ -228,8 +228,8 @@ via `create`).
 Split ADRs written before the pair existed: one file holding all five sections. With
 no ids it takes every single-file ADR: every `*.adr.md` under `inspire_kb/01_spec/`
 with no rationale beside it. A project's KB is the
-operator's, so an upgrade never runs this on its own: `/inspire:update` offers it, and
-the operator runs it.
+operator's, so an upgrade never runs this on its own: the `0.15.0-adr-split` migration
+offers it, from `/inspire:update` or `/inspire:migrate`, and the operator runs it.
 
 1. **List.** Run `.inspire/bin/adr-split.sh --list` (or with the ids' paths). Nothing
    listed means nothing to do.

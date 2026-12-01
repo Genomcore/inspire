@@ -1,0 +1,1 @@
+{ "exit": 1, "findings": [ { "rule": "guard-owner", "severity": "error", "message_substring": "names `auth.caller`, a unit of kind entity, not an action" } ], "finding_count": 1 }

@@ -17,9 +17,20 @@ each entity it names to `accepted` with `/inspire-domain promote`, and fix what 
 rules then report as errors, such as an entity with no `id` row (`OS-E2`).
 
 In a React project on `@tanstack/react-query` 5.102.0 or later whose face store loads a
-`start-up` key with `queryClient.ensureQueryData`, the update rewrites it to
-`queryClient.query` (Step 12) and runs the face's unit tests; review the changed files
-and commit them with the update. On an older version nothing changes.
+`start-up` key with `queryClient.ensureQueryData`, the update offers to rewrite it to
+`queryClient.query` (the `0.26.0-react-start-up-query` migration) and runs the face's
+unit tests; review the changed files and commit them with the update. On an older
+version nothing changes.
+
+The update now offers each release's one-off change as a migration, once. The update
+that crosses its release offers it, and it stays in `.inspire/migrations-pending` until
+it is applied, skipped or found nothing to do, so an update cut off half-way offers it
+again on the next run; commit that file with the update. A skipped migration is not
+offered again. This is new in this release: the e2e template database change of 0.24.0,
+which its notes said every update would offer again, is no longer offered to a project
+already on 0.24.0 or 0.25.0; apply it by hand following `inspire-code-nestjs` § "Each
+e2e FILE gets its own database". A KB still on the layered layout gets the ADR split and
+the heading-key rewrite from `/inspire:migrate`, at its end.
 
 The review also warns on each line of `00_bootstrap/stack.md` that names an action
 outside `## Bindings` (`stack-prose`), and on each face process with no `## Runs`. Both
@@ -28,9 +39,18 @@ are warnings: move a behaviour written in `stack.md` into a face process
 have. A face process's `## Runs` is read only by an INSPIRE Factory that ships with or
 before this release; an earlier one ignores it.
 
+A NestJS project with actions that carry an `actor(…)` precondition gets one
+`guard-owner-missing` warning from `/inspire-domain review`. Name, once, the action that
+builds `AuthGuard` and `RolesGuard`, on a `**Guard owner:**` line in the project's
+`inspire-code-nestjs` § Bindings. Naming it moves no fingerprint and rebuilds nothing,
+so an owner already built is not built again: unless the guard code already exists,
+name an accepted action that is not yet built, or re-emanate it.
+It orders the build only with an INSPIRE Factory that reads it, which ships with or
+before this release.
+
 **Bundles now carry a type, and only an `api` bundle gives its actions a route.** After
-the update, `/inspire:update` counts the bundles that need it; run `/inspire-face type`,
-which walks them one at a time with you: rename each bundle to
+the update, `/inspire:update` offers the `0.26.0-bundle-types` migration when a bundle
+needs it, which runs `/inspire-face type` and walks the bundles one at a time with you: rename each bundle to
 `{id}.{type}.bundle.md` (`api`, `cli`, `sdk` or `library`), and check that every action
 a client calls sits in an `api` bundle. An action that no `api` bundle lists loses its
 route, controller and HTTP tests on the next run of an INSPIRE Factory that reads
@@ -51,7 +71,7 @@ action.
   bundle. `derived-contract.md` adds the refusals `DR-N3` and `DR-N4`, and `adr-kb-structure`
   D6 amends R1 and adds R5. `/inspire-face add bundle` asks the type, and the new
   `/inspire-face type` pass types existing bundles and offers one `api` bundle per
-  module. `/inspire:update` counts what is left and writes no bundle.
+  module. `/inspire:update` offers it as the `0.26.0-bundle-types` migration.
 
 - **An `accepted` action may touch only entities at `accepted` or later.**
   `touched-entity-lifecycle` checked only `stable` actions, but INSPIRE Factory builds
@@ -85,12 +105,51 @@ action.
 - **`stack.md` says when its prose is ignored.** `stack-prose.sh` warns on a line outside
   `## Bindings` that names an action of the KB: no unit reads that prose, so the behaviour
   it describes is never built. The warning points at `/inspire-process`.
+- **A guarded action is built after the unit that builds its guard** (0230). The binding
+  profile's `## Bindings` takes a `**Guard owner:**` line, written once for the whole
+  product, naming the one action that builds the guard code: usually an internal action
+  that resolves the caller and their roles. Every action with an `actor(…)`
+  precondition requires that action with one ordering edge, and so is built after
+  everything the owner reaches, the session, the users and the memberships included.
+  Its agent applies the guard the owner built instead of stopping on a guard whose
+  inputs do not exist yet. Nothing goes in each action's `requires:`. The line is never
+  hashed, so naming or changing the owner moves no fingerprint. `inspire-code-nestjs`
+  § Bindings says how to write it; `derived-contract.md` § Binding claims states the
+  edge, the `guard_owner` contract field and the `DR-B2` refusal.
+- **`guard-owner.sh` checks the line before a run.** An owner line that names nothing
+  or no unit of the knowledge base, an owner that is not an action, an owner that is
+  itself an action with an `actor(…)` precondition, and two `**Guard owner:**` lines
+  are errors, since INSPIRE Factory refuses every guarded action on each of them. So
+  is an owner whose `requires:` reaches a guarded action, a cycle the planner refuses.
+  Guarded actions with no owner named are one warning, and so is an owner that touches
+  no entity through itself or what it requires, since it then orders nothing the guard
+  reads.
+  `review.sh` runs it.
 
 ### Changed
 
 - **`## STO4: On error` covers failed loads only, and says so.** A dispatch follows its
   own `On error` cell. `inspire-store` names a face process as the place for what every
   refused call does, and lists a face process's store reads and writes beside a screen's.
+- **`/inspire:update` offers each release's one-off change as a migration.** Before,
+  every release that needed something more than the file merge — the ADR split, the
+  heading-key rewrite, the e2e template database, the React store fixes — added a step
+  to the update skill, and every update ran each step's detection. Each one is now a
+  file of its own, named after the release that introduced it, and `--mode plan` lists
+  in `migrations` only the ones between the project's version and the plugin's. The
+  update reads those files and no other. Every migration asks before it writes, and
+  the React store's `clear` fix, which applied without asking, now asks too, with
+  applying recommended. The update stores the migrations it offers in
+  `.inspire/migrations-pending` before it rewrites the lock, and each one leaves the
+  file once it is applied, skipped or found nothing to do; a migration the session
+  never reached is offered again by the next update. Skipped, a migration stays
+  skipped.
+- **`/inspire:migrate` ends with the migrations that need the concept KB.** The ADR
+  split and the heading-key rewrite read `01_spec/`, so an update leaves them pending
+  on a layered KB. After converting the links, `/inspire:migrate` offers every such
+  migration when it moved the KB, whatever version the project came from, and the
+  pending ones otherwise. A project already on 0.15.0 or later with a layered KB gets
+  them there too.
 
 ### Fixed
 
@@ -104,10 +163,14 @@ action.
   data and fetches only when there is none, as before. That call exists from 5.102.0, the
   version that deprecates the old one, so the seed follows the installed version: on an
   older one it keeps `ensureQueryData`, which that version does not deprecate. Nobody
-  raises the version, so parallel units never edit `package.json` or the lockfile. Step 12
-  of `/inspire:update` rewrites the call in a store built before once the installed
-  version is 5.102.0 or later; it runs on every update, so a project that raises the
-  version later gets it on its next update.
+  raises the version, so parallel units never edit `package.json` or the lockfile. The
+  `0.26.0-react-start-up-query` migration of `/inspire:update` offers to rewrite the
+  call in a store built before when the installed version is 5.102.0 or later. It is
+  offered only by the update that crosses 0.26.0, so a project that raises the version
+  after that update rewrites the call by hand: each `ensureQueryData` that loads a
+  `start-up` key becomes `queryClient.query({ ...options, staleTime: 'static' })`. An
+  update run before the dependencies are installed cannot read the version, and keeps
+  the migration pending for the next one.
 
 ## 0.25.0 — 2026-11-26
 

@@ -37,10 +37,21 @@ check "update skill: names the legitimate no-lock pre-0.3 case" \
   "grep -qi 'may legitimately have no lock' '$US_FLAT'"
 check "update skill: warns that redirecting to init is the closed loop" \
   "grep -qi 'closed loop' '$US_FLAT'"
-check "update skill: brings an old React store's clear to the rule" \
-  "grep -q '## Step 12 — The store' '$US_FLAT' && grep -q 'removeQueries' '$US_FLAT' && grep -q 'staleTime: Infinity' '$US_FLAT'"
-check "update skill: the store step applies without asking and commits nothing" \
-  "grep -q 'Step 12 writes without asking' '$US_FLAT' && grep -q 'commits none' '$US_FLAT'"
+check "update skill: reads only the migrations the update lists" \
+  "grep -q '## Step 8 — Migrations' '$US_FLAT' && grep -q 'Read only those, one at a time, and never the others' '$US_FLAT'"
+check "update skill: every migration asks, and a skipped one is not offered again" \
+  "grep -q 'Every migration asks; none writes before the operator' '$US_FLAT' && grep -q 'no later update offers this migration again' '$US_FLAT'"
+check "update skill: a layered KB leaves the concept-KB migrations pending for /inspire:migrate" \
+  "grep -q 'needs: concept-kb' '$US_FLAT' && grep -q 'it stays pending, and \`/inspire:migrate\` offers it at its end' '$US_FLAT'"
+check "update skill: a migration is settled only once applied, skipped or had nothing to do" \
+  "grep -q 'migrations.sh\" settle' '$US_FLAT' && grep -q 'A migration the session never reached stays pending' '$US_FLAT'"
+MS_FLAT="$(mktemp)"; tr '\n' ' ' < "$PLUGIN_ROOT/skills/migrate/SKILL.md" | tr -s ' ' > "$MS_FLAT"
+check "migrate skill: offers the concept-KB migrations after the links" \
+  "grep -q '## Step 5 — The migrations that need the concept KB' '$MS_FLAT' && grep -q 'migrations.sh\" concept-kb' '$MS_FLAT' && grep -q 'migrations.sh\" add' '$MS_FLAT'"
+rm -f "$MS_FLAT"
+check "update skill: the writes it causes commit nothing" "grep -q 'commits none' '$US_FLAT'"
+check "update skill: no one-off release step is left in its body" \
+  "! grep -q 'removeQueries' '$US_FLAT' && ! grep -q 'heading-keys.sh' '$US_FLAT' && ! grep -q 'adr-split.sh' '$US_FLAT'"
 rm -f "$US_FLAT"
 
 summary
