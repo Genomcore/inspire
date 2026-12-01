@@ -1,0 +1,1 @@
+{"exit": 1, "findings": [{"rule": "process-shape", "severity": "error", "message_substring": "step B1 writes the store, navigates, shows a component or retries a call, which only a face process can"}]}

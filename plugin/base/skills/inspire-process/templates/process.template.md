@@ -9,7 +9,7 @@ lifecycle: draft
 
 ## Trigger
 
-{What starts it: a schedule (`every day at 02:00 UTC`), an event (`[module::entity::action](../_domain/{entity}/{entity}.{action}.action.md) succeeded`), start-up, or another process.}
+{What starts it: a schedule (`every day at 02:00 UTC`), an event (`[module::entity::action](../_domain/{entity}/{entity}.{action}.action.md) succeeded`), start-up, or another process. A face process may also start on ``1 minute before store `k` ``, ``a call refused as `unauthenticated` `` or `the person inactive for 14 minutes`, and states `## Runs` after this section.}
 
 ## Requires
 

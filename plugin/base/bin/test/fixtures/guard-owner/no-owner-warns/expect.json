@@ -1,0 +1,1 @@
+{ "exit": 0, "findings": [ { "rule": "guard-owner", "severity": "warning", "message_substring": "guard-owner-missing: 1 action(s) in scope" } ], "finding_count": 1 }

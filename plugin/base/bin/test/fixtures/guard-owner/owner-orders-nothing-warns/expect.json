@@ -1,0 +1,1 @@
+{ "exit": 0, "findings": [ { "rule": "guard-owner", "severity": "warning", "message_substring": "guard-owner-orders-nothing: `" } ], "finding_count": 1 }

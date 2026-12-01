@@ -1,0 +1,1 @@
+{"exit": 1, "findings": [{"rule": "process-shape", "severity": "error", "message_substring": "a step opens screen 'admin.sign-in', which is not a screen of face 'portal'"}]}

@@ -22,7 +22,19 @@ repo is both its source and its own marketplace.
     it detects the installed version, replays the layout hops between there and
     here, and merges content per file, never overwriting a locally-edited one; a
     pre-0.3 project is the longest chain, and the run ends by offering the trust
-    report: an upgrade diverges skills en masse) and `/inspire:migrate` (moves a KB
+    report: an upgrade diverges skills en masse; a release whose change the file
+    merge cannot make — a KB rewrite or a fix to generated code — ships it as an
+    **update migration**, `plugin/skills/update/migrations/<version>-<slug>.md`, named
+    after the release that ships the file (a fix to a shipped migration reaches only the
+    projects that have not crossed it; the others need a new file at the new version), with
+    a `title`, an optional `needs: concept-kb` and `## Detect`, `## Offer` and
+    `## Apply` sections, which `--mode plan` lists only when the upgrade crosses that
+    version, the update reads only then, and every one asks before it writes; a
+    release adds a migration file, never a step to the update skill; a migration
+    waits in the project's `.inspire/migrations-pending`, written before the lock,
+    until it is applied, skipped or found clean, and `/inspire:migrate` offers the
+    `needs: concept-kb` ones at its end, through `plugin/scripts/migrations.sh`) and
+    `/inspire:migrate` (moves a KB
     written in the layered layout — `01_adr` … `05_screens` and the surface roster —
     to the concept layout under `inspire_kb/01_spec/`, then, in a second run after
     the moves are committed, converts every `[[wikilink]]` to a relative Markdown
