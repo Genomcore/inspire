@@ -23,7 +23,10 @@ and while a backend with `## Bindings` has no `api` bundle, the Factory refuses 
 A project on the `nestjs` profile copies `check-schema-names.mjs` from the
 `inspire-code-nestjs` skill's `references/` into its package and runs it in the `lint`
 script after oxlint. Until then `profile-gates-installed.sh` fails the pre-PR hook, and
-`/inspire:update` warns when the source root's `package.json` does not run it.
+`/inspire:update` warns when the source root's `package.json` does not run it. Before
+you turn it on, rename every DTO class name the package already declares more than once,
+or `lint` fails and INSPIRE Factory's base check stops every run: `/inspire:update` lists
+each such name with its files while it warns.
 
 ### Breaking for existing vaults
 
