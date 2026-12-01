@@ -349,17 +349,19 @@ guard — `@UseGuards(AuthGuard, RolesGuard)` + `@Roles('{role}')`. No `actor(�
 precondition → no guard and a public route. The guard is derived, so changing the
 precondition changes the guard, and the two can never disagree.
 
-**One unit builds the guard code**: `AuthGuard`, `RolesGuard` and `@Roles`. Name it
+**One action builds the guard code**: `AuthGuard`, `RolesGuard` and `@Roles`. Name it
 once for the whole product, on a line of this section that reads
-``**Guard owner:** `{unit id}` ``. It is usually an internal action that resolves the
+``**Guard owner:** `{action id}` ``. It is usually an internal action that resolves the
 caller and their roles. It must reach the session, the users and the memberships with
 its own edges, in its `## Entities` or its `requires:`: that is what builds them before
 every guarded action. Every action with an `actor(…)` precondition is built after it and
 applies the guard it built, to its own route; no other unit builds or edits the guard
-code. The seed cannot know the project's unit ids, so it names no owner. Name a unit of
-the knowledge base, and never an action with an `actor(…)` precondition: either refuses
-every guarded action (`DR-B2`). Unlike the rest of this section, the line is never
-hashed, so changing it moves no fingerprint.
+code. The seed cannot know the project's unit ids, so it names no owner. Name an action
+of the knowledge base, never another kind of unit and never an action with an `actor(…)`
+precondition: anything else refuses every guarded action (`DR-B2`). Unlike the rest of
+this section, the line is never hashed, so changing it moves no fingerprint, and an
+owner that is already realized is not built again. Unless the guard code already exists,
+name an owner that is not yet realized, or re-emanate it.
 
 **The safety net for that rule is `PR-25`**, since the rule is silent in both
 directions: a precondition that states its access rule in *prose* renders no

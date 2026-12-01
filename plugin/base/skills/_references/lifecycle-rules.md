@@ -57,7 +57,7 @@ The quality gate (D24) — rule families across three severity tiers, plus the s
 | `entity-coherence` (field-orphan-write) | warning | warning | warning | warning |
 | `entity-datastore` (datastore-missing, datastore-undeclared, datastore-default-undeclared, datastore-unserved, embedded-parent-missing, embedded-chain, embedded-datastore, embedded-constraint) | error | error | error | error |
 | `entity-datastore` (reference-crosses-datastore, embedded-reference) | warning | warning | warning | warning |
-| `guard-owner` (guard-owner-unknown, guard-owner-guarded, guard-owner-repeated, guard-owner-cycle) | error | error | error | error |
+| `guard-owner` (guard-owner-unknown, guard-owner-not-action, guard-owner-guarded, guard-owner-repeated, guard-owner-cycle) | error | error | error | error |
 | `guard-owner` (guard-owner-missing, guard-owner-orders-nothing) | warning | warning | warning | warning |
 | `stable-blockers` (`requires:` deps must be stable) | exempt | exempt | error | exempt |
 | `touched-entity-lifecycle` (touched entities must be ≥ accepted) | exempt | error | error | exempt |

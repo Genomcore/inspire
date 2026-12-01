@@ -71,8 +71,9 @@ The set of finding types is closed — every rule emits one of these. If a rule 
 | `embedded-datastore` | entity-datastore | An embedded entity's `datastore:` names a datastore other than its parent's. |
 | `embedded-constraint` | entity-datastore | A field of an embedded entity other than `id` carries `unique` or `immutable`, which no store enforces on one element of an array. |
 | `guard-owner-unknown` | guard-owner | The binding profile's `**Guard owner:**` line names nothing, or a unit the knowledge base does not have. INSPIRE Factory refuses every guarded action (`DR-B2`). |
+| `guard-owner-not-action` | guard-owner | The binding profile's `**Guard owner:**` line names a unit that is not an action. A bundle, process or screen requires the actions it exposes or calls, so as the owner it would wait on the guarded actions. INSPIRE Factory refuses every guarded action (`DR-B2`). |
 | `guard-owner-guarded` | guard-owner | The binding profile's `**Guard owner:**` line names an action with an `actor(…)` precondition, which would be planned after itself. INSPIRE Factory refuses every guarded action (`DR-B2`). |
-| `guard-owner-repeated` | guard-owner | The binding profile's `## Bindings` has more than one `**Guard owner:**` line. One unit builds the guard. |
+| `guard-owner-repeated` | guard-owner | The binding profile's `## Bindings` has more than one `**Guard owner:**` line. One action builds the guard. |
 | `guard-owner-cycle` | guard-owner | The owner's `requires:`, directly or through other actions, reaches an action with an `actor(…)` precondition, which waits on the owner. INSPIRE Factory refuses the plan (`PR-11`). |
 | `datastore-unserved` | entity-datastore | The entity's datastore maps to a stack id `profiles:` does not list, or no stack skill with that `stack:` has a `## Persistence` section. |
 | `requires target not found` | stable-blockers | A `requires` entry points to an id not present in the SDD tree. |

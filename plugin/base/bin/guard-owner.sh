@@ -14,7 +14,7 @@ sdd_init_counters
 SCOPE="${1:-}"
 RULE="guard-owner"
 STACK="$SDD_BOOTSTRAP_ROOT/stack.md"
-PROVIDER_KINDS="entity action process bundle store layout pattern component screen"
+UNIT_KINDS="action entity process bundle store layout pattern component screen"
 GUARD_HEADS=" actor "
 
 GD_TMP="$(mktemp -t sdd-guard.XXXXXX)"
@@ -71,7 +71,7 @@ gd_is_guarded() {
 
 gd_index_units() {
   local kind files
-  for kind in $PROVIDER_KINDS; do
+  for kind in $UNIT_KINDS; do
     files=()
     while IFS= read -r file; do
       [ -n "$file" ] && files+=("$file")
@@ -179,7 +179,7 @@ OWNER="${OWNER#owner:}"
 
 if [ "$COUNT" -gt 1 ]; then
   sdd_finding "error" "$RULE" "$PROFILE" \
-    "guard-owner-repeated: \`## Bindings\` has $COUNT \`**Guard owner:**\` lines; one unit builds the guard, so keep one"
+    "guard-owner-repeated: \`## Bindings\` has $COUNT \`**Guard owner:**\` lines; one action builds the guard, so keep one"
   sdd_count_error
 fi
 
@@ -205,11 +205,15 @@ elif [ -z "$found" ]; then
 else
   kind="${found%%$'\t'*}"
   file="${found#*$'\t'}"
-  if [ "$kind" = "action" ] && gd_is_guarded "$file"; then
+  if [ "$kind" != "action" ]; then
+    sdd_finding "error" "$RULE" "$PROFILE" \
+      "guard-owner-not-action: \`**Guard owner:**\` names \`$OWNER\`, a unit of kind $kind, not an action; INSPIRE Factory refuses every guarded action (DR-B2)"
+    sdd_count_error
+  elif gd_is_guarded "$file"; then
     sdd_finding "error" "$RULE" "$PROFILE" \
       "guard-owner-guarded: \`**Guard owner:**\` names \`$OWNER\`, an action with an \`actor(…)\` precondition, which would be planned after itself; INSPIRE Factory refuses every guarded action (DR-B2)"
     sdd_count_error
-  elif [ "$kind" = "action" ]; then
+  else
     gd_check_closure "$file"
   fi
 fi
