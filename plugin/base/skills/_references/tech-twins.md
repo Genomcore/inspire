@@ -7,11 +7,10 @@ content, so one glob, `**/*.tech.*`, selects all of it (`inspire_kb/01_spec/READ
 
 ## Functional or technical
 
-What the content describes decides it, not who writes it. Using OCR to read a scanned
-document is functional: it is what the product does. Which OCR model or service reads
-it, its settings and the algorithm around it are technical. So are how a store uses
-its database, the library a screen renders a chart with, and the queue a process runs
-on.
+What the content describes decides it, not who writes it. What the product does is
+functional. The technology that does it, its settings and the algorithm around it are
+technical: how a store uses its database, the library a screen renders a chart with,
+the queue a process runs on.
 
 A technology the context **imposes as a requirement** stays in the functional file: if
 the models must run on PyTorch because the client's platform only runs PyTorch, that is
@@ -41,7 +40,7 @@ one.
 
 ## A technical ADR
 
-A decision that chooses technology, such as the database, the OCR service or the
+A decision that chooses technology, such as the database, a third-party service or the
 framework of a face, is a **technical ADR**: `{slug}.tech.adr.md`, with its rationale
 `{slug}.tech.adr.rationale.md`. It is a full ADR, written by `/inspire-adr` from the same
 templates. Its id is still `adr-{slug}`: `.tech.adr.md` is its extension. A decision

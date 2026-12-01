@@ -303,7 +303,7 @@ offers it, from `/inspire:update` or `/inspire:migrate`, and the operator runs i
    that carries `endorsed:` is disclosed to the operator first
    ([trust-stamps](../_references/trust-stamps.md#endorsement)).
 7. **A decision that chooses technology is a technical ADR.** Choosing the database,
-   the OCR service or a face's framework writes `{slug}.tech.adr.md` and
+   a third-party service or a face's framework writes `{slug}.tech.adr.md` and
    `{slug}.tech.adr.rationale.md`, from the same templates, and the rationale's
    `**Decision:**` link names `{slug}.tech.adr.md`
    ([tech-twins](../_references/tech-twins.md#a-technical-adr)). Its id is still

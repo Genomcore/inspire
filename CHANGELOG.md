@@ -20,7 +20,7 @@ moved for you, and a KB with neither reports nothing new.
 ### Added
 
 - **A `.tech` suffix marks technical content, so `**/*.tech.*` selects all of it.** A
-  unit's technical detail (the OCR model, the algorithm, how a store uses its database)
+  unit's technical detail (the library, the algorithm, how a store uses its database)
   goes in its **twin**, `{name}.{kind}.tech.md`, beside the unit: an attachment with no
   id or lifecycle of its own that takes its unit's id and owner skill, links once to
   its unit and is never linked back. A decision that chooses technology is a

@@ -198,8 +198,8 @@ Reserved, not implemented here: `.navigation.md` (`B3-navigation-map`).
 - **The frontmatter `type` field**, where it exists, must agree with the extension. A
   disagreement is a finding.
 - **A `.tech` suffix marks technical content** (`B6-tech-files`, amended 2026-12-01).
-  What a file describes decides it, not who wrote it: using OCR is functional, the model
-  that does it is technical. One glob, `**/*.tech.*`, selects all of it, in two forms.
+  What a file describes decides it, not who wrote it: what the product does is
+  functional, the technology that does it is technical. One glob, `**/*.tech.*`, selects all of it, in two forms.
   A **technical ADR**, `{slug}.tech.adr.md`, is a full ADR that records a stack choice;
   `.tech.adr.md` is its extension, so its id is `adr-{slug}` and an ADR and a technical
   ADR of one slug are a duplicate. A **twin**, `{name}.{kind}.tech.md`, holds the

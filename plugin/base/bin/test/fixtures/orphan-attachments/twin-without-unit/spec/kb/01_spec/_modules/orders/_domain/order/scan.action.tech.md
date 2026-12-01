@@ -1,3 +1,3 @@
 # Technical detail
 
-The OCR model.
+The library that does the work.
