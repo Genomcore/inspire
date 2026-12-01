@@ -269,7 +269,7 @@ and every other V1 word is `store`.
 | kind | sections |
 |---|---|
 | `entity` | `fields` (each `{name, type, notes, constraints[]}`) · `invariants` |
-| `action` | `inputs` (each `{name, type, required, description, constraints[]}`) · `outputs` · `entities` · `preconditions` · `behavior` · `postconditions` · `errors` |
+| `action` | `inputs` (each `{name, type, required, description, constraints[]}`) · `outputs` · `entities` · `preconditions` · `behavior` · `postconditions` · `errors` · `private: true`, only on an action that the project's binding profile would route and no `api` bundle lists (§ Binding claims) |
 | `screen` | `features` · `pattern` · `layouts` · `components` · `bindings` · `route` |
 | `component` | `structure` · `variants` · `props` (each `{name, carries}`) · `states` (each `{key, when, presentation}`) |
 | `pattern` | `structure` · `variants` · `regions` (each `{region, fill, accepts, holds}`) |
@@ -522,7 +522,8 @@ built is not built again because its entry now declares what it renders.
 
 **Only an action that an `api` bundle lists has binding claims.** A bundle lists an
 action by name or by its whole module, and one `api` bundle is enough. Every other
-action is **private**: it carries no binding claims, and its unit builds a service
+action is **private**: it carries no binding claims, its contract carries
+`private: true` when the project has a binding profile, and its unit builds a service
 method that other actions and processes call, with no route, controller or guard.
 `cli`, `sdk` and `library` bundles give their actions no claim of their own; each
 keeps its one mount claim. Two consequences for built code: an action that leaves
