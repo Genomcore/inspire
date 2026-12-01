@@ -5,8 +5,8 @@
 # (adr-kb-structure D6).
 #
 # A screen's face is the first segment of its id (`{face}.{slug}`, D5). That face's
-# `{face}.face.md` lists the bundles it uses (`bundles: [api]`), and each
-# `{bundle}.bundle.md` lists its actions under `## Actions` — a whole module
+# `{face}.face.md` lists the bundles it uses (`bundles: [platform]`), and each
+# `{bundle}.{type}.bundle.md` lists its actions under `## Actions` — a whole module
 # (`[orders](../../_modules/orders/orders.module.md)`) or one action
 # (`[orders::order::close](...)`). Every action a screen
 # binds in its `## Bindings` (a `Data` or `Dispatches` row) must be one of them, and

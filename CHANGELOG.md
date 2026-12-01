@@ -11,14 +11,36 @@ the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 
 ## 0.27.0 — 2026-12-01
 
-Upgrade with `/inspire:update`. A project on the `nestjs` profile copies
-`check-schema-names.mjs` from the `inspire-code-nestjs` skill's `references/` into its
-package and runs it in the `lint` script after oxlint. Until then
-`profile-gates-installed.sh` fails the pre-PR hook, and `/inspire:update` warns when the
-source root's `package.json` does not run it.
+Upgrade with `/inspire:update` before you upgrade INSPIRE Factory to a version that reads
+bundle types. Bundles now carry a type, and only an `api` bundle gives its actions a route:
+the update offers the `0.27.0-bundle-types` migration when a bundle needs it, which runs
+`/inspire-face type` and walks the bundles one at a time with you. Rename each bundle to
+`{id}.{type}.bundle.md` (`api`, `cli`, `sdk` or `library`), and check that every action
+a client calls sits in an `api` bundle. An action that no `api` bundle lists loses its
+route, controller and HTTP tests on the next Factory run. Until every bundle has a type,
+and while a backend with `## Bindings` has no `api` bundle, the Factory refuses the run.
+
+A project on the `nestjs` profile copies `check-schema-names.mjs` from the
+`inspire-code-nestjs` skill's `references/` into its package and runs it in the `lint`
+script after oxlint. Until then `profile-gates-installed.sh` fails the pre-PR hook, and
+`/inspire:update` warns when the source root's `package.json` does not run it.
 
 ### Breaking for existing vaults
 
+- **A bundle's type is in its file name, and only an `api` bundle routes its actions.**
+  A bundle's file is `{id}.{type}.bundle.md`, type `api`, `cli`, `sdk` or `library`,
+  read from the end of the name, with no default; an id is never a type word. Only an
+  action that an `api` bundle lists has route, dispatch and guard claims; every other
+  action is private, a service method that other actions and processes call, so a
+  start-up action called by a process no longer gets a public route.
+  `spec-identity` reports a bundle with no type, an unknown type, no `id:`, an id that
+  is a type word or differs from its file name, and a backend with `## Bindings` and no `api`
+  bundle. `derived-contract.md` adds the refusals `DR-N3` and `DR-N4` and the contract
+  field `private: true`, and `adr-kb-structure` D6 amends R1 and adds R5.
+  `/inspire-face add bundle` asks the type, and the new `/inspire-face type` pass types
+  existing bundles, offers one `api` bundle per module and, before it writes, counts the
+  built actions the next Factory run rebuilds. `/inspire:update` offers it as
+  the `0.27.0-bundle-types` migration.
 - **The NestJS skill gates a check that DTO class names are unique.** `@nestjs/swagger`
   names each schema in the OpenAPI document after its class and keeps only the first
   class of a name, so two units of one INSPIRE Factory run that each wrote a

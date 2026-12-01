@@ -1,0 +1,1 @@
+{ "exit": 1, "findings": [ { "rule": "spec-identity", "severity": "error", "message_substring": "bundle type 'grpc' is not one of: api cli sdk library" } ], "finding_count": 1 }

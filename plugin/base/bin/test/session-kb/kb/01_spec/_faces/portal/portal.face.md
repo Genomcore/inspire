@@ -1,7 +1,7 @@
 ---
 id: portal
 shell: /portal
-bundles: [api]
+bundles: [platform]
 lifecycle: accepted
 ---
 
