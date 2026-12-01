@@ -41,10 +41,10 @@ before this release; an earlier one ignores it.
 
 A NestJS project with actions that carry an `actor(…)` precondition gets one
 `guard-owner-missing` warning from `/inspire-domain review`. Name, once, the action that
-builds `AuthGuard` and `RolesGuard`, on a `**Guard owner:**` line in its
+builds `AuthGuard` and `RolesGuard`, on a `**Guard owner:**` line in the project's
 `inspire-code-nestjs` § Bindings. Naming it moves no fingerprint and rebuilds nothing,
 so an owner already built is not built again: unless the guard code already exists,
-name an action that is not yet built, or re-emanate it.
+name an accepted action that is not yet built, or re-emanate it.
 It orders the build only with an INSPIRE Factory that reads it, which ships with or
 before this release.
 
@@ -96,11 +96,11 @@ before this release.
 - **`guard-owner.sh` checks the line before a run.** An owner line that names nothing
   or no unit of the knowledge base, an owner that is not an action, an owner that is
   itself an action with an `actor(…)` precondition, and two `**Guard owner:**` lines
-  are errors, since INSPIRE
-  Factory refuses every guarded action on each of them. So is an owner whose
-  `requires:` reaches a guarded action, a cycle the planner refuses. Guarded actions
-  with no owner named are one warning, and so is an owner that touches no entity
-  through itself or what it requires, since it then orders nothing the guard reads.
+  are errors, since INSPIRE Factory refuses every guarded action on each of them. So
+  is an owner whose `requires:` reaches a guarded action, a cycle the planner refuses.
+  Guarded actions with no owner named are one warning, and so is an owner that touches
+  no entity through itself or what it requires, since it then orders nothing the guard
+  reads.
   `review.sh` runs it.
 
 ### Changed
