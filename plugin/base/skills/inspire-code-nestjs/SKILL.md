@@ -100,6 +100,10 @@ logic never lives in a controller.
   exception filter (`@Catch(SomeDomainError)`), registered on the controller or the app.
 - Request DTOs MUST implement the domain interface they carry; response DTOs MUST
   build themselves from the domain object in their constructor.
+- Every DTO class name MUST start with its module's name (`BillingAddressRequest`), never
+  a generic one (`AddressRequest`, `PaginationQuery`, `IdParam`): the OpenAPI document
+  keeps one schema per class name, so two units' generic DTOs clash
+  ([`references/quality-gates.md`](references/quality-gates.md)).
 
 **Module boundaries.** A module exposes its application services and nothing below
 them: another module never imports its `infrastructure/` or `domain/` internals — it
