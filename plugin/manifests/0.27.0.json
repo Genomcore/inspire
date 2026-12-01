@@ -1,5 +1,5 @@
 {
-  "commit": "cc6dbd639adeac6a93fc86e8016791759af2f0d8",
+  "commit": "ec6262f4709d756d4e4bfa4d8051a0e3bf9e8f29",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -67,7 +67,7 @@
     ".claude/skills/inspire-code-typescript/references/oxlint-escape-hatches.mjs": "3253008f33eb4bdd88c70cc55f9955ea3fa3c88cf20ff05810f897db5205ec95",
     ".claude/skills/inspire-config/SKILL.md": "998562f66cfb711dc6070acbbf544c8767a459ed5e46a17797aab9952f975424",
     ".claude/skills/inspire-config/references/derive.md": "41598c319b43bea6d1991feebe4f6ef90e5695a8d9b753b463f8990c0f08da7d",
-    ".claude/skills/inspire-config/references/format.md": "27da210ff4d98d0be2b2e9eac75ee234295f7b45ea6705baa8cd8167285ff7e0",
+    ".claude/skills/inspire-config/references/format.md": "b4e59ddc778d550725b4955a0f12bfc2e33a001104fb4e2ec01a158bb9dd0b1e",
     ".claude/skills/inspire-config/references/validate.md": "bda6c313cca6f684ff9fe49a0906c24d720734bfb70b6ebcd0f23e70f98bc39a",
     ".claude/skills/inspire-domain/SKILL.md": "868ca8d141359ccf245dcb120d131311800c0625f1920958685023d158c56069",
     ".claude/skills/inspire-domain/examples/canonical-action-meta.md": "8e143d37c8badfa02224193c75dc50e276c0817e2529a24630aeb3adac14f5d4",
