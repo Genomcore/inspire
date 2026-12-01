@@ -552,11 +552,42 @@ warn_uninstalled_escape_hatch_rules() {
 }
 
 warn_uninstalled_schema_name_check() {
-  local configs
+  local configs config
   configs="$(_configs_missing "$1" "check-schema-names.mjs\`")"
   [ -n "$configs" ] || return 0
   WARNINGS+=("$configs does not run check-schema-names.mjs, which the NestJS stack skill now gates, so profile-gates-installed.sh fails the pre-PR hook. Copy it from .claude/skills/inspire-code-nestjs/references/ into the package and run it in the lint script after oxlint: the OpenAPI document shows one shape for two DTO classes of one name.")
   log "  · $configs does not run check-schema-names.mjs — add it to the lint script, or the pre-PR hook fails"
+  for config in $configs; do
+    warn_schema_name_duplicates "$(dirname "$config")/src"
+  done
+}
+
+# warn_schema_name_duplicates <dir> — runs the shipped check-schema-names.mjs once on
+# <dir> and warns with each DTO class name declared more than once and its files.
+warn_schema_name_duplicates() {
+  local dir="$1" out status duplicate
+  if ! command -v node >/dev/null 2>&1; then
+    _schema_names_unlisted "$dir" "node is not on PATH"
+    return 0
+  fi
+  out="$(cd "$PROJECT_ROOT" && node "$PLUGIN_ROOT/base/skills/inspire-code-nestjs/references/check-schema-names.mjs" "$dir" 2>&1 >/dev/null)"
+  status=$?
+  [ "$status" -ne 0 ] || return 0
+  if [ "$status" -ne 1 ]; then
+    _schema_names_unlisted "$dir" "check-schema-names.mjs exited $status"
+    return 0
+  fi
+  while IFS= read -r duplicate; do
+    duplicate="${duplicate%%. @nestjs/swagger *}"
+    WARNINGS+=("Rename before the lint script runs check-schema-names.mjs, or lint fails and INSPIRE Factory's base check stops every run: $duplicate.")
+    log "  · rename before the lint script runs the check: $duplicate"
+  done <<< "$out"
+}
+
+# _schema_names_unlisted <dir> <reason> — says the duplicates could not be listed.
+_schema_names_unlisted() {
+  WARNINGS+=("The duplicate DTO class names in $1 could not be listed ($2).")
+  log "  · the duplicate DTO class names in $1 could not be listed ($2)"
 }
 
 # _print_shadowed <path>... — each path with the .gitignore rule that excludes it.
