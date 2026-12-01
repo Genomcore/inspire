@@ -1,5 +1,5 @@
 {
-  "commit": "6e2af5f8405edff79a6fe77c91419383d01e989a",
+  "commit": "921fdc07d7186710a2d4f7bfaa6ec285e0be8961",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -17,7 +17,7 @@
     ".claude/skills/_references/findings-format.md": "3cf3e1e43cd6ac9da962a75168e8b4a9ca95790bc042e9bdda75e8b058939fc4",
     ".claude/skills/_references/git-conventions.md": "989a6b0646d222ffa52c2ae91e60f5efa146268e1cacc2bc61584e2c4b459cee",
     ".claude/skills/_references/kb-links.md": "467bf5e37845ee56831a4ac739a73c25b5996ca0ebbbc25f2fc4d34e34e4ff23",
-    ".claude/skills/_references/keyed-heads.md": "c6a3dfe3c50dad83e967df311e927621d9ef16d6bc8040f10d9d02a8adcf4adf",
+    ".claude/skills/_references/keyed-heads.md": "f4448669fefe5f4c2bf77f51bc9603fa595b83e57ea90fc74d7efac9111c3766",
     ".claude/skills/_references/lesson-capture.md": "8099d55a77d253b1fb5b6e27bda50ef70f099b969a518978a9b0dddd645a9b57",
     ".claude/skills/_references/lifecycle-rules.md": "b4757b0ae02198982089d8eb17a5de856b1800386a6a7d95cd7913181ce54886",
     ".claude/skills/_references/output-language.md": "7effe73b6946e36e7c0825388df694f8a86fc9abf0c115169f3eff64f7fca50a",
@@ -78,7 +78,7 @@
     ".claude/skills/inspire-domain/references/consolidation.md": "39fadeebdd05cd4c5ae7fc7a1e37fdb94a45e0a9b0f3cd5d1f240d3cc7145960",
     ".claude/skills/inspire-domain/references/effect-touch-matrix.md": "2a8dd40532cc7d769b28083cb93146dff8084c2d03af225f8732de6b746d0eff",
     ".claude/skills/inspire-domain/references/format-action.md": "8d9713dbf403827e01ad0bd0efc960b1b65156a20032ba09c385f811bd0e9e3d",
-    ".claude/skills/inspire-domain/references/format-entity.md": "44a8f56c2e2e69dfc8d7b978fd77def9d16586e0cd43eb2152fab9592225e5a5",
+    ".claude/skills/inspire-domain/references/format-entity.md": "66c809b30a8e0446b994af40724cc49884f2010e1bfe7580783a735223cec58e",
     ".claude/skills/inspire-domain/references/interview-prompts-action.md": "09b27b6ea3290c768276b34fa34f46a30d467b5bef1c15169f4571e5b6548596",
     ".claude/skills/inspire-domain/references/interview-prompts-entity.md": "6108ef7f2ba5d2ac2dae6fb76dc47cf0469faec79d5151fc515005ea166013c5",
     ".claude/skills/inspire-domain/references/subcommands/define.md": "0b4c80fd8f378b29e11fd992a3b7e4c706cd60ac09e1fd23d599c9c68b29db48",
