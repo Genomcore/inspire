@@ -2,14 +2,15 @@
 # The NestJS skill's check-schema-names.mjs fails when two classes that @nestjs/swagger may
 # document share a name, since the OpenAPI document keeps one schema per name, and passes
 # on everything else. A schema file imports @nestjs/swagger or is named like the Swagger CLI
-# plugin's DTO files (`.dto.ts`, `.entity.ts`).
+# plugin's DTO files (`.dto.ts`, `.entity.ts`). A class in a comment, a string or a template
+# literal is not a class.
 set -uo pipefail
 HERE="$(cd -P "$(dirname "$0")/.." && pwd -P)"
 CHECK="$HERE/../base/skills/inspire-code-nestjs/references/check-schema-names.mjs"
 . "$HERE/lib/assert.sh"
 
 if ! command -v node >/dev/null 2>&1; then
-  skipped 14 "check-schema-names.mjs needs node on PATH"
+  skipped 19 "check-schema-names.mjs needs node on PATH"
   summary
   exit $?
 fi
@@ -60,6 +61,33 @@ printf '%s\n' 'export class CriterionRequest {}' > "$pkg/src/plain/criterion.dto
 out="$(run_check)"; status=$?
 eq "a .dto.ts file without the import counts, as the Swagger CLI plugin documents it" "$status" 1
 rm "$pkg/src/plain/criterion.dto.ts"
+
+mkdir -p "$pkg/src/text"
+dto src/text/real.ts 'export class AddressRequest {}'
+dto src/text/comment.ts '/*
+export class AddressRequest {}
+*/
+// export class AddressRequest {}'
+out="$(run_check)"; status=$?
+eq "a class in a block or line comment is not counted" "$status" 0
+
+rm "$pkg/src/text/comment.ts"
+dto src/text/template.ts 'export const sample = `
+export class AddressRequest {}
+`;'
+out="$(run_check)"; status=$?
+eq "a class in a template literal is not counted" "$status" 0
+
+dto src/text/template.ts 'export const sample = `
+class AddressRequest {}
+`;
+export const glob = "src/**/*.ts"; // it'"'"'s a string
+export class AddressRequest {}'
+out="$(run_check)"; status=$?
+eq "a real class after a template literal, a string and a comment still counts" "$status" 1
+has "the failure names the file the class is in" "$out" "src/text/template.ts"
+has "the failure names the other file" "$out" "src/text/real.ts"
+rm -r "$pkg/src/text"
 
 mkdir -p "$pkg/lib"
 dto lib/criterion.ts 'export class CriterionRequest {}'

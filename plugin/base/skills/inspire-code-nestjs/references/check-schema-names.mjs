@@ -18,6 +18,50 @@ function* sourceFiles(directory) {
   }
 }
 
+function blank(text) {
+  return text.replace(/[^\n]/g, " ");
+}
+
+function literalEnd(source, start) {
+  const quote = source[start];
+  let index = start + 1;
+  while (index < source.length && source[index] !== quote) {
+    if (quote !== "`" && source[index] === "\n") return index;
+    index += source[index] === "\\" ? 2 : 1;
+  }
+  return Math.min(index + 1, source.length);
+}
+
+function commentEnd(source, start) {
+  if (source[start + 1] === "/") {
+    const newline = source.indexOf("\n", start);
+    return newline === -1 ? source.length : newline;
+  }
+  const close = source.indexOf("*/", start + 2);
+  return close === -1 ? source.length : close + 2;
+}
+
+function codeOnly(source) {
+  let code = "";
+  let index = 0;
+  while (index < source.length) {
+    const character = source[index];
+    let end;
+    if (character === "/" && (source[index + 1] === "/" || source[index + 1] === "*")) {
+      end = commentEnd(source, index);
+    } else if (character === '"' || character === "'" || character === "`") {
+      end = literalEnd(source, index);
+    } else {
+      code += character;
+      index += 1;
+      continue;
+    }
+    code += blank(source.slice(index, end));
+    index = end;
+  }
+  return code;
+}
+
 function isSchemaFile(file, source) {
   return PLUGIN_FILE.test(file) || SWAGGER_IMPORT.test(source);
 }
@@ -29,7 +73,7 @@ function schemaClasses(roots) {
       const source = readFileSync(file, "utf8");
       if (!isSchemaFile(file, source)) continue;
       const shown = relative(process.cwd(), file).split("\\").join("/");
-      const names = new Set([...source.matchAll(CLASS)].map((match) => match[1]));
+      const names = new Set([...codeOnly(source).matchAll(CLASS)].map((match) => match[1]));
       for (const name of names) {
         filesByName.set(name, [...(filesByName.get(name) ?? []), shown]);
       }
