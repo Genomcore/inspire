@@ -598,7 +598,7 @@ derived by INSPIRE Factory's deriver.
   Adding, changing or removing the line moves no fingerprint; it changes only the
   order of the next plan, so an owner that is already realized is not built again
   and never builds a guard it did not build before. Unless the guard code already
-  exists, name an owner that is not yet realized, or re-emanate it. With no line, a
+  exists, name an accepted action that is not yet realized, or re-emanate it. With no line, a
   guarded action requires what it required before. A line that names nothing, no
   unit of the knowledge base, a unit that is not an action, or a guarded action
   (which would wait on itself or on another guarded action), and two such lines,

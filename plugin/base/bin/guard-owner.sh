@@ -185,7 +185,7 @@ fi
 
 if [ "$COUNT" -eq 0 ]; then
   sdd_finding "warning" "$RULE" "$PROFILE" \
-    "guard-owner-missing: ${#GUARDED[@]} action(s) in scope have an \`actor(…)\` precondition (${GUARDED[0]} first), and \`## Bindings\` has no \`**Guard owner:**\` line, so each is planned without the unit that builds its guard; name that unit there once"
+    "guard-owner-missing: ${#GUARDED[@]} action(s) in scope have an \`actor(…)\` precondition (${GUARDED[0]} first), and \`## Bindings\` has no \`**Guard owner:**\` line, so each is planned without the unit that builds its guard; name that action there once"
   sdd_count_warning
   sdd_exit_with_counters
   exit $?

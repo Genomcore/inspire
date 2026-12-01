@@ -361,7 +361,7 @@ of the knowledge base, never another kind of unit and never an action with an `a
 precondition: anything else refuses every guarded action (`DR-B2`). Unlike the rest of
 this section, the line is never hashed, so changing it moves no fingerprint, and an
 owner that is already realized is not built again. Unless the guard code already exists,
-name an owner that is not yet realized, or re-emanate it.
+name an accepted action that is not yet realized, or re-emanate it.
 
 **The safety net for that rule is `PR-25`**, since the rule is silent in both
 directions: a precondition that states its access rule in *prose* renders no
