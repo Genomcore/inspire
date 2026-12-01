@@ -183,10 +183,14 @@ requirement the marked one.
 never redundant next to a foreign key. A `nonnull` reference is STRUCTURAL — the
 row cannot exist before its target — and emanation builds the target first.
 Without it the reference is DEFERRED: the column is populated once both sides
-exist, and the planner does not order the wave on it, which is what lets a
-mutual pair (a case pointing at its current report, the report carrying a
-`nonnull` case id) plan at all. State `nonnull` where the key is genuinely
-required and leave it off a back-pointer, and the ordering follows.
+exist. When neither side is built yet, INSPIRE Factory still builds the target
+first if ordering on the reference closes no cycle. When it would close one, as
+in a mutual pair (a case pointing at its current report, the report carrying a
+`nonnull` case id), the Factory builds the units of the cycle as one update of
+at most 8 units, every table first and then the foreign keys; that is what lets
+a mutual pair plan at all. A larger cycle, or one beside a datastore cutover,
+stays deferred, and the plan carries a warning. State `nonnull` where the key
+is genuinely required and leave it off a back-pointer, and the ordering follows.
 
 Two locality rules follow from where the line lives:
 
