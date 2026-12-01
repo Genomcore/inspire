@@ -37,6 +37,17 @@ and while a backend with `## Bindings` has no `api` bundle, the Factory refuses 
   built actions the next Factory run rebuilds. `/inspire:update` offers it as
   the `0.27.0-bundle-types` migration.
 
+### Added
+
+- **`/inspire-config` documents `factory.find` and `factory.find_judge_model`**, the
+  INSPIRE Factory keys that give unit, scaffold and release-check agents, and their
+  `task` subagents, OMP's `find` tool: a semantic search in natural language that
+  returns files and line ranges, scored by a judge model at some 10 to 20 requests per
+  call. `find` defaults to `false`; with `true`, `find_judge_model` is required, in the
+  same form as the other models (`anthropic/<model>` or `litellm/<alias>`). An older
+  Factory refuses both keys as unknown. The table entries are in
+  `inspire-config/references/format.md`.
+
 ## 0.26.0 — 2026-11-30
 
 Upgrade with `/inspire:update`, then run `/inspire-workspace review`: an `accepted`
