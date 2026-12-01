@@ -43,8 +43,8 @@ script after oxlint. Until then `profile-gates-installed.sh` fails the pre-PR ho
   the `0.27.0-bundle-types` migration.
 - **The NestJS skill gates a check that DTO class names are unique.** `@nestjs/swagger`
   names each schema in the OpenAPI document after its class and keeps only the first
-  class of a name, so two units of one INSPIRE Factory run that each wrote a
-  `CriterionRequest` left `/api/docs` showing one shape for both, while the API behaved
+  class of a name, so two units of one INSPIRE Factory run that each wrote an
+  `AddressRequest` left `/api/docs` showing one shape for both, while the API behaved
   correctly and every test passed. `references/check-schema-names.mjs` reads every
   non-test `.ts` file under `src/` that imports `@nestjs/swagger` or is a `.dto.ts` or
   `.entity.ts` file, and fails naming each class name declared in more than one of them.
