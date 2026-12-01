@@ -247,8 +247,12 @@ deliberately. `` Constraints: `nonnull, references(auth.org)` `` says the row
 cannot exist before its organisation, and INSPIRE Factory builds `auth.org`
 in an earlier wave. Leave `nonnull` off and the reference is a **back-pointer**
 — `case.current_report_id` next to `report.case_id` — populated once both sides
-exist, so neither side has to precede the other. That is what lets a mutual pair
-plan at all; ordering on both directions would be a cycle. See
+exist. When neither side is built yet, the Factory still builds the target first
+if that closes no cycle. When it would close one, as in that mutual pair, it builds
+the units of the cycle as one update of at most 8 units, every table first and
+then the foreign keys. That is what lets a mutual pair plan at all; ordering on
+both directions would be a cycle. A larger cycle, or one beside a datastore
+cutover, stays deferred, and the plan carries a warning. See
 [`keyed-heads.md`](../../_references/keyed-heads.md) § V1.
 
 **Two per-field rules that are not conventions but checks:**

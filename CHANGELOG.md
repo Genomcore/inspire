@@ -37,6 +37,16 @@ and while a backend with `## Bindings` has no `api` bundle, the Factory refuses 
   built actions the next Factory run rebuilds. `/inspire:update` offers it as
   the `0.27.0-bundle-types` migration.
 
+### Changed
+
+- **A deferred reference now orders the build when it can.** `keyed-heads.md` § V1 and
+  `inspire-domain`'s entity format said the planner never orders on a `references(…)`
+  without `nonnull`. INSPIRE Factory now builds the target first when neither side is built
+  and that closes no cycle, and builds a cycle of such references, such as a mutual pair, as
+  one update of at most 8 units: every table first, then the foreign keys. A larger cycle,
+  or one beside a datastore cutover, stays deferred, and the plan carries a warning. Nothing
+  changes in a vault.
+
 ## 0.26.0 — 2026-11-30
 
 Upgrade with `/inspire:update`, then run `/inspire-workspace review`: an `accepted`
