@@ -318,6 +318,12 @@ suite runs, never what it runs against.
 > project MAY edit it to match its real API shape; the machinery reads whatever this
 > section declares. See [`stack-skills.md`](../_references/stack-skills.md) § Seeds.
 
+**Only an action that an `api` bundle lists has a binding** (`{id}.api.bundle.md`, by
+name or whole module). Every other action is private: it gets its application service
+method, and no route, controller method or guard, and other actions and processes
+call that method. When an action leaves every `api` bundle, its route, controller
+method and HTTP tests go, and its service method stays.
+
 An action's binding is **derived from its id**, never authored per action. An id is
 `{module}::{entity}::{verb}`; the path is `/{module}/{entities}`, where `{entities}`
 is the entity name pluralized (default `+s`, kebab-cased when multi-word) and

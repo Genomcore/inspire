@@ -1,6 +1,6 @@
 ---
 id: app
-bundles: [api]
+bundles: [platform]
 ---
 
 # Face: app

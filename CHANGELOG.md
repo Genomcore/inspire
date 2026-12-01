@@ -11,11 +11,36 @@ the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 
 ## 0.27.0 — 2026-12-01
 
-Upgrade with `/inspire:update`, then run `/inspire-workspace review`. Two things it may
-now report as errors in an existing KB: an ADR rationale with no ADR of its name beside
-it (`orphan-attachments`), and an id or a unit's file name with a `tech` segment
-(`spec-identity`). Give the rationale its ADR's slug, and rename the unit. Nothing is
-moved for you, and a KB with neither reports nothing new.
+Upgrade with `/inspire:update` before you upgrade INSPIRE Factory to a version that reads
+bundle types. Bundles now carry a type, and only an `api` bundle gives its actions a route:
+the update offers the `0.27.0-bundle-types` migration when a bundle needs it, which runs
+`/inspire-face type` and walks the bundles one at a time with you. Rename each bundle to
+`{id}.{type}.bundle.md` (`api`, `cli`, `sdk` or `library`), and check that every action
+a client calls sits in an `api` bundle. An action that no `api` bundle lists loses its
+route, controller and HTTP tests on the next Factory run. Until every bundle has a type,
+and while a backend with `## Bindings` has no `api` bundle, the Factory refuses the run.
+
+The review may also report two new errors in an existing KB: an ADR rationale with no
+ADR of its name beside it (`orphan-attachments`), and an id or a unit's file name with a
+`tech` segment (`spec-identity`). Give the rationale its ADR's slug, and rename the unit.
+Nothing is moved for you, and a KB with neither reports nothing new.
+
+### Breaking for existing vaults
+
+- **A bundle's type is in its file name, and only an `api` bundle routes its actions.**
+  A bundle's file is `{id}.{type}.bundle.md`, type `api`, `cli`, `sdk` or `library`,
+  read from the end of the name, with no default; an id is never a type word. Only an
+  action that an `api` bundle lists has route, dispatch and guard claims; every other
+  action is private, a service method that other actions and processes call, so a
+  start-up action called by a process no longer gets a public route.
+  `spec-identity` reports a bundle with no type, an unknown type, no `id:`, an id that
+  is a type word or differs from its file name, and a backend with `## Bindings` and no `api`
+  bundle. `derived-contract.md` adds the refusals `DR-N3` and `DR-N4` and the contract
+  field `private: true`, and `adr-kb-structure` D6 amends R1 and adds R5.
+  `/inspire-face add bundle` asks the type, and the new `/inspire-face type` pass types
+  existing bundles, offers one `api` bundle per module and, before it writes, counts the
+  built actions the next Factory run rebuilds. `/inspire:update` offers it as
+  the `0.27.0-bundle-types` migration.
 
 ### Added
 
@@ -29,14 +54,13 @@ moved for you, and a KB with neither reports nothing new.
   `inspire-store` and `inspire-face` write and update a unit's twin from the shared
   `tech.template.md`, `inspire-adr` writes technical ADRs, and
   `_references/tech-twins.md` says what is technical. `adr-kb-structure` D3 and
-  `01_spec/README.md` list both forms, and the visor colours a twin as `tech`.
+  `01_spec/README.md` list both forms, and the visor colours a twin as `tech`. The
+  released INSPIRE Factory ignores twins, since `tech` is not one of its typed
+  extensions, so a twin blocks no run; a unit's agent sees its twin once the Factory
+  reads them.
 - **`orphan-attachments`**, in the review's default rules: a twin whose unit is not
   beside it, and an ADR rationale whose ADR is not beside it, are errors.
 - **`spec-identity`** refuses `tech` as a segment of an id or a unit's file name.
-
-The released INSPIRE Factory ignores twins, since `tech` is not one of its typed
-extensions, so a twin blocks no run; a unit's agent sees its twin once the Factory
-reads them.
 
 ## 0.26.0 — 2026-11-30
 

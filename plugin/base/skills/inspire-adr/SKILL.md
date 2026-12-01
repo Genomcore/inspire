@@ -116,7 +116,7 @@ same next number). Slug-only filenames are collision-free by construction
 ### Exposure lives in bundles
 
 *Which service exposes which modules* is not an ADR. It is expressed by
-**bundles**: each `{bundle}.bundle.md` lists, under `## Actions`, the whole modules
+**bundles**: each `{bundle}.{type}.bundle.md` lists, under `## Actions`, the whole modules
 (`[tenancy](../_modules/tenancy/tenancy.module.md) (whole module)`) and the single actions it exposes, with its package
 and profiles. [`/inspire-face`](../inspire-face/SKILL.md) owns the bundle files. The
 domain stays a single untagged truth: no entity or action names a bundle. Overlap is

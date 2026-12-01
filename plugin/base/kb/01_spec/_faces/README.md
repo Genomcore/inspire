@@ -21,7 +21,7 @@ id: portal
 package: apps/portal
 profiles: [react]
 shell: /portal
-bundles: [api]
+bundles: [platform]
 ---
 
 # Face: Customer portal

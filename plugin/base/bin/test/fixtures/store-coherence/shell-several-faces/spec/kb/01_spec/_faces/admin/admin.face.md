@@ -1,7 +1,7 @@
 ---
 id: admin
 shell: /admin
-bundles: [api]
+bundles: [platform]
 ---
 
 # Face: admin

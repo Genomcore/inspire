@@ -305,6 +305,13 @@ eq "artifact_id: and so does its rationale"      "$(sdd_artifact_id "$SPEC/_adr/
 eq "artifact_id: a feature is its use case"      "$(sdd_artifact_id "$M/_features/FEAT-01-login.feature.md")" "FEAT-01-login"
 eq "typed_kind: reads the extension"             "$(sdd_typed_kind "$SPEC/_bundles/api.bundle.md")" "bundle"
 eq "typed_kind: a template has none"             "$(sdd_typed_kind "$SPEC/_adr/adr.template.md")" ""
+eq "typed_kind: a typed bundle is a bundle"      "$(sdd_typed_kind "$SPEC/_bundles/platform.api.bundle.md")" "bundle"
+eq "bundle_type: read from the end of the name"  "$(sdd_bundle_type "$SPEC/_bundles/platform.api.bundle.md")" "api"
+eq "bundle_type: an untyped name has none"       "$(sdd_bundle_type "$SPEC/_bundles/orders.bundle.md")" ""
+eq "bundle_name_id: drops the type"              "$(sdd_bundle_name_id "$SPEC/_bundles/platform.api.bundle.md")" "platform"
+eq "artifact_id: a typed bundle without id:"     "$(sdd_artifact_id "$SPEC/_bundles/platform.api.bundle.md")" "platform"
+eq "is_bundle_type: library is a type"           "$(sdd_is_bundle_type library && echo y)" "y"
+eq "is_bundle_type: grpc is not"                 "$(sdd_is_bundle_type grpc && echo y)" ""
 eq "resolve_entity_id: by id, either form"       "$(sdd_resolve_entity_id auth.user)" "$M/_domain/user/user.entity.md"
 
 : > "$M/_domain/user/user.entity.tech.md"

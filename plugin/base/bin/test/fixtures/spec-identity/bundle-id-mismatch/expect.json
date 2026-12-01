@@ -1,0 +1,1 @@
+{ "exit": 1, "findings": [ { "rule": "spec-identity", "severity": "error", "message_substring": "bundle id 'platform' differs from the id its file name gives, 'orders'" } ], "finding_count": 1 }
