@@ -49,8 +49,14 @@ if command -v node >/dev/null 2>&1; then
     "warnings \"\$unique\" | grep >/dev/null 'does not run check-schema-names.mjs'"
   check "no duplicates give no list" "! warnings \"\$unique\" | grep >/dev/null '$LISTED'"
   check "no duplicates give no could-not-list line" "! warnings \"\$unique\" | grep >/dev/null '$UNLISTED'"
+
+  ln -s "$work/missing.ts" "$proj/source/src/shipping/gone.ts"
+  crashed="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$proj" --dry-run 2>/dev/null)"
+  check "a check that crashes lists no duplicate" "! warnings \"\$crashed\" | grep >/dev/null '$LISTED'"
+  eq "a check that crashes gives one could-not-list line" "$(warnings "$crashed" | grep -c "$UNLISTED")" 1
+  rm "$proj/source/src/shipping/gone.ts"
 else
-  skipped 5 "listing the duplicates needs node on PATH"
+  skipped 7 "listing the duplicates needs node on PATH"
 fi
 
 if no_host_runtime; then

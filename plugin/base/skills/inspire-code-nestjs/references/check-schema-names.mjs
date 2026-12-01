@@ -3,7 +3,8 @@ import { join, relative } from "node:path";
 
 const SWAGGER_IMPORT = /from\s+["']@nestjs\/swagger(?:\/[^"']*)?["']/;
 const PLUGIN_FILE = /\.(?:dto|entity)\.ts$/;
-const CLASS = /^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?(?:abstract[ \t]+)?class[ \t]+([A-Za-z_$][\w$]*)/gm;
+const CLASS = /(?<![\w$.])class\s+(?!(?:extends|implements)\b)([A-Za-z_$][\w$]*)/g;
+const BEFORE_REGEX = /(?:[(,=:[!&|?{};]|\breturn)$/;
 const SKIPPED_DIRECTORIES = new Set(["node_modules", "dist"]);
 const TEST_FILE = /\.(?:spec|test|e2e-spec)\.ts$|\.d\.ts$/;
 
@@ -32,6 +33,28 @@ function literalEnd(source, start) {
   return Math.min(index + 1, source.length);
 }
 
+function regexEnd(source, start) {
+  let index = start + 1;
+  let inCharacterClass = false;
+  while (index < source.length && source[index] !== "\n") {
+    const character = source[index];
+    if (character === "\\") {
+      index += 2;
+      continue;
+    }
+    if (character === "/" && !inCharacterClass) return index + 1;
+    if (character === "[") inCharacterClass = true;
+    if (character === "]") inCharacterClass = false;
+    index += 1;
+  }
+  return index;
+}
+
+function startsRegex(code) {
+  const before = code.trimEnd();
+  return before === "" || BEFORE_REGEX.test(before.slice(-7));
+}
+
 function commentEnd(source, start) {
   if (source[start + 1] === "/") {
     const newline = source.indexOf("\n", start);
@@ -51,6 +74,8 @@ function codeOnly(source) {
       end = commentEnd(source, index);
     } else if (character === '"' || character === "'" || character === "`") {
       end = literalEnd(source, index);
+    } else if (character === "/" && startsRegex(code)) {
+      end = regexEnd(source, index);
     } else {
       code += character;
       index += 1;

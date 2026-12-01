@@ -516,5 +516,5 @@ Deep material, read on demand — never load one whose topic the task does not t
   coverage and escape-hatch rules with their reasons. Read when creating or changing
   `.oxlintrc.json` or the coverage thresholds, or before suppressing a lint rule.
 - [`references/check-schema-names.mjs`](references/check-schema-names.mjs) — the
-  schema-name check the `lint` script runs ([`references/quality-gates.md`](references/quality-gates.md)). Copy it when the
-  package has none.
+  schema-name check the `lint` script runs ([`references/quality-gates.md`](references/quality-gates.md)). The scaffold,
+  or the operator after `/inspire:update`, installs it once per package; a unit never adds it.

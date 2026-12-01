@@ -573,7 +573,7 @@ warn_schema_name_duplicates() {
   out="$(cd "$PROJECT_ROOT" && node "$PLUGIN_ROOT/base/skills/inspire-code-nestjs/references/check-schema-names.mjs" "$dir" 2>&1 >/dev/null)"
   status=$?
   [ "$status" -ne 0 ] || return 0
-  if [ "$status" -ne 1 ]; then
+  if [ "$status" -ne 1 ] || grep -qvE '^[A-Za-z_$][A-Za-z0-9_$]* is declared in ' <<< "$out"; then
     _schema_names_unlisted "$dir" "check-schema-names.mjs exited $status"
     return 0
   fi
