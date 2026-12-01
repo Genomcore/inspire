@@ -18,7 +18,8 @@ deduce, and validates the result.
 **Owns:** `.inspire/emanate.yml`, its `factory` section included: the Factory's own
 settings (`kb_root`, `spec_root`, `model`, `review_model`, `subagent_models`,
 `concurrency`, `check_concurrency`, `max_tries`, `spec_strictness`, `spec_max_revisions`,
-`spec_classifier_model`, `base_branch`, `viewer_port`, `sandbox`).
+`spec_classifier_model`, `find`, `find_judge_model`, `base_branch`, `viewer_port`,
+`sandbox`).
 
 **Does NOT own:**
 
