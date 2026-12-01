@@ -53,7 +53,7 @@ loop and fixes them before anything reaches the operator):
   `vitest/no-focused-tests` · `vitest/no-conditional-expect`.
 - **Schema names are unique.** `@nestjs/swagger` names each DTO's schema in the
   OpenAPI document after its class, and keeps only the first class of a name: a second
-  `CriterionRequest` in another module is documented with the first one's shape. The
+  `AddressRequest` in another module is documented with the first one's shape. The
   API still behaves correctly, so no test sees it, and a reviewer that reads one change
   cannot see a name another change declared. Copy
   [`check-schema-names.mjs`](check-schema-names.mjs) into the package and
@@ -61,7 +61,7 @@ loop and fixes them before anything reaches the operator):
   check-schema-names.mjs"`): it reads every non-test `.ts` file under `src/` that
   imports `@nestjs/swagger` or that the Swagger CLI plugin documents (`.dto.ts`,
   `.entity.ts`), and fails naming each class name declared in more than one of them.
-  Rename the classes by their module (`FrameworkCriterionRequest`). A
+  Rename the classes by their module (`BillingAddressRequest`). A
   text scan cannot tell a schema class from any other class in those files, so it
   also refuses two controllers of the same name, which the project never needs either.
 - **A local rule worth authoring: a test may not import a *numeric* constant from the
