@@ -46,8 +46,8 @@ action.
   action that an `api` bundle lists has route, dispatch and guard claims; every other
   action is private, a service method that other actions and processes call, so a
   start-up action called by a process no longer gets a public route.
-  `spec-identity` reports a bundle with no type, an unknown type, an id that is a type
-  word or differs from its file name, and a backend with `## Bindings` and no `api`
+  `spec-identity` reports a bundle with no type, an unknown type, no `id:`, an id that
+  is a type word or differs from its file name, and a backend with `## Bindings` and no `api`
   bundle. `derived-contract.md` adds the refusals `DR-N3` and `DR-N4`, and `adr-kb-structure`
   D6 amends R1 and adds R5. `/inspire-face add bundle` asks the type, and the new
   `/inspire-face type` pass types existing bundles and offers one `api` bundle per

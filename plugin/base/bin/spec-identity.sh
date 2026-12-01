@@ -24,7 +24,7 @@
 #               its mount test without one).
 #   BUNDLE TYPE — a bundle's file is `{id}.{type}.bundle.md`, type one of api ·
 #               cli · sdk · library, read from the end. A bundle with no type, an
-#               unknown type, or an id that is a type word is an error: the
+#               unknown type, no `id:`, or an id that is a type word is an error: the
 #               Factory refuses the run and names it. A project whose backend
 #               renders binding claims (`layer: backend` with `## Bindings`) and
 #               has no `api` bundle is an error too, since every action would be
@@ -174,8 +174,11 @@ while IFS= read -r bundle; do
   elif ! sdd_is_bundle_type "$btype"; then
     emit "error" "$bundle" "bundle type '$btype' is not one of: $SDD_BUNDLE_TYPES"
   else
-    bid="$(sdd_artifact_id "$bundle")"
-    if sdd_is_bundle_type "$bid"; then
+    bid="$(sdd_fm_value "$bundle" '.id')"
+    [ "$bid" = "null" ] && bid=""
+    if [ -z "$bid" ]; then
+      emit "error" "$bundle" "bundle declares no id: — write id: $bname; the INSPIRE Factory would read the whole file name, type included, as its id"
+    elif sdd_is_bundle_type "$bid"; then
       emit "error" "$bundle" "bundle id '$bid' is a type word — the type is read from the end of the file name, so choose another id"
     elif [ "$bid" != "$bname" ]; then
       emit "error" "$bundle" "bundle id '$bid' differs from the id its file name gives, '$bname' — rename one of them"

@@ -103,8 +103,8 @@ of the name: the segment before `.bundle.md`.
 | `sdk` | a client library for an API | no claim per action |
 | `library` | a package other code imports | no claim per action |
 
-- **No default type.** A bundle with no type, with a type outside the table, or
-  whose id is a type word (the type would be ambiguous) is a `spec-identity` error,
+- **No default type.** A bundle with no type, with a type outside the table, with
+  no `id:`, or whose id is a type word (the type would be ambiguous) is a `spec-identity` error,
   and the INSPIRE Factory refuses the run and names the bundle. `/inspire-face type`
   fixes each one with the operator.
 - **An action that no `api` bundle lists is private.** It gets a service method,
