@@ -1,0 +1,15 @@
+{
+  "exit": 0,
+  "findings": [
+    {
+      "rule": "sections-present",
+      "severity": "warning",
+      "message_substring": "Rationale:.. .adr-auth-sessions.rationale..auth-sessions.tech.adr.rationale.md"
+    }
+  ],
+  "forbidden": [
+    "adr-auth-sessions.tech",
+    "single-file shape",
+    "missing required"
+  ]
+}

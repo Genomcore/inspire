@@ -170,6 +170,12 @@ findings name their rule; the judgment checks name the check in the rule slot.
    ([trust-stamps](../_references/trust-stamps.md#stamping)); rewriting one that
    carries `endorsed:` is disclosed to the operator first
    ([trust-stamps](../_references/trust-stamps.md#endorsement)).
+7. **Technical detail goes in the unit's twin.** What names the technology that
+   does the work (a model, a library, how the unit uses its database) goes in
+   `{name}.{kind}.tech.md` beside the unit, never in the unit
+   ([tech-twins](../_references/tech-twins.md)). Write or update the twin in
+   the same step as its unit, check and stamp it with `--skill process`, and
+   rename, move or delete it with its unit.
 
 ## Related skills
 

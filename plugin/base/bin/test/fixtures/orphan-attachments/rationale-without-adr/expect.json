@@ -1,0 +1,1 @@
+{ "exit": 1, "findings": [ { "rule": "orphan-attachments", "severity": "error", "message_substring": "ADR rationale without its ADR: timezones.adr.md" }, { "rule": "orphan-attachments", "severity": "error", "message_substring": "ADR rationale without its ADR: database.tech.adr.md" } ], "forbidden": ["utc.adr.md is not"] }

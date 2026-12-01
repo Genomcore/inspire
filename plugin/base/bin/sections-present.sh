@@ -475,7 +475,7 @@ check_adr() {
     sdd_count_warning
   elif [ "$links_rationale" = 0 ]; then
     sdd_finding "warning" "sections-present" "$file" \
-      "ADR decision does not link its rationale: add '**Rationale:** [adr-$(basename "$rationale" .adr.rationale.md).rationale](${rationale##*/})'"
+      "ADR decision does not link its rationale: add '**Rationale:** [$(sdd_artifact_id "$rationale")](${rationale##*/})'"
     sdd_count_warning
   fi
   sections_report "$tmp" "$file" "ADR decision" "warning" "" \

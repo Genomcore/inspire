@@ -1,0 +1,1 @@
+{ "exit": 1, "findings": [ { "rule": "orphan-attachments", "severity": "error", "message_substring": "twin without its unit: scan.action.md" } ], "forbidden": ["order.entity.md is not"] }

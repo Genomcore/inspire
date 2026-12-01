@@ -53,6 +53,7 @@ keys-present.sh \
 constraints-mechanics.sh \
 head-referents.sh \
 spec-identity.sh \
+orphan-attachments.sh \
 face-exposure.sh \
 process-shape.sh \
 store-coherence.sh \

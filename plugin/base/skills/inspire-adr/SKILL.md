@@ -90,7 +90,8 @@ only when the reasons are the point. Links follow
 
 - **Filename:** `{slug}.adr.md` for the decision and `{slug}.adr.rationale.md` beside
   it for the rationale. Slug-only — no numeric prefix, and no `adr-` prefix: the
-  extension already says the file is an ADR.
+  extension already says the file is an ADR. A decision that chooses technology is
+  `{slug}.tech.adr.md` and `{slug}.tech.adr.rationale.md` (rule 7).
 - **Location is the scope:** the global `_adr/`, the module's `_adr/` or the face's
   `_adr/` (see [Scope](#scope)). A module ADR's slug does not repeat the module's
   name or prefix: its placement says the module. Which scope a write takes resolves
@@ -301,6 +302,14 @@ offers it, from `/inspire:update` or `/inspire:migrate`, and the operator runs i
    ([trust-stamps](../_references/trust-stamps.md#stamping)); rewriting an ADR
    that carries `endorsed:` is disclosed to the operator first
    ([trust-stamps](../_references/trust-stamps.md#endorsement)).
+7. **A decision that chooses technology is a technical ADR.** Choosing the database,
+   a third-party service or a face's framework writes `{slug}.tech.adr.md` and
+   `{slug}.tech.adr.rationale.md`, from the same templates, and the rationale's
+   `**Decision:**` link names `{slug}.tech.adr.md`
+   ([tech-twins](../_references/tech-twins.md#a-technical-adr)). Its id is still
+   `adr-{slug}`. A technology the context imposes as a requirement is functional, and
+   so is every decision about what the product does: those stay `{slug}.adr.md`. Ask
+   the operator when it is not clear which one a decision is.
 
 ## Related skills
 

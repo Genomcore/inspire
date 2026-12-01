@@ -154,6 +154,7 @@ plugins:
             face: "#d6336c"
             adr: "#c92a2a"
             rationale: "#fa5252"
+            tech: "#a0703c"
       globalGraph:
         showTags: false
         nodeColors: *kindColors

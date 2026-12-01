@@ -362,6 +362,30 @@ sdd_find_adr_rationales() { sdd_find_typed "${1:-}" adr.rationale; }
 # `*.adr.md` never matches `*.adr.rationale.md`: the rationale ends in `.rationale.md`.
 sdd_find_adrs()       { sdd_find_typed "${1:-}" adr; }
 
+SDD_TWIN_KINDS="entity action bundle face screen process store component layout pattern"
+
+sdd_twin_unit() {
+  local base="${1##*/}" stem kind
+  case "$base" in *?.*.tech.md) ;; *) return 0 ;; esac
+  stem="${base%.tech.md}"
+  kind="${stem##*.}"
+  case " $SDD_TWIN_KINDS " in *" $kind "*) ;; *) return 0 ;; esac
+  case "$1" in
+    */*) printf '%s/%s.md\n' "${1%/*}" "$stem" ;;
+    *)   printf '%s.md\n' "$stem" ;;
+  esac
+}
+
+sdd_is_twin() { [ -n "$(sdd_twin_unit "$1")" ]; }
+
+sdd_find_twins() {
+  local f
+  while IFS= read -r f; do
+    sdd_is_twin "$f" && printf '%s\n' "$f"
+  done < <(sdd_find_typed "${1:-}" tech)
+  return 0
+}
+
 # Design-system CATALOG entries: `{name}.pattern.md`, `{name}.layout.md`,
 # `{name}.component.md`. The second argument keeps the plural directory name the
 # callers have always passed (`patterns`, `layouts`, `components`); it selects the
@@ -389,12 +413,19 @@ sdd_resolve_catalog() {
 #   — and an ADR adds back its `adr-` prefix: `foo.adr.md` is `adr-foo`, and
 #   `foo.adr.rationale.md` is `adr-foo.rationale`.
 sdd_artifact_id() {
-  local file="$1" id base
+  local file="$1" id base unit
+  case "$file" in
+    *.tech.md)
+      unit="$(sdd_twin_unit "$file")"
+      if [ -n "$unit" ]; then sdd_artifact_id "$unit"; return 0; fi ;;
+  esac
   id="$(sdd_fm_value "$file" '.id' 2>/dev/null)"
   if [ -n "$id" ] && [ "$id" != "null" ]; then printf '%s\n' "$id"; return 0; fi
   base="${file##*/}"
   case "$base" in
+    *.tech.adr.rationale.md) printf 'adr-%s.rationale\n' "${base%.tech.adr.rationale.md}" ;;
     *.adr.rationale.md) printf 'adr-%s.rationale\n' "${base%.adr.rationale.md}" ;;
+    *.tech.adr.md)      printf 'adr-%s\n' "${base%.tech.adr.md}" ;;
     *.adr.md)           printf 'adr-%s\n' "${base%.adr.md}" ;;
     *.template.md)      printf '%s\n' "${base%.md}" ;;
     *.bundle.md)        sdd_bundle_name_id "$file" ;;
@@ -459,6 +490,7 @@ sdd_binding_profiles() {
 sdd_typed_kind() {
   case "${1##*/}" in
     *.template.md)      ;;
+    *.tech.md)          sdd_is_twin "$1" && printf 'tech\n' ;;
     *.adr.rationale.md) printf 'adr-rationale\n' ;;
     *.adr.md)           printf 'adr\n' ;;
     *.module.md)        printf 'module\n' ;;

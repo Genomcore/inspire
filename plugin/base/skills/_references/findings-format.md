@@ -13,7 +13,7 @@ Bash rule scripts under `.inspire/bin/*.sh` emit findings as **JSON Lines on std
 Fields:
 
 - `severity` — `error` | `warning` | `info`
-- `rule` — short identifier. The quality gate (D24) emits findings under: `lifecycle-valid`, `requires-resolves`, `superseded-by-resolves`, `acyclic-deps`, `component-deps`, `sections-present`, `no-todos`, `action-fields-in-entity`, `entity-coherence`, `entity-datastore`, `guard-owner`, `stable-blockers`, `touched-entity-lifecycle`, `screen-coherence`, `screen-presentation`, `design-system-coherence`, `field-coverage`, `type-cells`, `rationale-link`, `links-resolve`, `keys-present`, `constraints-mechanics`, `head-referents`, `prose-style`.
+- `rule` — short identifier. The quality gate (D24) emits findings under: `lifecycle-valid`, `requires-resolves`, `superseded-by-resolves`, `acyclic-deps`, `component-deps`, `sections-present`, `no-todos`, `action-fields-in-entity`, `entity-coherence`, `entity-datastore`, `guard-owner`, `stable-blockers`, `touched-entity-lifecycle`, `screen-coherence`, `screen-presentation`, `design-system-coherence`, `field-coverage`, `type-cells`, `rationale-link`, `links-resolve`, `keys-present`, `constraints-mechanics`, `head-referents`, `orphan-attachments`, `prose-style`.
 - `target` — path or id the finding applies to (a file path or a `module::entity[::action]` id)
 - `message` — human-readable description prefixed with the finding *type* (e.g. `field-conflict:`, `self-loop detected:`)
 
@@ -168,6 +168,10 @@ sides and neither can fire on a pre-0.9 file — they are **errors at every stat
 |---|---|---|
 | `id … starts with '_'` / `file name … starts with '_'` | spec-identity | **Error.** A leading `_` is reserved for INSPIRE structure and navigation. Rename the artifact. |
 | `duplicate {type} id …` | spec-identity | **Error.** Two artifacts of one type share an id within the scope that type is unique in: the project, or the module for a feature. |
+| `id … has a 'tech' segment` / `file name … has a 'tech' segment` | spec-identity | **Error.** `tech` marks technical content, so `**/*.tech.*` must select only twins and technical ADRs. Rename the artifact. |
+| `twin without its unit: …` | orphan-attachments | **Error.** A twin `{name}.{kind}.tech.md` has no `{name}.{kind}.md` beside it. Give it its unit's name and directory, or remove it. |
+| `technical file that is no twin: …` | orphan-attachments | **Error.** A `*.tech.md` under `01_spec/` is no twin: it sits beside a module hub, a feature or nothing typed. Move its content to the twin of the unit it describes, or to a technical ADR. |
+| `ADR rationale without its ADR: …` | orphan-attachments | **Error.** A rationale has no ADR of its name beside it. Rename it to its ADR's slug, or remove it. |
 | `frontmatter says this is a …, its extension says …` | spec-identity | **Error.** The frontmatter `type:` and the typed extension disagree. |
 | `shell … is also the shell of …` | spec-identity | **Error.** Two faces share a shell, so their routes would collide. |
 | `face uses bundle …, which no {bundle}.{type}.bundle.md declares` | spec-identity | **Error.** A face's `bundles:` names a bundle with no file. Create it from [bundle.template.md](../inspire-face/templates/bundle.template.md) in draft (`/inspire-face add bundle`). |
