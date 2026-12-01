@@ -40,8 +40,8 @@ and while a backend with `## Bindings` has no `api` bundle, the Factory refuses 
 ### Added
 
 - **`/inspire-config` documents `factory.find` and `factory.find_judge_model`**, the
-  INSPIRE Factory keys that give unit, scaffold, release-check and spec-writer
-  agents, and their `task` subagents, OMP's `find` tool: a semantic search in natural language that
+  INSPIRE Factory keys that give unit, scaffold and release-check agents, and their
+  `task` subagents, OMP's `find` tool: a semantic search in natural language that
   returns files and line ranges, scored by a judge model at some 10 to 20 requests per
   call. `find` defaults to `false`; with `true`, `find_judge_model` is required, in the
   same form as the other models (`anthropic/<model>` or `litellm/<alias>`). An older
