@@ -1,5 +1,5 @@
 {
-  "commit": "71f0b306be28344514d604c618026e680a2051de",
+  "commit": "6e2af5f8405edff79a6fe77c91419383d01e989a",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -69,7 +69,7 @@
     ".claude/skills/inspire-config/references/derive.md": "41598c319b43bea6d1991feebe4f6ef90e5695a8d9b753b463f8990c0f08da7d",
     ".claude/skills/inspire-config/references/format.md": "b4bf7835ca27d668738a493ef9d0282cbdc8c3a0db022b69b9c57f8ff18d75f5",
     ".claude/skills/inspire-config/references/validate.md": "156d16cd15192919ab04b580053e5a38e1ab17dab54f8b1e2592562155ab3645",
-    ".claude/skills/inspire-domain/SKILL.md": "3ecae21186f0b142b591fffa59c081845571571527443293dc11e747acd93397",
+    ".claude/skills/inspire-domain/SKILL.md": "868ca8d141359ccf245dcb120d131311800c0625f1920958685023d158c56069",
     ".claude/skills/inspire-domain/examples/canonical-action-meta.md": "8e143d37c8badfa02224193c75dc50e276c0817e2529a24630aeb3adac14f5d4",
     ".claude/skills/inspire-domain/examples/canonical-action.md": "82dc0f0cc41d7531703b8a11d772fe3cde4350247f0892e9e7ca639a3585dc0b",
     ".claude/skills/inspire-domain/examples/canonical-entity.md": "1bc01ed4925b5685df91db3fb23a2db352e47762259b0fc49995c73f59e7434d",
@@ -77,7 +77,7 @@
     ".claude/skills/inspire-domain/examples/orchestrator.md": "356254e1690add79680bcb694eccfda54f7f0f57f7d073c0f56d116d23ad7a50",
     ".claude/skills/inspire-domain/references/consolidation.md": "39fadeebdd05cd4c5ae7fc7a1e37fdb94a45e0a9b0f3cd5d1f240d3cc7145960",
     ".claude/skills/inspire-domain/references/effect-touch-matrix.md": "2a8dd40532cc7d769b28083cb93146dff8084c2d03af225f8732de6b746d0eff",
-    ".claude/skills/inspire-domain/references/format-action.md": "c89d8e01b31e626c0b41e081ce7130fdeff1d9872bf7105e03d0a4b97d4cc187",
+    ".claude/skills/inspire-domain/references/format-action.md": "8d9713dbf403827e01ad0bd0efc960b1b65156a20032ba09c385f811bd0e9e3d",
     ".claude/skills/inspire-domain/references/format-entity.md": "44a8f56c2e2e69dfc8d7b978fd77def9d16586e0cd43eb2152fab9592225e5a5",
     ".claude/skills/inspire-domain/references/interview-prompts-action.md": "09b27b6ea3290c768276b34fa34f46a30d467b5bef1c15169f4571e5b6548596",
     ".claude/skills/inspire-domain/references/interview-prompts-entity.md": "6108ef7f2ba5d2ac2dae6fb76dc47cf0469faec79d5151fc515005ea166013c5",
@@ -103,7 +103,7 @@
     ".claude/skills/inspire-extract/references/scanner-stack.md": "ec807411101ec49e15f1fbbf908c1c03515adf532b7a80453c402de6d96b13f8",
     ".claude/skills/inspire-extract/references/scanner-styles.md": "ef790827d3027d660ea8d7fd7c24889280498ed21624175521bfc8c0ad80401b",
     ".claude/skills/inspire-face/SKILL.md": "635973c89a10df2e46b8a22317f986b2bccbdee64eaa7f866d0a7edc153ca1f7",
-    ".claude/skills/inspire-face/references/bundle-type-pass.md": "e93aa62a44c1a296a02db62efed85ce0f2b1e77e1a61de3a75d189dff1bde372",
+    ".claude/skills/inspire-face/references/bundle-type-pass.md": "189ad74b0d42f07ce424377897ffebf8e133990aebe2b456847f739211067000",
     ".claude/skills/inspire-face/references/face-format.md": "c1b914900e7f08f386c2d7ee414e119657152440b7db53e98fb3baf01128d812",
     ".claude/skills/inspire-face/templates/bundle.template.md": "bd2c1b4e27bee138a7e5573c15949faa710607256671bc4fbeaa2674daede4fe",
     ".claude/skills/inspire-face/templates/face.template.md": "f4a0c94bbd138b02da06ed696de57fc6b06209937d3078ad4e077a95ce286a49",
