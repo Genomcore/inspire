@@ -35,6 +35,10 @@
 # --mode plan is read-only: it detects the project's version, verifies its
 # layout, enumerates the hop chain in RECORD mode, classifies content and
 # reports the result — a JSON summary on stdout, a grouped report on stderr.
+# The summary also lists the update migrations to offer — the pending ones and
+# the ones the upgrade crosses (lib/migrations.sh) — which /inspire:update
+# offers after the merge. --mode update stores them in
+# .inspire/migrations-pending before it rewrites the lock.
 # It writes nothing to the project. `drift-check` is accepted as a deprecated
 # alias for it.
 #
@@ -50,6 +54,7 @@ SCRIPT_DIR="$(cd -P "$(dirname "$0")" && pwd -P)"
 . "$SCRIPT_DIR/lib/manifest.sh"
 . "$SCRIPT_DIR/lib/hop-ops.sh"
 . "$SCRIPT_DIR/lib/chain.sh"
+. "$SCRIPT_DIR/lib/migrations.sh"
 . "$SCRIPT_DIR/lib/merge.sh"
 . "$SCRIPT_DIR/lib/report.sh"
 
@@ -769,6 +774,19 @@ merge_settings() {
 # every lesson in every project unresolvable.
 # ---------------------------------------------------------------------------
 
+# write_pending_migrations <source> <target> — update only. Runs before
+# write_lock: a lock that names the target makes the version range empty, so the
+# pending file is what keeps an interrupted update's migrations on offer.
+write_pending_migrations() {
+  [ "$MODE" = "update" ] || return 0
+  [ "$DRY_RUN" = 1 ] && return 0
+  migrations_write_pending "$PLUGIN_ROOT" "$PROJECT_ROOT" "$1" "$2" || {
+    log "materialize.sh: could not write .inspire/migrations-pending — the lock"
+    log "  stays at the old version, so the next run offers the migrations again."
+    exit 2
+  }
+}
+
 # write_lock <version>
 write_lock() {
   if [ "$DRY_RUN" = 1 ]; then
@@ -972,14 +990,17 @@ run_plan() {
   ask_json="$(_ask_paths "$HOP_JOURNAL" "$verdicts" \
     | jq -R -s 'split("\n")|map(select(length>0))')"
 
-  local counts_json
+  local counts_json migrations_json
   counts_json="$(_counts_json "$HOP_JOURNAL" "$verdicts")"
+  migrations_json="$(migrations_to_offer "$PLUGIN_ROOT" "$PROJECT_ROOT" "$src" "$target" \
+    | jq -R -s 'split("\n")|map(select(length>0))')"
 
   jq -n \
     --arg src "$src" --arg tgt "$target" --arg sc "$score" --arg ly "$layout" \
     --argjson chain "$chain_json" --argjson ask "$ask_json" --argjson counts "$counts_json" \
+    --argjson migrations "$migrations_json" \
     '{mode:"plan", source_version:$src, target_version:$tgt, score:($sc|tonumber),
-      layout:$ly, chain:$chain, verdicts:$counts, ask:$ask}'
+      layout:$ly, chain:$chain, verdicts:$counts, ask:$ask, migrations:$migrations}'
 
   rm -f "$verdicts" "$HOP_JOURNAL"
 }
@@ -1124,6 +1145,7 @@ run_materialize() {
   warn_retired_escape_hatches
   warn_uninstalled_escape_hatch_rules
   merge_settings "$HOP_JOURNAL"
+  write_pending_migrations "$src" "$target"
   write_lock "$target"
 
   # The project root is what lets render_report persist the report to
@@ -1150,6 +1172,12 @@ run_materialize() {
   local dry_bool="false"
   [ "$DRY_RUN" = 1 ] && dry_bool="true"
 
+  local migrations_json="[]"
+  if [ "$MODE" = "update" ]; then
+    migrations_json="$(migrations_to_offer "$PLUGIN_ROOT" "$PROJECT_ROOT" "$src" "$target" \
+      | jq -R -s 'split("\n")|map(select(length>0))')"
+  fi
+
   local existing_kb_bool="false"
   [ "$EXISTING_KB" = 1 ] && existing_kb_bool="true"
 
@@ -1161,9 +1189,10 @@ run_materialize() {
     --argjson existing_kb "$existing_kb_bool" \
     --arg settings "$SETTINGS_STATUS" --arg lock "$LOCK_STATUS" \
     --argjson dry_run "$dry_bool" \
+    --argjson migrations "$migrations_json" \
     '{mode:$mode, source_version:$src, version:$tgt, created:$created,
       warnings:$warnings, ask:$ask, existing_kb:$existing_kb,
-      settings:$settings, lock:$lock}
+      settings:$settings, lock:$lock, migrations:$migrations}
      + (if $dry_run then {dry_run: true} else {} end)'
 
   rm -f "$verdicts" "$HOP_JOURNAL" "$keepset"
