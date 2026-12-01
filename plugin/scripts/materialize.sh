@@ -529,12 +529,23 @@ warn_retired_escape_hatches() {
   log "  · .escape-hatches.json is no longer read — delete it and move the refusals into the lint config"
 }
 
+# _gate_findings — the findings profile-gates-installed.sh reports against the
+# shipped stack skills, one JSON line each.
+_gate_findings() {
+  (cd "$PROJECT_ROOT" && SDD_SKILLS_ROOT="$PLUGIN_ROOT/base/skills" \
+    "$PLUGIN_ROOT/base/bin/profile-gates-installed.sh" 2>&1 >/dev/null)
+}
+
+# _configs_missing <findings> <literal prefix> — the configs that lack a gate literal.
+_configs_missing() {
+  printf '%s\n' "$1" \
+    | jq -rR --arg literal "$2" 'fromjson? | select(.message | startswith("does not contain `" + $literal)) | .target' \
+    | sort -u | paste -sd ' ' -
+}
+
 warn_uninstalled_escape_hatch_rules() {
   local configs
-  configs="$(cd "$PROJECT_ROOT" && SDD_SKILLS_ROOT="$PLUGIN_ROOT/base/skills" \
-    "$PLUGIN_ROOT/base/bin/profile-gates-installed.sh" 2>&1 >/dev/null \
-    | jq -rR 'fromjson? | select(.message | startswith("does not contain `escape-hatches/")) | .target' \
-    | sort -u | paste -sd ' ' -)"
+  configs="$(_configs_missing "$1" "escape-hatches/")"
   [ -n "$configs" ] || return 0
   WARNINGS+=("$configs lacks the escape-hatch rules its stack skill now gates (escape-hatches/require-reason, escape-hatches/no-restricted-disable, escape-hatches/no-double-cast), so profile-gates-installed.sh fails the pre-PR hook. Copy oxlint-escape-hatches.mjs from .claude/skills/inspire-code-typescript/references/ into the package, list it in jsPlugins and turn on its three rules (quality-gates.md Rule 4).")
   log "  · $configs lacks the escape-hatch plugin rules — install them, or the pre-PR hook fails"
@@ -542,10 +553,7 @@ warn_uninstalled_escape_hatch_rules() {
 
 warn_uninstalled_schema_name_check() {
   local configs
-  configs="$(cd "$PROJECT_ROOT" && SDD_SKILLS_ROOT="$PLUGIN_ROOT/base/skills" \
-    "$PLUGIN_ROOT/base/bin/profile-gates-installed.sh" 2>&1 >/dev/null \
-    | jq -rR 'fromjson? | select(.message | startswith("does not contain `check-schema-names.mjs`")) | .target' \
-    | sort -u | paste -sd ' ' -)"
+  configs="$(_configs_missing "$1" "check-schema-names.mjs\`")"
   [ -n "$configs" ] || return 0
   WARNINGS+=("$configs does not run check-schema-names.mjs, which the NestJS stack skill now gates, so profile-gates-installed.sh fails the pre-PR hook. Copy it from .claude/skills/inspire-code-nestjs/references/ into the package and run it in the lint script after oxlint: the OpenAPI document shows one shape for two DTO classes of one name.")
   log "  · $configs does not run check-schema-names.mjs — add it to the lint script, or the pre-PR hook fails"
@@ -1053,7 +1061,7 @@ run_materialize() {
   local target src layout verdicts asked=""
   target="$(jq -r '.version // "unknown"' "$PLUGIN_JSON")"
 
-  local keepset src_map tgt_map src_manifest
+  local keepset src_map tgt_map src_manifest gate_findings
   keepset="$(mktemp)"
   tgt_map="$(layout_map "$PLUGIN_ROOT" "$TARGET_LAYOUT")"
 
@@ -1154,8 +1162,9 @@ run_materialize() {
   create_product_roots
   warn_shadowed_runtime
   warn_retired_escape_hatches
-  warn_uninstalled_escape_hatch_rules
-  warn_uninstalled_schema_name_check
+  gate_findings="$(_gate_findings)"
+  warn_uninstalled_escape_hatch_rules "$gate_findings"
+  warn_uninstalled_schema_name_check "$gate_findings"
   merge_settings "$HOP_JOURNAL"
   write_pending_migrations "$src" "$target"
   write_lock "$target"
