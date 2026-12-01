@@ -46,7 +46,18 @@ renders binding claims (a `layer: backend` stack skill with `## Bindings`) with 
    `api` bundle loses its route.
 4. **Show the whole result as one batch** before the first write: every file
    renamed, created or changed, with its type and its actions, and the actions that
-   are private after it. Nothing is written until the operator confirms the batch.
+   are private after it. Then give the cost of the next Factory run, as counts with
+   the ids under each:
+   - the actions that **lose their route and are built**: a test in the project
+     cites one of their `{action}/binding/` claims (search the source root for
+     `@claim {action}/binding/`). Each one is built again, to remove its route,
+     controller and HTTP tests;
+   - the actions that lose their route and are not built yet: they cost nothing;
+   - the actions that **gain a route** and are built: each one is built again, to add
+     its route, dispatch and guard;
+   - the bundles whose id changes: each one's mount claim is rebuilt.
+
+   Nothing is written until the operator confirms the batch.
 5. **Write.** Rename each file with `git mv` to `{id}.{type}.bundle.md`, set `id:` to
    the chosen id, and create the new bundles from
    [`../templates/bundle.template.md`](../templates/bundle.template.md). A changed
@@ -58,7 +69,8 @@ renders binding claims (a `layer: backend` stack skill with `## Bindings`) with 
 
 ## What changes for built code
 
-Tell the operator before step 5, in one sentence per case that applies:
+Tell the operator before step 5, in one sentence per case that applies, next to the
+counts of step 4:
 
 - **An action that loses its route** (built, and now in no `api` bundle): the next
   Factory run removes its route, controller and HTTP tests, and keeps its service

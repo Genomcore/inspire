@@ -11,8 +11,8 @@ the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 
 ## 0.27.0 — 2026-12-01
 
-Upgrade with `/inspire:update` together with INSPIRE Factory 0.29.0, which needs this
-release. Bundles now carry a type, and only an `api` bundle gives its actions a route:
+Upgrade with `/inspire:update` before you upgrade INSPIRE Factory to a version that reads
+bundle types. Bundles now carry a type, and only an `api` bundle gives its actions a route:
 the update offers the `0.27.0-bundle-types` migration when a bundle needs it, which runs
 `/inspire-face type` and walks the bundles one at a time with you. Rename each bundle to
 `{id}.{type}.bundle.md` (`api`, `cli`, `sdk` or `library`), and check that every action
@@ -33,7 +33,8 @@ and while a backend with `## Bindings` has no `api` bundle, the Factory refuses 
   bundle. `derived-contract.md` adds the refusals `DR-N3` and `DR-N4` and the contract
   field `private: true`, and `adr-kb-structure` D6 amends R1 and adds R5.
   `/inspire-face add bundle` asks the type, and the new `/inspire-face type` pass types
-  existing bundles and offers one `api` bundle per module. `/inspire:update` offers it as
+  existing bundles, offers one `api` bundle per module and, before it writes, counts the
+  built actions the next Factory run rebuilds. `/inspire:update` offers it as
   the `0.27.0-bundle-types` migration.
 
 ## 0.26.0 — 2026-11-30
