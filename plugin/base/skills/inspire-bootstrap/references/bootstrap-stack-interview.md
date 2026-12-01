@@ -21,7 +21,7 @@ Define or update `stack.md` — the official application stack, including its
       **bundle**)? A product with a frontend has at least one face; a product with
       a backend has at least one bundle. Delegate **each** declaration to
       `/inspire-face add face` or `add bundle`: that skill writes every
-      `{face}.face.md` and `{bundle}.bundle.md`, with its `package` and `profiles`,
+      `{face}.face.md` and `{bundle}.{type}.bundle.md`, with its `package` and `profiles`,
       and this one never does. Which actions a bundle exposes is decided later,
       from the use cases — here only the id, package and profiles are needed
       ([`_references/face-scope.md`](../../_references/face-scope.md)).

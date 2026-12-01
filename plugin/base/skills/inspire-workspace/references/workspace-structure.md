@@ -17,7 +17,7 @@ inspire_kb/
 │   │                               components/, layouts/, patterns/
 │   ├── _modules/{module}/       ← {module}.module.md, _adr/, _features/,
 │   │                               _domain/{entity}/, _processes/
-│   ├── _bundles/                ← {bundle}.bundle.md
+│   ├── _bundles/                ← {bundle}.{type}.bundle.md
 │   ├── _faces/{face}/           ← {face}.face.md, {face}.tokens.json, _index.md,
 │   │                               _adr/, _screens/, _processes/
 │   ├── _processes/              ← global processes

@@ -1,6 +1,6 @@
 ---
 name: inspire-face
-description: "Manage the project's faces and bundles: add a face (greenfield, or split out of an existing face), add a bundle, retire either, or review them for coherence. Owns every {face}.face.md and {bundle}.bundle.md under inspire_kb/01_spec/. Use when the product grows a second app, an admin console, an API, an SDK or a backend for a frontend; when one is being wound down; or when checking that ids, packages, shells and exposure still agree."
+description: "Manage the project's faces and bundles: add a face (greenfield, or split out of an existing face), add a bundle, retire either, or review them for coherence. Owns every {face}.face.md and {bundle}.{type}.bundle.md under inspire_kb/01_spec/, and the pass that gives an untyped bundle its type. Use when the product grows a second app, an admin console, an API, an SDK or a backend for a frontend; when one is being wound down; or when checking that ids, packages, shells and exposure still agree."
 ---
 
 # /inspire-face — Faces and bundles
@@ -26,7 +26,9 @@ This skill owns two kinds of file, found by their typed extension anywhere under
 `inspire_kb/01_spec/`:
 
 - `{face}.face.md` — one per face, at `_faces/{face}/{face}.face.md`;
-- `{bundle}.bundle.md` — one per bundle, at `_bundles/{bundle}.bundle.md`.
+- `{bundle}.{type}.bundle.md` — one per bundle, at `_bundles/{bundle}.{type}.bundle.md`.
+  The type is `api`, `cli`, `sdk` or `library`, read from the end of the name, and a
+  bundle has no default type.
 
 It is the only skill that creates or retires a face or a bundle. Both files'
 on-disk contract — frontmatter, body, fields, defaults — lives in
@@ -47,7 +49,10 @@ What this skill does **not** own:
   stamp their own.
 - **exposure** — an action's route, dispatch and guard bindings stay on the action
   (`inspire-domain`). A bundle lists which actions it publishes; it never redefines
-  how one is reached.
+  how one is reached. Whether those bindings exist is the one thing a bundle decides:
+  only an action that an `api` bundle lists gets a route, dispatch and guard. Every
+  other action is private, built as a service method that other actions and processes
+  call.
 - the **packages** themselves — a face or bundle records a `package` path; the INSPIRE
   Factory scaffolds it on first emanation.
 
@@ -55,6 +60,8 @@ What this skill does **not** own:
 
 - `/inspire-face add face` — declare a new face (greenfield · split)
 - `/inspire-face add bundle` — declare a new bundle
+- `/inspire-face type` — give every untyped bundle its type, and offer `api` bundles
+  when a backend has none
 - `/inspire-face retire {id}` — wind a face or a bundle down and unpick its scope
 - `/inspire-face review` — coherence of every face and bundle (read-only)
 
@@ -139,9 +146,12 @@ of the main portal. The face file is cheap; the sweep is the work.
 
 A bundle groups actions that are published together, by one package.
 
-1. **Interview the shape**: id, display name, `package`, `profiles`. Validate the id
-   as for a face (a slug, unique among bundles, never `_`-prefixed). No version in
-   the id: `api`, never `api@v1`.
+1. **Interview the shape**: id, type, display name, `package`, `profiles`. Validate
+   the id as for a face (a slug, unique among bundles, never `_`-prefixed), and
+   refuse an id that is a type word (`api`, `cli`, `sdk`, `library`): the type is
+   read from the end of the file name. No version in the id: `platform`, never
+   `platform@v1`. The type is asked, never defaulted: `api` gives every action the
+   bundle lists a route, dispatch and guard; `cli`, `sdk` and `library` give none.
 2. **Ask which actions it exposes.** This is the operator's specification decision,
    made from the use cases. INSPIRE may suggest a grouping — one bundle per module
    is a reasonable start — but never decides it. Each entry in `## Actions` is a
@@ -157,11 +167,23 @@ A bundle groups actions that are published together, by one package.
    of its own, and its body describes what that code does — those descriptions are
    its further claims. Write the body accordingly
    ([`references/face-format.md`](references/face-format.md)).
-5. **Write the file** at `inspire_kb/01_spec/_bundles/{bundle}.bundle.md` from
+5. **Write the file** at `inspire_kb/01_spec/_bundles/{bundle}.{type}.bundle.md` from
    [`templates/bundle.template.md`](templates/bundle.template.md), with
    `lifecycle: draft`.
 6. **Offer to add it to faces.** A face whose screens bind these actions lists the
    bundle in its `bundles:`; offer the edit per face, never apply it unasked.
+
+## Subcommand: type
+
+The pass that types bundles and makes the `api` bundles a backend needs. It walks
+every bundle the KB holds without a type, one at a time, and the case of a backend
+that renders binding claims with no `api` bundle. Each bundle it writes or renames is
+one the operator confirmed. Follow
+[`references/bundle-type-pass.md`](references/bundle-type-pass.md).
+
+`spec-identity` reports what this pass fixes: a bundle with no type, an unknown type,
+an id that is a type word, and a backend with `## Bindings` and no `api` bundle. The
+INSPIRE Factory refuses a run while any of them stands, and names the bundle.
 
 ## Subcommand: retire
 
@@ -169,7 +191,7 @@ The reverse sweep. A retire ends with nothing in the KB scoped to a face or bund
 that is retired, and with the operator having decided the fate of every such
 thing. It never deletes an artifact on the operator's behalf.
 
-1. **Resolve the id** to its `*.face.md` or `*.bundle.md`. An id with no file is an
+1. **Resolve the id** to its `*.face.md` or `*.bundle.md` (`{id}.{type}.bundle.md`). An id with no file is an
    error, not an invitation to guess.
 2. **List what depends on it:**
    - for a face — its `_screens/`, `_adr/`, `_processes/`, `_index.md`, its
@@ -188,8 +210,9 @@ thing. It never deletes an artifact on the operator's behalf.
    the sweep runs.
 5. **Propose an ADR.**
 
-Retiring a bundle never touches the actions it listed: exposure lives on the action,
-and the actions stay in their modules.
+Retiring a bundle never touches the actions it listed: they stay in their modules.
+Retiring an `api` bundle makes private every action that no other `api` bundle lists,
+so the next run removes their routes; say so before step 4.
 
 ## Subcommand: review
 
@@ -204,8 +227,9 @@ It reports, recommends and offers; it never edits.
    ```
 
    `spec-identity` checks that ids are unique and never `_`-prefixed, that no two
-   faces share a shell, that every bundle a face lists exists, and that every bundle
-   declares its `package`. `face-exposure` checks that a screen binds only actions
+   faces share a shell, that every bundle a face lists exists, that every bundle
+   declares its `package` and its type, and that a backend with `## Bindings` has an
+   `api` bundle. `face-exposure` checks that a screen binds only actions
    its face's bundles expose. Report their findings as they are.
 2. **Add the judgment the validators cannot make:**
    - **Packages resolve under `source_root`** — resolve the root via
@@ -252,7 +276,8 @@ judgment checks above name the check in the rule slot.
    face or bundle never touches a module's `_domain/`, and never splits the design
    system.
 3. **Exposure stays on the action.** A bundle lists actions; it never moves or
-   restates an action's route, dispatch or guard.
+   restates an action's route, dispatch or guard. An `api` bundle decides only that
+   they exist.
 4. **A face has no claims of its own.** Its screens do. A grouping bundle has
    exactly one, `{bundle}/mount/every-action`; only a bundle with its own artifact
    has more.

@@ -13,7 +13,7 @@ rules.
 | Concept | What it is | Its file | Neutral examples |
 |---|---|---|---|
 | **Face** | An application a person uses: a web portal, a back office, a mobile app | `inspire_kb/01_spec/_faces/{face}/{face}.face.md` | `portal`, `admin`, `mobile` |
-| **Bundle** | A headless grouping of actions from one or more modules, published together by one package: an API, an SDK, a library, a backend for a frontend | `inspire_kb/01_spec/_bundles/{bundle}.bundle.md` | `api`, `sdk` |
+| **Bundle** | A headless grouping of actions from one or more modules, published together by one package: an API, an SDK, a library, a backend for a frontend | `inspire_kb/01_spec/_bundles/{bundle}.{type}.bundle.md`, type `api` · `cli` · `sdk` · `library` | `platform`, `partner-sdk` |
 
 A face holds its screens, its shell, its tokens, its ADRs and its processes. It
 declares the bundles it uses. A bundle names the actions it exposes (whole modules or
@@ -23,7 +23,9 @@ single actions), its package and its profiles.
 a face holds no domain. A face reaches the domain only through the bundles it
 declares, so an entity or action never carries a face or bundle attribute. Exposure
 stays on the action: its route, dispatch and guard bindings belong to the action, and
-a bundle never redefines them.
+a bundle never redefines them. A bundle decides only whether they exist: an action
+that an `api` bundle lists has them, and every other action is private, a service
+method that other actions and processes call.
 
 A project with screens has at least one face file. A project without screens has
 none. There is one shape, and nothing is implicit.
@@ -51,8 +53,9 @@ listing a directory. Nothing indexes them by hand.
 The checks across the whole set run as validators, not as prose rules:
 
 - `spec-identity.sh`: ids are unique per type, no user id starts with `_`, no two
-  faces share a shell, every id in a face's `bundles:` names a bundle that exists, and
-  every bundle declares its `package`.
+  faces share a shell, every id in a face's `bundles:` names a bundle that exists,
+  every bundle declares its `package` and its type, and a backend that renders
+  binding claims has an `api` bundle.
 - `face-exposure.sh`: a screen binds only actions its face's bundles expose.
 
 ## The `faces:` and `bundles:` fields — blast radius
@@ -63,7 +66,7 @@ bundles it affects, in frontmatter:
 ```yaml
 ---
 faces: [portal, admin]   # face ids this artifact affects
-bundles: [api]           # bundle ids this artifact affects
+bundles: [platform]           # bundle ids this artifact affects
 ---
 ```
 

@@ -142,7 +142,7 @@ release after 0.9.
 
 ## Pure-contract scope
 
-The descriptor specifies what the action does, what it consumes, what it returns, which entities it touches. **How the action is exposed to callers** (HTTP route, CLI command, MCP tool, workflow node, agent tool) is out of scope for this descriptor: the action's route, dispatch and guard come from the stack skill's `## Bindings`, and which package publishes it is the bundle that lists it (`{bundle}.bundle.md`).
+The descriptor specifies what the action does, what it consumes, what it returns, which entities it touches. **How the action is exposed to callers** (HTTP route, CLI command, MCP tool, workflow node, agent tool) is out of scope for this descriptor: the action's route, dispatch and guard come from the stack skill's `## Bindings`, and which package publishes it is the bundle that lists it (`{bundle}.{type}.bundle.md`).
 
 **What a caller observes when a declared error fires is not out of scope, and it is not the descriptor's job either.** It comes from the project's resolved wire convention ([`_references/conventions/README.md`](../../_references/conventions/README.md), selected in `00_bootstrap/stack.md`): the descriptor names the logical error, the convention maps it to an observable response, once, for every action in the project. Restating a status code per descriptor would be the same duplication `## Outputs` already refuses for field shapes — and drift the same way.
 

@@ -1,6 +1,6 @@
 ---
 id: portal
 shell: /portal
-bundles: [api, sdk]
+bundles: [platform, sdk]
 ---
 # Face: portal
