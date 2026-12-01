@@ -64,6 +64,8 @@ loop and fixes them before anything reaches the operator):
   Rename the classes by their module (`BillingAddressRequest`). A
   text scan cannot tell a schema class from any other class in those files, so it
   also refuses two controllers of the same name, which the project never needs either.
+  `.entity.ts` files always count, so a TypeORM entity `User` and a DTO `User` clash even
+  if the entity never reaches the OpenAPI document: name them apart.
 - **A local rule worth authoring: a test may not import a *numeric* constant from the
   code it tests.** This is the lint half of "never build the expected value from the code
   under test": a threshold imported into a test makes the test move with the code, so
