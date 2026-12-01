@@ -59,7 +59,9 @@ Nothing is moved for you, and a KB with neither reports nothing new.
   extensions, so a twin blocks no run; a unit's agent sees its twin once the Factory
   reads them.
 - **`orphan-attachments`**, in the review's default rules: a twin whose unit is not
-  beside it, and an ADR rationale whose ADR is not beside it, are errors.
+  beside it, a `*.tech.md` that is no twin, and an ADR rationale whose ADR is not
+  beside it, are errors. An entity, action, bundle, face, store, screen, process or
+  catalog entry may have a twin; a module hub and a feature have none.
 - **`spec-identity`** refuses `tech` as a segment of an id or a unit's file name.
 
 ## 0.26.0 — 2026-11-30

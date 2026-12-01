@@ -199,17 +199,19 @@ Reserved, not implemented here: `.navigation.md` (`B3-navigation-map`).
   disagreement is a finding.
 - **A `.tech` suffix marks technical content** (`B6-tech-files`, amended 2026-12-01).
   What a file describes decides it, not who wrote it: what the product does is
-  functional, the technology that does it is technical. One glob, `**/*.tech.*`, selects all of it, in two forms.
-  A **technical ADR**, `{slug}.tech.adr.md`, is a full ADR that records a stack choice;
+  functional, the technology that does it is technical. One glob, `**/*.tech.*`,
+  selects all of it, in two forms. A **technical ADR**, `{slug}.tech.adr.md`, is a full ADR that records a stack choice;
   `.tech.adr.md` is its extension, so its id is `adr-{slug}` and an ADR and a technical
   ADR of one slug are a duplicate. A **twin**, `{name}.{kind}.tech.md`, holds the
-  technical detail of the one unit beside it, of any type but an ADR. It is an attachment
+  technical detail of the one unit beside it: an entity, action, bundle, face, store,
+  screen, process or catalog entry, the units the Factory builds. A module hub and a
+  feature describe the product and have none. A twin is an attachment
   of that unit, never a unit: it has no id or lifecycle of its own, takes its unit's id
   and owner skill, and no typed finder returns it. It links once to its unit, and the
   unit does not link back: tools find a twin by its name. A technology the context
   imposes as a requirement stays in a functional file. `tech` is never a segment of an
-  id or a unit's file name, and a twin whose unit is missing, like an ADR rationale
-  whose ADR is missing, is a finding.
+  id or a unit's file name. A twin whose unit is missing, a `*.tech.md` that is no
+  twin, and an ADR rationale whose ADR is missing are findings.
 
 ### D4 — Tools find artifacts by extension and resolve links by id, never by directory
 

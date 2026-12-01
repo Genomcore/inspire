@@ -70,7 +70,9 @@ content, so `**/*.tech.*` selects all of it:
 | Technical ADR (rationale) | `{slug}.tech.adr.rationale.md` | `adr-{slug}.rationale` |
 
 A **twin** holds the technical detail of the one unit beside it: the library, the
-algorithm, how a store uses its database. Any unit but an ADR may have one. It has no
+algorithm, how a store uses its database. An entity, action, bundle, face, store,
+screen, process or catalog entry may have one; a module hub, a feature and an ADR
+have none. It has no
 id or lifecycle of its own, links once to its unit, and the unit does not link back.
 The skill that writes the unit writes its twin. A **technical ADR** records a stack
 choice. A technology the context imposes as a requirement, such as models that must

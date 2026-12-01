@@ -1,0 +1,5 @@
+{ "exit": 1, "findings": [
+  { "rule": "orphan-attachments", "severity": "error", "message_substring": "orders.module.tech.md.*technical file that is no twin" },
+  { "rule": "orphan-attachments", "severity": "error", "message_substring": "checkout.feature.tech.md.*technical file that is no twin" },
+  { "rule": "orphan-attachments", "severity": "error", "message_substring": "notes.tech.md.*technical file that is no twin" }
+], "forbidden": ["order.entity.tech.md", "twin without its unit"] }

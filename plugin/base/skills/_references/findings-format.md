@@ -170,6 +170,7 @@ sides and neither can fire on a pre-0.9 file — they are **errors at every stat
 | `duplicate {type} id …` | spec-identity | **Error.** Two artifacts of one type share an id within the scope that type is unique in: the project, or the module for a feature. |
 | `id … has a 'tech' segment` / `file name … has a 'tech' segment` | spec-identity | **Error.** `tech` marks technical content, so `**/*.tech.*` must select only twins and technical ADRs. Rename the artifact. |
 | `twin without its unit: …` | orphan-attachments | **Error.** A twin `{name}.{kind}.tech.md` has no `{name}.{kind}.md` beside it. Give it its unit's name and directory, or remove it. |
+| `technical file that is no twin: …` | orphan-attachments | **Error.** A `*.tech.md` under `01_spec/` is no twin: it sits beside a module hub, a feature or nothing typed. Move its content to the twin of the unit it describes, or to a technical ADR. |
 | `ADR rationale without its ADR: …` | orphan-attachments | **Error.** A rationale has no ADR of its name beside it. Rename it to its ADR's slug, or remove it. |
 | `frontmatter says this is a …, its extension says …` | spec-identity | **Error.** The frontmatter `type:` and the typed extension disagree. |
 | `shell … is also the shell of …` | spec-identity | **Error.** Two faces share a shell, so their routes would collide. |

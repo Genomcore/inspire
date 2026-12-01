@@ -21,8 +21,10 @@ tell; record the answer where the content goes, never both places.
 
 A unit's technical detail goes in its **twin**, `{name}.{kind}.tech.md`, in the unit's
 directory and with the unit's stem: `order.entity.md` has `order.entity.tech.md`,
-`invoice.scan.action.md` has `invoice.scan.action.tech.md`. Any unit but an ADR may have
-one.
+`invoice.scan.action.md` has `invoice.scan.action.tech.md`. An entity, action, bundle,
+face, store, screen, process or catalog entry may have one: the units the Factory builds.
+A module hub, a feature and an ADR have none; a `*.tech.md` beside one of them is an
+error (`orphan-attachments`).
 
 - Write it from [tech.template.md](templates/tech.template.md). Its one fixed part is
   the link to its unit, written once, at the top.

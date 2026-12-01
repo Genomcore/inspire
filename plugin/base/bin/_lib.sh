@@ -362,7 +362,7 @@ sdd_find_adr_rationales() { sdd_find_typed "${1:-}" adr.rationale; }
 # `*.adr.md` never matches `*.adr.rationale.md`: the rationale ends in `.rationale.md`.
 sdd_find_adrs()       { sdd_find_typed "${1:-}" adr; }
 
-SDD_TWIN_KINDS="module feature entity action bundle face screen process store component layout pattern"
+SDD_TWIN_KINDS="entity action bundle face screen process store component layout pattern"
 
 sdd_twin_unit() {
   local base="${1##*/}" stem kind
@@ -377,12 +377,6 @@ sdd_twin_unit() {
 }
 
 sdd_is_twin() { [ -n "$(sdd_twin_unit "$1")" ]; }
-
-sdd_twin_of() {
-  local twin="${1%.md}.tech.md"
-  [ -f "$twin" ] && sdd_is_twin "$twin" && printf '%s\n' "$twin"
-  return 0
-}
 
 sdd_find_twins() {
   local f
