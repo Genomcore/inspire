@@ -55,9 +55,9 @@ loop and fixes them before anything reaches the operator):
   OpenAPI document after its class, and keeps only the first class of a name: a second
   `AddressRequest` in another module is documented with the first one's shape. The
   API still behaves correctly, so no test sees it, and a reviewer that reads one change
-  cannot see a name another change declared. Copy
-  [`check-schema-names.mjs`](check-schema-names.mjs) into the package and
-  run it in the `lint` script after oxlint (`"lint": "oxlint && node
+  cannot see a name another change declared. The scaffold, or the operator after
+  `/inspire:update`, copies [`check-schema-names.mjs`](check-schema-names.mjs) into the
+  package once and runs it in the `lint` script after oxlint (`"lint": "oxlint && node
   check-schema-names.mjs"`): it reads every non-test `.ts` file under `src/` that
   imports `@nestjs/swagger` or that the Swagger CLI plugin documents (`.dto.ts`,
   `.entity.ts`), and fails naming each class name declared in more than one of them.

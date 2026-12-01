@@ -4,7 +4,8 @@ import { join, relative } from "node:path";
 const SWAGGER_IMPORT = /from\s+["']@nestjs\/swagger(?:\/[^"']*)?["']/;
 const PLUGIN_FILE = /\.(?:dto|entity)\.ts$/;
 const CLASS = /(?<![\w$.])class\s+(?!(?:extends|implements)\b)([A-Za-z_$][\w$]*)/g;
-const BEFORE_REGEX = /(?:[(,=:[!&|?{};]|\breturn)$/;
+const BEFORE_REGEX = /(?:[(,=:[!&|?{};>]|\breturn)$/;
+const NON_NULL_ASSERTION = /[\w$)\]]!$/;
 const SKIPPED_DIRECTORIES = new Set(["node_modules", "dist"]);
 const TEST_FILE = /\.(?:spec|test|e2e-spec)\.ts$|\.d\.ts$/;
 
@@ -50,9 +51,17 @@ function regexEnd(source, start) {
   return index;
 }
 
-function startsRegex(code) {
-  const before = code.trimEnd();
-  return before === "" || BEFORE_REGEX.test(before.slice(-7));
+function startsRegex(recentCode) {
+  const before = recentCode.trimEnd();
+  if (before === "") return true;
+  if (NON_NULL_ASSERTION.test(before)) return false;
+  return BEFORE_REGEX.test(before);
+}
+
+function withRecent(recentCode, character) {
+  const collapsed = /\s/.test(character) ? " " : character;
+  if (collapsed === " " && recentCode.endsWith(" ")) return recentCode;
+  return (recentCode + collapsed).slice(-8);
 }
 
 function commentEnd(source, start) {
@@ -66,6 +75,7 @@ function commentEnd(source, start) {
 
 function codeOnly(source) {
   let code = "";
+  let recentCode = "";
   let index = 0;
   while (index < source.length) {
     const character = source[index];
@@ -74,14 +84,16 @@ function codeOnly(source) {
       end = commentEnd(source, index);
     } else if (character === '"' || character === "'" || character === "`") {
       end = literalEnd(source, index);
-    } else if (character === "/" && startsRegex(code)) {
+    } else if (character === "/" && startsRegex(recentCode)) {
       end = regexEnd(source, index);
     } else {
       code += character;
+      recentCode = withRecent(recentCode, character);
       index += 1;
       continue;
     }
     code += blank(source.slice(index, end));
+    recentCode = withRecent(recentCode, " ");
     index = end;
   }
   return code;

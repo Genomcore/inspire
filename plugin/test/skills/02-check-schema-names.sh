@@ -10,7 +10,7 @@ CHECK="$HERE/../base/skills/inspire-code-nestjs/references/check-schema-names.mj
 . "$HERE/lib/assert.sh"
 
 if ! command -v node >/dev/null 2>&1; then
-  skipped 22 "check-schema-names.mjs needs node on PATH"
+  skipped 23 "check-schema-names.mjs needs node on PATH"
   summary
   exit $?
 fi
@@ -96,10 +96,18 @@ dto src/text/template.ts '@ApiExtraModels() export class AddressRequest {}'
 out="$(run_check)"; status=$?
 eq "a class on the same line as its decorator counts" "$status" 1
 
+dto src/text/template.ts 'export const isCode = (value) => /^[`]+$/.test(value);
+export const half = total! / 2 + `a/b`;
+export class AddressRequest {}
+export const tail = `c`;'
+out="$(run_check)"; status=$?
+eq "a class after an arrow-returned regex and a non-null division still counts" "$status" 1
+
 dto src/text/template.ts 'export default class extends PartialType(Base) {}
 export const pattern = /class AddressRequest/;'
+dto src/text/other.ts 'export default class extends Base {}'
 out="$(run_check)"; status=$?
-eq "an anonymous class and a class in a regex literal are not counted" "$status" 0
+eq "anonymous classes and a class in a regex literal are not counted" "$status" 0
 rm -r "$pkg/src/text"
 
 mkdir -p "$pkg/lib"
