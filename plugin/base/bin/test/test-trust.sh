@@ -357,6 +357,7 @@ art 01_spec/_faces/app/_index.md no  screens "$R_SCR"  "$R_REFS"      # produced
 art 01_spec/_modules/billing/billing.module.md     yes                                 # PRE-PROVENANCE
 art 01_spec/_modules/shop/_features/checkout.feature.md   yes feature 0000000   "$R_REFS"      # OWNER NOT INSTALLED, not STALE
 art 01_spec/_modules/auth/_domain/user/user.entity.md yes module "$R_DOM" "$R_REFS" # MISROUTED (owner is domain)
+art 01_spec/_modules/auth/_domain/user/user.entity.tech.md yes module "$R_DOM" "$R_REFS" # MISROUTED (a twin's owner is its unit's, domain)
 art 01_spec/_design-system/design-system.md yes bootstrap "$R_BOOT" "$R_REFS"  # clean — DS is owned by bootstrap
 art 01_spec/_faces/app/_screens/login.screen.md       no                                  # UNENDORSED + PRE-PROVENANCE
 art 01_spec/_design-system/patterns/list.pattern.md no screens "$R_SCR" "$R_REFS"      # UNENDORSED — patterns/ became endorsable (T12)
@@ -390,7 +391,7 @@ eq "report: STALE count"             "$(group_count STALE "$FULL")"             
 eq "report: REFS-CHANGED count"      "$(group_count REFS-CHANGED "$FULL")"          "1"
 eq "report: PRE-PROVENANCE count"    "$(group_count PRE-PROVENANCE "$FULL")"        "3"
 eq "report: OWNER NOT INSTALLED count" "$(group_count 'OWNER NOT INSTALLED' "$FULL")" "1"
-eq "report: MISROUTED count"         "$(group_count MISROUTED "$FULL")"             "1"
+eq "report: MISROUTED count"         "$(group_count MISROUTED "$FULL")"             "2"
 
 has "report: UNENDORSED lists project.md"  'inspire_kb/00_bootstrap/project.md' "$(group_block UNENDORSED "$FULL")"
 has "report: UNENDORSED lists login.md"    'inspire_kb/01_spec/_faces/app/_screens/login.screen.md'     "$(group_block UNENDORSED "$FULL")"
@@ -440,13 +441,16 @@ hasnt "report: theme.md skipped by filename"     'theme.md'     "$FULL"
 hasnt "report: README.md skipped by filename"    'README.md'    "$FULL"
 hasnt "report: _template.md skipped by filename" '_template.md' "$FULL"
 hasnt "report: 00_bootstrap beyond the two files is never scanned" 'surfaces.md' "$FULL"
+has "report: a twin is checked against its unit's owner" \
+  "inspire_kb/01_spec/_modules/auth/_domain/user/user.entity.tech.md — stamped skill 'module', the layer's owner is 'domain'" \
+  "$(group_block MISROUTED "$FULL")"
 
 # ── --summary: one line, counts matching the groups above ─────────────────
 rc=0; SUM="$(cd "$R" && "$TRUST" report --summary)" || rc=$?
 eq "report --summary: exits 0" "$rc" "0"
 eq "report --summary: exactly one line" "$(printf '%s\n' "$SUM" | grep -c .)" "1"
 eq "report --summary: counts match the full report" "$SUM" \
-  "trust: 4 unendorsed · 1 stale (inspire-adr) · 1 refs-changed · 3 pre-provenance · 1 owner-missing · 1 misrouted — .inspire/bin/trust.sh report for detail"
+  "trust: 4 unendorsed · 1 stale (inspire-adr) · 1 refs-changed · 3 pre-provenance · 1 owner-missing · 2 misrouted — .inspire/bin/trust.sh report for detail"
 
 # ── stamping the stale artifact clears it ─────────────────────────────────
 ( cd "$R" && "$TRUST" stamp inspire_kb/01_spec/_adr/stale.adr.md --skill adr ) >/dev/null

@@ -182,6 +182,7 @@ owner_for() {
   esac
   case "${1##*/}" in
     design-system.md)                printf 'bootstrap\n' ;;
+    *?.*.tech.md)                    owner_for "${1%.tech.md}.md" ;;
     *.adr.md|*.adr.rationale.md)     printf 'adr\n' ;;
     *.module.md)                     printf 'module\n' ;;
     *.feature.md)                    printf 'feature\n' ;;

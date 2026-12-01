@@ -307,6 +307,27 @@ eq "typed_kind: reads the extension"             "$(sdd_typed_kind "$SPEC/_bundl
 eq "typed_kind: a template has none"             "$(sdd_typed_kind "$SPEC/_adr/adr.template.md")" ""
 eq "resolve_entity_id: by id, either form"       "$(sdd_resolve_entity_id auth.user)" "$M/_domain/user/user.entity.md"
 
+: > "$M/_domain/user/user.entity.tech.md"
+: > "$M/_domain/user/scan.action.tech.md"
+: > "$SPEC/_adr/database.tech.adr.md"
+: > "$SPEC/_adr/database.tech.adr.rationale.md"
+eq "twin_unit: the unit beside the twin"         "$(sdd_twin_unit "$M/_domain/user/user.entity.tech.md")" "$M/_domain/user/user.entity.md"
+eq "twin_unit: a technical ADR is no twin"       "$(sdd_twin_unit "$SPEC/_adr/database.tech.adr.md")" ""
+eq "twin_unit: an untyped .tech.md is no twin"   "$(sdd_twin_unit "$KB/00_bootstrap/stack.tech.md")" ""
+eq "twin_of: finds the twin by name"             "$(sdd_twin_of "$M/_domain/user/user.entity.md")" "$M/_domain/user/user.entity.tech.md"
+eq "twin_of: nothing for a unit without one"     "$(sdd_twin_of "$SPEC/_design-system/patterns/form.pattern.md")" ""
+eq "find_twins: every twin, orphan included"     "$(sdd_find_twins "$M/_domain/user" | sed 's|.*/||' | tr '\n' ' ')" "scan.action.tech.md user.entity.tech.md "
+eq "find_entities: a twin is no entity"          "$(sdd_find_entities "$M/_domain/user" | sed 's|.*/||')" "user.entity.md"
+eq "artifact_id: a twin has its unit's id"       "$(sdd_artifact_id "$M/_domain/user/user.entity.tech.md")" "auth::user"
+eq "artifact_id: an orphan twin, its name's"     "$(sdd_artifact_id "$M/_domain/user/scan.action.tech.md")" "scan"
+eq "artifact_id: a technical ADR is adr-{slug}"  "$(sdd_artifact_id "$SPEC/_adr/database.tech.adr.md")" "adr-database"
+eq "artifact_id: and so is its rationale"        "$(sdd_artifact_id "$SPEC/_adr/database.tech.adr.rationale.md")" "adr-database.rationale"
+eq "typed_kind: a twin is tech"                  "$(sdd_typed_kind "$M/_domain/user/user.entity.tech.md")" "tech"
+eq "typed_kind: a technical ADR is an adr"       "$(sdd_typed_kind "$SPEC/_adr/database.tech.adr.md")" "adr"
+has "find_adrs finds a technical ADR"            "database.tech.adr.md" "$(sdd_find_adrs "$SPEC/_adr")"
+rm -f "$M/_domain/user/user.entity.tech.md" "$M/_domain/user/scan.action.tech.md" \
+      "$SPEC/_adr/database.tech.adr.md" "$SPEC/_adr/database.tech.adr.rationale.md"
+
 # `**State:**` is a catalog entry's lifecycle line.
 CAT="$SPEC/_design-system/components"
 printf '# Component: a\n\n**State:** to-extract\n' > "$CAT/a.md"

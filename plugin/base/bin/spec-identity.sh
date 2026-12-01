@@ -84,6 +84,16 @@ while IFS="$(printf '\t')" read -r kind key id file; do
        esac ;;
   esac
 
+  stem="${base%.md}"
+  stem="${stem%.$kind}"
+  case "$kind" in adr|adr.rationale) stem="${stem%.tech}" ;; esac
+  case ".${id//::/.}." in
+    *.tech.*) emit "error" "$file" "id '$id' has a 'tech' segment, which marks technical content — rename it" ;;
+    *) case ".$stem." in
+         *.tech.*) emit "error" "$file" "file name '$base' has a 'tech' segment, which marks technical content — rename it" ;;
+       esac ;;
+  esac
+
   case "$kind" in
     entity|action|screen) ;;
     *)

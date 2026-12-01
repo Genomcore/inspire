@@ -335,6 +335,12 @@ When uncertain which layer a finding belongs to, ask the user.
    [`_references/ui-reference.md`](../_references/ui-reference.md) resolves — the
    prototype by default — captured at several widths, swept for breakpoints and
    measured from computed boxes. What breaks at a width is a gap, never the rule.
+15. **Technical detail goes in the unit's twin.** What names the technology that
+   does the work (a model, a library, how the unit uses its database) goes in
+   `{name}.{kind}.tech.md` beside the unit, never in the unit
+   ([tech-twins](../_references/tech-twins.md)). Write or update the twin in
+   the same step as its unit, check and stamp it with `--skill screens`, and
+   rename, move or delete it with its unit.
 
 ## Skill invocations
 

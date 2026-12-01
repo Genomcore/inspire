@@ -154,6 +154,9 @@ never collide with a name the operator chose, and they sort first without number
 | Action | `{entity}.{action}.action.md` | `id:` (`{module}::{entity}::{action}`) | entity | `action.template.md` |
 | ADR (decision) | `{slug}.adr.md` | `adr-{slug}` | project | `adr.template.md` |
 | ADR (rationale) | `{slug}.adr.rationale.md` | `adr-{slug}.rationale` | project | `adr.rationale.template.md` |
+| Technical ADR (decision) | `{slug}.tech.adr.md` | `adr-{slug}` | project | `adr.template.md` |
+| Technical ADR (rationale) | `{slug}.tech.adr.rationale.md` | `adr-{slug}.rationale` | project | `adr.rationale.template.md` |
+| Twin | `{name}.{kind}.tech.md`, beside `{name}.{kind}.md` | its unit's | — (one per unit) | `tech.template.md` |
 | Bundle | `{bundle}.bundle.md` | `{bundle}` | project | `bundle.template.md` |
 | Face | `{face}.face.md` | `{face}` | project | `face.template.md` |
 | Screen | `{slug}.screen.md` | `id:` (`{face}.{slug}`, D5) | face | `screen.template.md` |
@@ -194,6 +197,19 @@ Reserved, not implemented here: `.navigation.md` (`B3-navigation-map`).
   with the same type and id in the same scope are a finding.
 - **The frontmatter `type` field**, where it exists, must agree with the extension. A
   disagreement is a finding.
+- **A `.tech` suffix marks technical content** (`B6-tech-files`, amended 2026-12-01).
+  What a file describes decides it, not who wrote it: using OCR is functional, the model
+  that does it is technical. One glob, `**/*.tech.*`, selects all of it, in two forms.
+  A **technical ADR**, `{slug}.tech.adr.md`, is a full ADR that records a stack choice;
+  `.tech.adr.md` is its extension, so its id is `adr-{slug}` and an ADR and a technical
+  ADR of one slug are a duplicate. A **twin**, `{name}.{kind}.tech.md`, holds the
+  technical detail of the one unit beside it, of any type but an ADR. It is an attachment
+  of that unit, never a unit: it has no id or lifecycle of its own, takes its unit's id
+  and owner skill, and no typed finder returns it. It links once to its unit, and the
+  unit does not link back: tools find a twin by its name. A technology the context
+  imposes as a requirement stays in a functional file. `tech` is never a segment of an
+  id or a unit's file name, and a twin whose unit is missing, like an ADR rationale
+  whose ADR is missing, is a finding.
 
 ### D4 — Tools find artifacts by extension and resolve links by id, never by directory
 
