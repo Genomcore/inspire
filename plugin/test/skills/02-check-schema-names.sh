@@ -41,7 +41,9 @@ eq "a class in a file without @nestjs/swagger, a spec, node_modules or dist is n
 eq "a passing check prints nothing" "$out" ""
 
 dto src/frameworks/dto/criterion.request.ts 'export class CriterionRequest {}
-function mixin() { return class CriterionRequest {} }'
+namespace Legacy {
+  export class CriterionRequest {}
+}'
 out="$(run_check)"; status=$?
 eq "a name declared twice in one file is not a duplicate" "$status" 0
 
