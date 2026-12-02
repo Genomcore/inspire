@@ -757,3 +757,7 @@ INSPIRE Factory's planner aggregates the stdout objects — it must never parse
 stderr — and turns refusals into readiness findings grouped by owning skill. Its
 gate reads `claims` and matches them against citing tests, and the unit's agent
 reads everything else. All of them read this file for what a field means.
+
+A test and the code name a claim by its `id` and its `fingerprint`. The two forms
+that do it, the citation and the region, are
+[`claim-references.md`](claim-references.md)'s.

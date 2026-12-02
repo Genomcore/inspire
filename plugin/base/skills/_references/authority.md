@@ -109,7 +109,9 @@ list is short by one within a release of being written.
 What the criterion currently catches: frontmatter schemas, the keyed-entry
 grammar and its closed head vocabularies ([`keyed-heads.md`](keyed-heads.md)),
 the four-state lifecycle ([`lifecycle-rules.md`](lifecycle-rules.md)), claim ids
-and the `@claim` token a test carries, trust stamps
+and the two forms that name a claim, the `@claim` citation of a test and the
+`@claim-begin` region of the code ([`claim-references.md`](claim-references.md)),
+trust stamps
 ([`trust-stamps.md`](trust-stamps.md)), the finding format
 ([`findings-format.md`](findings-format.md)), and the artifact shapes
 the derived-contract parser refuses rather than read as empty. None of them
