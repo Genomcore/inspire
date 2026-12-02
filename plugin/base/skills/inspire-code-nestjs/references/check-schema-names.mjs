@@ -129,7 +129,7 @@ if (missing.length > 0) {
 const duplicates = [...schemaClasses(roots)].filter(([, files]) => files.length > 1);
 for (const [name, files] of duplicates) {
   console.error(
-    `${name} is declared in ${files.join(", ")}. @nestjs/swagger names a schema after its class and keeps only the first class of a name, so the OpenAPI document shows one shape for all of them. Rename all but one.`,
+    `${name} is declared in ${files.join(", ")}. @nestjs/swagger names a schema after its class and keeps only the first class of a name, so the OpenAPI document shows one shape for all of them. Keep the class the base branch already has and rename only the ones this change added, after their module (BillingAddressRequest); never rename another module's class.`,
   );
 }
 process.exit(duplicates.length > 0 ? 1 : 0);

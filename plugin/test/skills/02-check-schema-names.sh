@@ -10,7 +10,7 @@ CHECK="$HERE/../base/skills/inspire-code-nestjs/references/check-schema-names.mj
 . "$HERE/lib/assert.sh"
 
 if ! command -v node >/dev/null 2>&1; then
-  skipped 23 "check-schema-names.mjs needs node on PATH"
+  skipped 24 "check-schema-names.mjs needs node on PATH"
   summary
   exit $?
 fi
@@ -31,6 +31,7 @@ eq "two swagger classes of one name fail the check" "$status" 1
 has "the failure names the class" "$out" "CriterionRequest is declared in"
 has "the failure names the first file" "$out" "src/criteria/dto/criterion.request.ts"
 has "the failure names the second file" "$out" "src/frameworks/dto/criterion.request.ts"
+has "the failure keeps the base branch's class and renames the change's own" "$out" "Keep the class the base branch already has and rename only the ones this change added"
 
 dto src/criteria/dto/criterion.request.ts 'export class UpdateCriterionRequest extends PartialType(CriterionRequest) {}'
 printf '%s\n' 'export class CriterionRequest {}' > "$pkg/src/plain/criterion.ts"

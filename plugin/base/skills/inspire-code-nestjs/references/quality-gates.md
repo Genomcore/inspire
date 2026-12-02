@@ -61,7 +61,9 @@ loop and fixes them before anything reaches the operator):
   check-schema-names.mjs"`): it reads every non-test `.ts` file under `src/` that
   imports `@nestjs/swagger` or that the Swagger CLI plugin documents (`.dto.ts`,
   `.entity.ts`), and fails naming each class name declared in more than one of them.
-  Rename the classes by their module (`BillingAddressRequest`). A
+  Keep the class the base branch already has and rename only the ones the change added,
+  after their module (`BillingAddressRequest`): renaming another module's class edits its
+  imports, controllers and tests, and can collide with other changes in flight. A
   text scan cannot tell a schema class from any other class in those files, so it
   also refuses two controllers of the same name, which the project never needs either.
   `.entity.ts` files always count, so a TypeORM entity `User` and a DTO `User` clash even
