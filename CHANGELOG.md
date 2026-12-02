@@ -9,6 +9,33 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.28.0 — 2026-12-02
+
+Upgrade with `/inspire:update`. Nothing in a project has to change: no hop, no layout
+change, and nothing in the knowledge base moves. The update adds
+`_references/claim-references.md` and re-materializes the `inspire-code-typescript` and
+`inspire-config` skills and two shared references. Code that is already built stays
+valid without regions. An INSPIRE Factory release without the region reader treats a
+region as two comments.
+
+### Added
+
+- **The code names the claim it implements, with the id its tests cite**
+  (`adr-claim-references`, Proposed). A test already cites a claim with
+  `// @claim <id> <fingerprint>`. The code now carries the same id and fingerprint in
+  a region, `// @claim-begin <id> sha256:<64 hex>` before the statements or class
+  members that implement the claim and `// @claim-end` after them. Openings on
+  consecutive lines share one region, a region may sit inside another, and a claim may
+  have regions in several files. The new `_references/claim-references.md` is the one
+  home of both forms. It states that a citation belongs to the test case directly
+  below it, gives the TypeScript grammar of a region with valid and invalid examples,
+  and keeps a syntax error, an unknown id and a stale fingerprint apart. A fingerprint
+  is copied from the contract and changes only after its author reviews the test or the
+  code under it. A reference is a declaration: it does not prove that a test runs a
+  region. `inspire-code-typescript` gains `## Claim regions`, so code written under a
+  TypeScript profile carries regions; no other language has a grammar yet.
+  `derived-contract.md`, `authority.md` and the config format link to the new file.
+
 ## 0.27.0 — 2026-12-01
 
 Upgrade with `/inspire:update` before you upgrade INSPIRE Factory to a version that reads

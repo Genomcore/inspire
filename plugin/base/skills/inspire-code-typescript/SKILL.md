@@ -121,6 +121,34 @@ the gate.
 Interpolate something the parameter carries (an id, a key); where it carries
 nothing nameable, `String(param)` reads it.
 
+## Claim regions
+
+TypeScript code that implements a claim MUST name it in a region: two `//`
+comments, each alone on its line, around the statements or class members that
+implement it.
+
+```ts
+// @claim-begin auth.user.create/step/B1 sha256:<the fingerprint of that claim>
+const user = await this.users.insert(candidate)
+// @claim-end
+```
+
+- The id and the fingerprint MUST be copied from the contract as one pair. The id is
+  the one the tests of the claim cite with `@claim`. A fingerprint MUST NOT be
+  computed or shortened.
+- A region MUST hold code, and MUST wrap whole statements or whole members under
+  one parent. It MAY be smaller than a function.
+- Code that implements several claims carries one opening for each on consecutive
+  lines, and one `@claim-end`.
+- A region directive MUST NOT sit inside a test case.
+- In a `.tsx` file a region wraps statements or members. Between JSX children `//`
+  is text, so a directive there is not read.
+- The fingerprint of a region MUST change only after the claim and the code under
+  the region are read together.
+
+[`claim-references.md`](../_references/claim-references.md) carries the full
+grammar, nesting and overlap, and what a reader reports.
+
 ## Escape-hatch plugin
 
 [`references/oxlint-escape-hatches.mjs`](references/oxlint-escape-hatches.mjs) is an

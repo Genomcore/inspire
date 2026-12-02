@@ -143,8 +143,12 @@ repo is both its source and its own marketplace.
         relevant locally, distilled upstream by the observer). `base/skills/`
         also ships `_references/` — a shared reference directory alongside the
         `inspire-*` skill dirs (`face-scope.md`, `trust-stamps.md`,
-        `write-checks.md`, `keyed-heads.md`, `stack-skills.md`, `kb-links.md`); it is
-        **not** matched by an `inspire-*` glob.
+        `write-checks.md`, `keyed-heads.md`, `stack-skills.md`, `kb-links.md`,
+        `claim-references.md`); it is **not** matched by an `inspire-*` glob.
+        `claim-references.md` is the one home of how a test and the code name a claim:
+        the `@claim` citation, the `@claim-begin` … `@claim-end` region and its
+        TypeScript grammar
+        ([docs/adr/adr-claim-references.md](docs/adr/adr-claim-references.md)).
     - `base/agents/` → `.claude/agents/` — the **agents payload class**: agent
       definitions, materialized where Claude Code discovers them and merged with
       the skills' never-clobber rules (an edited shipped agent is kept or asked

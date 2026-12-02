@@ -287,7 +287,8 @@ How the factory runs a review:
 | `claims` | a nonempty list of roots | `… check <name> claims must be a nonempty list` |
 | `claims[k]` | a path relative to the repository root; no absolute path, no `..` | `… check <name>: root <root> must be a path inside the repository` |
 
-The roots are where the factory reads `@claim` citations from the tests. A root is
+The roots are where the factory reads `@claim` citations
+([`claim-references.md`](../../_references/claim-references.md)) from the tests. A root is
 a **literal directory**: a glob such as `source/**/test` passes the reader, matches
 nothing on disk, and leaves every claim uncited without an error. A root that does
 not exist is skipped just as silently. A root that holds `node_modules`, `target`
