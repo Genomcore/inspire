@@ -43,7 +43,7 @@ modules=$(echo "$staged_files" | while IFS= read -r f; do [ -f "$f" ] && module_
 find inspire_kb/01_spec -type f \( -name '*.entity.md' -o -name '*.action.md' \) 2>/dev/null \
   | while IFS= read -r f; do
       m="$(module_of "$f")"
-      printf '%s\n' "$modules" | grep -qxF "$m" && printf '%s\n' "$f"
+      printf '%s\n' "$modules" | grep -xF "$m" >/dev/null && printf '%s\n' "$f"
     done > "$in_reach"
 
 # Run the review for graph correctness. Resource-coherence is a stricter

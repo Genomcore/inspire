@@ -217,8 +217,8 @@ check_touch() {
     incomment { if ($0 ~ /-->/) incomment = 0; next }
     !skip { print }
   '"${SDD_AWK_HEADING_FUNCS}" "$file")"
-  printf '%s' "$body" | grep -qi 'hover' || return 0
-  printf '%s' "$body" | grep -qiE 'touch|tap|long-press|long press' && return 0
+  printf '%s' "$body" | grep -i 'hover' >/dev/null || return 0
+  printf '%s' "$body" | grep -iE 'touch|tap|long-press|long press' >/dev/null && return 0
   emit "$file" "names a hover affordance and no touch equivalent: give it a tap or long-press path"
 }
 

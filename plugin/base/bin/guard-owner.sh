@@ -42,7 +42,7 @@ gd_binding_profiles() {
     while IFS= read -r skill; do
       [ -n "$skill" ] || continue
       [ "$(sdd_fm_value "$skill" '.layer')" = "backend" ] || continue
-      sdd_body_section "$skill" "Bindings" | grep -q '[^[:space:]]' || continue
+      sdd_body_section "$skill" "Bindings" | grep '[^[:space:]]' >/dev/null || continue
       printf '%s\n' "$skill"
     done < <(sdd_stack_skills "$id")
   done < <(gd_profile_ids) | awk '!seen[$0]++'
@@ -109,7 +109,7 @@ gd_index_units() {
 }
 
 gd_touches_entity() {
-  sdd_body_section "$1" "Entities" | grep -q '^### '
+  sdd_body_section "$1" "Entities" | grep '^### ' >/dev/null
 }
 
 gd_owner_closure() {

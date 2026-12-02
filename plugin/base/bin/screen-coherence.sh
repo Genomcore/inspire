@@ -238,7 +238,7 @@ check_identity() {
              "screen id shape: '$id' is not '{face}.{slug}' — two segments, the face and the screen's slug" ;;
       *.*)
         face="${id%%.*}"
-        if ! printf '%s\n' "$SC_FACES" | grep -qxF "$face"; then
+        if ! printf '%s\n' "$SC_FACES" | grep -xF "$face" >/dev/null; then
           emit "$sev" "$file" \
             "screen id names face '$face', which no face declares (no {face}.face.md has that id)"
         fi ;;
@@ -398,7 +398,7 @@ check_bindings() {
     while IFS= read -r outcome; do
       outcome="$(printf '%s\n' "$outcome" | awk '{ gsub(/^[ \t]+|[ \t]+$/, ""); print }')"
       [ -n "$outcome" ] || continue
-      if ! printf '%s\n' "$outcome" | grep -qE '^set store `[^`]+` from param `[^`]+`$'; then
+      if ! printf '%s\n' "$outcome" | grep -E '^set store `[^`]+` from param `[^`]+`$' >/dev/null; then
         emit "$sev" "$file" \
           "navigation Then: '$outcome' is not 'set store \`{key}\` from param \`{param}\`'"
       fi
