@@ -15,7 +15,7 @@ comes from the file, never from the link text. The directories are for people.
 ├── _adr/                 ← global ADRs
 ├── _design-system/       ← design-system.md, its tokens, components/, layouts/, patterns/
 ├── _modules/{module}/    ← {module}.module.md, _adr/, _features/, _domain/{entity}/, _processes/
-├── _bundles/             ← {bundle}.bundle.md
+├── _bundles/             ← {bundle}.{type}.bundle.md
 ├── _faces/{face}/        ← {face}.face.md, {face}.store.md, {face}.tokens.json, _adr/, _screens/, _processes/
 └── _processes/           ← global processes
 ```
@@ -43,7 +43,7 @@ bundle, entity, action, process or screen id never starts with `_`.
 | Action | `{entity}.{action}.action.md` | `id:` (`{module}::{entity}::{action}`) |
 | ADR (decision) | `{slug}.adr.md` | `adr-{slug}` |
 | ADR (rationale) | `{slug}.adr.rationale.md` | `adr-{slug}.rationale` |
-| Bundle | `{bundle}.bundle.md` | `{bundle}` |
+| Bundle | `{bundle}.{type}.bundle.md` | `{bundle}` |
 | Face | `{face}.face.md` | `{face}` |
 | Store | `{face}.store.md` | `{face}` |
 | Screen | `{slug}.screen.md` | `id:` (`{face}.{slug}`) |

@@ -1,0 +1,1 @@
+{ "exit": 1, "findings": [ { "rule": "spec-identity", "severity": "error", "message_substring": "the backend renders binding claims, and no {id}.api.bundle.md" } ], "finding_count": 1 }

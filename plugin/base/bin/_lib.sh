@@ -397,10 +397,62 @@ sdd_artifact_id() {
     *.adr.rationale.md) printf 'adr-%s.rationale\n' "${base%.adr.rationale.md}" ;;
     *.adr.md)           printf 'adr-%s\n' "${base%.adr.md}" ;;
     *.template.md)      printf '%s\n' "${base%.md}" ;;
+    *.bundle.md)        sdd_bundle_name_id "$file" ;;
     *.*.md)             base="${base%.md}"; printf '%s\n' "${base%.*}" ;;
     *.md)               printf '%s\n' "${base%.md}" ;;
     *)                  printf '%s\n' "$base" ;;
   esac
+}
+
+# Bundle types (0240-private-actions-get-no-route). A bundle's file is
+# `{id}.{type}.bundle.md`, read from the end: the segment before `.bundle.md` is the
+# type. Only an `api` bundle gives the actions it lists their route, dispatch and
+# guard; an action in no `api` bundle is private. A bundle has no default type.
+SDD_BUNDLE_TYPES="api cli sdk library"
+
+# sdd_bundle_type <file> — the type segment of a bundle's file name, or nothing when
+#   the name has none (`orders.bundle.md`). A segment outside SDD_BUNDLE_TYPES is
+#   printed as it is, so the caller can report it.
+sdd_bundle_type() {
+  local stem="${1##*/}"
+  stem="${stem%.bundle.md}"
+  case "$stem" in
+    *.*) printf '%s\n' "${stem##*.}" ;;
+  esac
+}
+
+# sdd_bundle_name_id <file> — the id a bundle's file name gives: the name without
+#   `.bundle.md` and without its type segment (`platform.api.bundle.md` is
+#   `platform`). An untyped name is its own id.
+sdd_bundle_name_id() {
+  local stem="${1##*/}"
+  stem="${stem%.bundle.md}"
+  printf '%s\n' "${stem%.*}"
+}
+
+# sdd_is_bundle_type <word> — whether <word> is one of SDD_BUNDLE_TYPES.
+sdd_is_bundle_type() {
+  case " $SDD_BUNDLE_TYPES " in *" $1 "*) return 0 ;; esac
+  return 1
+}
+
+# sdd_binding_profiles — every stack skill that renders binding claims: a skill named
+#   by stack.md's `profiles:` whose frontmatter says `layer: backend` and whose
+#   `## Bindings` section has content (derived-contract.md § Binding claims). One path
+#   per line; nothing when the project has no backend with bindings.
+sdd_binding_profiles() {
+  local stack="$SDD_BOOTSTRAP_ROOT/stack.md" id skill layer body
+  [ -f "$stack" ] || return 0
+  while IFS= read -r id; do
+    [ -n "$id" ] || continue
+    while IFS= read -r skill; do
+      [ -n "$skill" ] || continue
+      layer="$(sdd_fm_value "$skill" '.layer')"
+      [ "$layer" = "backend" ] || continue
+      body="$(sdd_body_section "$skill" "Bindings" 2>/dev/null | tr -d '[:space:]')"
+      [ -n "$body" ] && printf '%s\n' "$skill"
+    done < <(sdd_stack_skills "$id")
+  done < <(sdd_fm_list "$stack" '.profiles')
 }
 
 # sdd_typed_kind <file> — the artifact type its extension declares, or nothing.
