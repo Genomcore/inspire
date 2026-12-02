@@ -64,6 +64,9 @@ gates:
     config: .oxlintrc.json
   - literal: thresholds
     config: vitest.config.ts
+  # The `lint` script runs the schema-name check (see references/quality-gates.md): no two DTO classes share a name.
+  - literal: check-schema-names.mjs
+    config: package.json
   # Rejected on measured evidence — see [references/quality-gates.md](references/quality-gates.md). Re-adopting it is a decision,
   # so it must come with an edit here rather than arrive quietly. oxlint accepts the rule
   # under both names, so both are refused.
@@ -97,6 +100,10 @@ logic never lives in a controller.
   exception filter (`@Catch(SomeDomainError)`), registered on the controller or the app.
 - Request DTOs MUST implement the domain interface they carry; response DTOs MUST
   build themselves from the domain object in their constructor.
+- Every DTO class name MUST start with its module's name (`BillingAddressRequest`), never
+  a generic one (`AddressRequest`, `PaginationQuery`, `IdParam`): the OpenAPI document
+  keeps one schema per class name, so two units' generic DTOs clash
+  ([`references/quality-gates.md`](references/quality-gates.md)).
 
 **Module boundaries.** A module exposes its application services and nothing below
 them: another module never imports its `infrastructure/` or `domain/` internals — it
@@ -297,7 +304,7 @@ writing a disable directive or a cast a lint rule refuses, and before adopting o
 dropping a lint rule.
 
 ## Build & verify
-build: `npm run build` · lint: `npm run lint` (`oxlint`) · format: `npx oxfmt --check` ·
+build: `npm run build` · lint: `npm run lint` (`oxlint`, then the schema-name check) · format: `npx oxfmt --check` ·
 types: `npx tsgo --noEmit` · tests: `npm run test` + `npm run test:e2e` (`vitest run`)
 
 The default toolchain is **oxlint** with `oxlint-tsgolint` for the type-aware rules,
@@ -508,3 +515,6 @@ Deep material, read on demand — never load one whose topic the task does not t
 - [`references/quality-gates.md`](references/quality-gates.md) — the lint,
   coverage and escape-hatch rules with their reasons. Read when creating or changing
   `.oxlintrc.json` or the coverage thresholds, or before suppressing a lint rule.
+- [`references/check-schema-names.mjs`](references/check-schema-names.mjs) — the
+  schema-name check the `lint` script runs ([`references/quality-gates.md`](references/quality-gates.md)). The scaffold,
+  or the operator after `/inspire:update`, installs it once per package; a unit never adds it.

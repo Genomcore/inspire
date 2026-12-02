@@ -20,6 +20,14 @@ a client calls sits in an `api` bundle. An action that no `api` bundle lists los
 route, controller and HTTP tests on the next Factory run. Until every bundle has a type,
 and while a backend with `## Bindings` has no `api` bundle, the Factory refuses the run.
 
+A project on the `nestjs` profile copies `check-schema-names.mjs` from the
+`inspire-code-nestjs` skill's `references/` into its package and runs it in the `lint`
+script after oxlint. Until then `profile-gates-installed.sh` fails the pre-PR hook, and
+`/inspire:update` warns when the source root's `package.json` does not run it. Before
+you turn it on, rename every DTO class name the package already declares more than once,
+or `lint` fails and INSPIRE Factory's base check stops every run: `/inspire:update` lists
+each such name with its files while it warns.
+
 ### Breaking for existing vaults
 
 - **A bundle's type is in its file name, and only an `api` bundle routes its actions.**
@@ -36,6 +44,17 @@ and while a backend with `## Bindings` has no `api` bundle, the Factory refuses 
   existing bundles, offers one `api` bundle per module and, before it writes, counts the
   built actions the next Factory run rebuilds. `/inspire:update` offers it as
   the `0.27.0-bundle-types` migration.
+- **The NestJS skill gates a check that DTO class names are unique.** `@nestjs/swagger`
+  names each schema in the OpenAPI document after its class and keeps only the first
+  class of a name, so two units of one INSPIRE Factory run that each wrote an
+  `AddressRequest` left `/api/docs` showing one shape for both, while the API behaved
+  correctly and every test passed. `references/check-schema-names.mjs` reads every
+  non-test `.ts` file under `src/` that imports `@nestjs/swagger` or is a `.dto.ts` or
+  `.entity.ts` file, and fails naming each class name declared in more than one of them.
+  It runs in the `lint` script, which INSPIRE Factory runs on every unit, also after the
+  unit merges the work of the units before it, so the second unit renames its class
+  before it merges. The skill's `gates:` requires `check-schema-names.mjs` in
+  `package.json`.
 
 ## 0.26.0 — 2026-11-30
 
