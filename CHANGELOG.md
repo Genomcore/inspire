@@ -37,8 +37,9 @@ which runs `/inspire-face type` and asks the command of each action. A project w
   executable. `/inspire-face add bundle` and `/inspire-face type` ask for each command.
 - **`inspire-code-nestjs` says how a command is built and tested**, in a new
   `## Commands` seed: one `src/cli.ts` entry point that boots the application context, one
-  command class per action that calls its service, inputs as `--options`, outputs as JSON
-  on stdout, and an e2e test per command. A project with a `cli` bundle may edit it, as it
+  command class per action that calls its service, inputs as `--options`, outputs as one
+  line of JSON on stdout, usage errors with exit code 2, refusals as `{code}: {message}`
+  with exit code 1, `--help`, and an e2e test per command. A project with a `cli` bundle may edit it, as it
   does `## Bindings`.
 
 ## 0.28.0 — 2026-12-02
