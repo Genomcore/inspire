@@ -12,7 +12,9 @@
 # reads everything and drop its output: `printf '%s\n' "$x" | grep -xF "$y"
 # >/dev/null`, or an awk that sets a flag and exits in END. A pipeline inside an
 # assignment, `v="$(… | head -1)"`, is safe: nothing reads its status.
-# plugin/test/shipped/01-pipes-read-to-the-end.sh holds the shipped scripts to it.
+# plugin/test/shipped/01-pipes-read-to-the-end.sh fails on any pipe into a quiet
+# grep (-q or --quiet) in the shipped scripts; the head and awk halves of the rule
+# are not checked mechanically, since only the caller shows whether a status is read.
 
 set -uo pipefail
 

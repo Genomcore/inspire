@@ -21,22 +21,86 @@ check "a grep that reads everything holds on the same writer" \
 check "an awk that exits in END holds on the same writer" \
   'bash -c '\''set -o pipefail; printf "%s\n" "$1" | awk "\$0 == \"x\" { f = 1 } END { exit !f }"'\'' _ "$big"'
 
-# Every line of a shell script under the given roots that pipes into grep -q.
-# Comments are skipped; tests are not shipped.
+# Every pipe into a quiet grep in a shell script under the given roots. A file's own
+# test/ directories are left out, matched below each root so the path above it never
+# counts. Lines continued with `\`, `|`, `||` or `&&` are joined first, quoted text is
+# blanked so a pattern never reads as an option, and -q, -…q…, --quiet or --silent
+# anywhere among grep's words counts. Prints `{root}/{file}:{line}: {text}`.
+SCAN='
+  function flush(   s, rest, seg, n, i, t) {
+    if (buf == "") return
+    s = buf
+    gsub(/\x27[^\x27]*\x27/, "\x27\x27", s); gsub(/"[^"]*"/, "\"\"", s)
+    rest = s
+    while (match(rest, /(^|[^|])\|[ \t]*grep([ \t]|$)/)) {
+      rest = substr(rest, RSTART + RLENGTH); seg = rest
+      sub(/[|;&)].*/, "", seg)
+      n = split(seg, t, /[ \t]+/)
+      for (i = 1; i <= n; i++)
+        if (t[i] ~ /^-[A-Za-z]*q[A-Za-z]*$/ || t[i] ~ /^--(quiet|silent)$/) {
+          print FILENAME ":" at ": " buf; buf = ""; return
+        }
+    }
+    buf = ""
+  }
+  FNR == 1 { flush() }
+  {
+    line = $0
+    if (buf == "") { if (line ~ /^[ \t]*#/) next; at = FNR }
+    more = 0
+    if (line ~ /\\[ \t]*$/) { sub(/\\[ \t]*$/, "", line); more = 1 }
+    else if (line ~ /(\||&&)[ \t]*$/) more = 1
+    buf = buf (buf == "" ? "" : " ") line
+    if (!more) flush()
+  }
+  END { flush() }
+'
 early_greps() {
-  find "$@" -type f -name '*.sh' -not -path '*/test/*' -print0 2>/dev/null \
-    | xargs -0 grep -nE '(^|[^|])\|[[:space:]]*grep[[:space:]]+-[A-Za-z]*q' 2>/dev/null \
-    | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#'
+  local root
+  for root in "$@"; do
+    [ -d "$root" ] || continue
+    (cd "$root" && find . -type f -name '*.sh' -not -path '*/test/*' -exec awk "$SCAN" {} +) \
+      | sed "s|^\./|$root/|"
+  done
 }
 
-mkdir -p "$T/probe"
-printf '%s\n' '#!/usr/bin/env bash' 'printf "%s\n" "$x" | grep -qxF "$y" && echo hit' > "$T/probe/bad.sh"
-premise "the scan finds a planted pipe into grep -q" '[ -n "$(early_greps "$T/probe")" ]'
-printf '%s\n' '#!/usr/bin/env bash' '[ -n "$a" ] || grep -qx "$id" <(cut -f1 x) && echo hit' > "$T/probe2.sh"
-mkdir -p "$T/probe2" && mv "$T/probe2.sh" "$T/probe2/ok.sh"
-eq "an or-list into grep -q is not a pipe" "$(early_greps "$T/probe2")" ""
+probe() { mkdir -p "$(dirname "$T/$1")"; printf '%s\n' '#!/usr/bin/env bash' "$2" > "$T/$1"; }
+
+# Each shape a scan of the first option group alone would miss.
+n=0
+while IFS= read -r shape; do
+  n=$((n + 1)); probe "bad$n/s.sh" "$shape"
+  premise "the scan finds: $shape" '[ -n "$(early_greps "$T/bad$n")" ]'
+done <<'SHAPES'
+printf "%s\n" "$x" | grep -qxF "$y" && echo hit
+printf "%s\n" "$x" | grep -xF -q "$y" && echo hit
+printf "%s\n" "$x" | grep -E -q "$y" && echo hit
+printf "%s\n" "$x" | grep --quiet "$y" && echo hit
+SHAPES
+probe "pipe-eol/s.sh" "$(printf '%s\n' 'printf "%s\n" "$x" |' '  grep -q "$y" && echo hit')"
+premise "the scan finds a pipe that ends its line, grep -q on the next" '[ -n "$(early_greps "$T/pipe-eol")" ]'
+probe "backslash/s.sh" "$(printf '%s\n' 'printf "%s\n" "$x" | \' '  grep -q "$y" && echo hit')"
+premise "the scan finds grep -q after a backslash continuation" '[ -n "$(early_greps "$T/backslash")" ]'
+
+while IFS= read -r shape; do
+  n=$((n + 10)); probe "ok$n/s.sh" "$shape"
+  eq "the scan passes: $shape" "$(early_greps "$T/ok$n")" ""
+done <<'SHAPES'
+[ -n "$a" ] || grep -qx "$id" <(cut -f1 x) && echo hit
+grep -q x <<< "$v" && echo hit
+printf "%s\n" "$x" | grep -E '-q|--quiet' >/dev/null && echo hit
+# printf "%s\n" "$x" | grep -q "$y"
+SHAPES
+
+# A root below a directory named test is still scanned; a test/ inside it is not.
+probe "test/root/bin/s.sh" 'printf "%s\n" "$x" | grep -q "$y"'
+probe "test/root/bin/test/t.sh" 'printf "%s\n" "$x" | grep -q "$y"'
+got="$(early_greps "$T/test/root")"
+premise "a root under a test/ directory is scanned" '[ -n "$got" ]'
+hasnt "a test/ directory inside the root is left out" "$got" "/bin/test/"
 
 found="$(early_greps "$PLUGIN_ROOT/base/bin" "$PLUGIN_ROOT/base/hooks" "$PLUGIN_ROOT/scripts" "$PLUGIN_ROOT/skills")"
+premise "the shipped roots hold shell scripts" '[ -n "$(find "$PLUGIN_ROOT/base/bin" -name "*.sh" -not -path "*/base/bin/test/*" | head -1)" ]'
 eq "no shipped script pipes into grep -q" "$found" ""
 
 summary
