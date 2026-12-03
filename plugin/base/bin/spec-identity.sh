@@ -30,6 +30,11 @@
 #               has no `api` bundle is an error too, since every action would be
 #               private (0240-private-actions-get-no-route). `/inspire-face type`
 #               fixes both.
+#   CLI COMMANDS — each `## Actions` entry of a `cli` bundle links one action and
+#               names its command after the link (`— superuser invite`). An entry
+#               with no command, a whole-module entry, a command used twice in the
+#               bundle and an action with an `actor(…)` precondition are errors:
+#               the Factory refuses the run (DR-N5 … DR-N8).
 #
 # Scope: `$1 ∩ 01_spec` for what is reported; the indexes are spec-wide, because a
 # duplicate is not local.
@@ -42,6 +47,8 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/_lib.sh"
+source "$SCRIPT_DIR/_keyed-heads.sh"
+source "$SCRIPT_DIR/_link-reads.sh"
 
 sdd_require_tools || exit 127
 sdd_init_counters
@@ -63,7 +70,8 @@ in_scope() {
 }
 
 INDEX="$(mktemp -t sdd-spec-identity.XXXXXX)"
-trap 'rm -f "$INDEX"' EXIT
+CLI_TMP="$(mktemp -t sdd-spec-identity-cli.XXXXXX)"
+trap 'rm -f "$INDEX" "$CLI_TMP"' EXIT
 
 # kind <TAB> uniqueness key <TAB> id <TAB> path — one row per typed artifact.
 TYPES="module feature entity action adr adr.rationale bundle face store screen process component layout pattern"
@@ -156,6 +164,61 @@ while IFS= read -r face; do
   fi
 done < <(sdd_find_faces "$SDD_SPEC_ROOT")
 
+# Whether an action has an `actor(…)` precondition.
+is_guarded_action() {
+  local key head fseg line
+  kh_strip_comments "$1" > "$CLI_TMP"
+  while IFS="$KH_FS" read -r key head fseg line; do
+    [ -n "$head" ] && [ "$(kh_head_word "$head")" = "actor" ] && return 0
+  done < <(kh_entries "$CLI_TMP" "Preconditions" bullet)
+  return 1
+}
+
+# The command an entry names: the text after its link, without the dash that opens
+# it and without backticks, whitespace collapsed.
+entry_command() {
+  local rest="$1"
+  rest="${rest//\`/}"
+  rest="$(printf '%s' "$rest" | sed -E 's/^[[:space:]]*(—|–|-|:)?[[:space:]]*//; s/[[:space:]]+/ /g; s/[[:space:]]+$//')"
+  printf '%s' "$rest"
+}
+
+# A `cli` bundle names the command of each action it lists (0270-cli-bundle-commands).
+check_cli_commands() {
+  local bundle="$1" ln form target text path line rest cmd aid seen=$'\n'
+  while IFS=$'\t' read -r ln form target text path; do
+    [ -n "$ln" ] || continue
+    line="$(sed -n "${ln}p" "$bundle")"
+    rest="${line#*"]($target)"}"
+    [ "$rest" != "$line" ] || rest="${line#*"](<$target>)"}"
+    case "$path" in
+      *.module.md)
+        emit "error" "$bundle" "cli bundle lists the whole module '$text' — list each action with its command, since each one needs its own; the Factory refuses the run (DR-N6)"
+        continue ;;
+    esac
+    case "$rest" in
+      *"(whole module)"*)
+        emit "error" "$bundle" "cli bundle lists the whole module '$text' — list each action with its command, since each one needs its own; the Factory refuses the run (DR-N6)"
+        continue ;;
+    esac
+    [ -n "$path" ] || continue
+    aid="$(sdd_link_id "$path")" || continue
+    cmd="$(entry_command "$rest")"
+    if [ -z "$cmd" ]; then
+      emit "error" "$bundle" "cli bundle entry '$aid' names no command — write it after the link (\`- [$aid](…) — {command}\`); the Factory refuses the run (DR-N5). /inspire-face type asks for each one"
+    elif printf '%s' "$seen" | grep -xF "$cmd" >/dev/null; then
+      emit "error" "$bundle" "cli bundle uses the command '$cmd' twice — each action needs a command of its own; the Factory refuses the run (DR-N7)"
+    else
+      seen="$seen$cmd"$'\n'
+    fi
+    case "$path" in
+      *.action.md)
+        is_guarded_action "$path" && \
+          emit "error" "$bundle" "cli bundle lists '$aid', which has an actor(…) precondition — a command runs with no caller, so INSPIRE cannot say who runs it; the Factory refuses the run (DR-N8)" ;;
+    esac
+  done < <(sdd_section_links "$bundle" "Actions")
+}
+
 while IFS= read -r bundle; do
   [ -n "$bundle" ] || continue
   in_scope "$bundle" || continue
@@ -184,6 +247,7 @@ while IFS= read -r bundle; do
       emit "error" "$bundle" "bundle id '$bid' differs from the id its file name gives, '$bname' — rename one of them"
     fi
   fi
+  [ "$btype" = "cli" ] && check_cli_commands "$bundle"
 done < <(sdd_find_bundles "$SDD_SPEC_ROOT")
 
 # A backend that renders binding claims needs an `api` bundle: only an action that

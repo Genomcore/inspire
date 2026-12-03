@@ -389,6 +389,34 @@ exists (`{action}/binding/route`) · it dispatches to that action's service meth
 [`derived-contract.md`](../_references/derived-contract.md) § Binding claims;
 editing this section moves every action's binding fingerprints.
 
+## Commands
+
+> **Seed.** The project's command-line convention: code MUST follow it exactly as
+> written. The project MAY edit it.
+
+A `cli` bundle (`{id}.cli.bundle.md`) names one command per action, and its unit
+builds them in the application its `package` names. The actions stay private service
+methods ([`derived-contract.md`](../_references/derived-contract.md) § Claim ids).
+
+- The application MUST have one entry point, `src/cli.ts`, that boots
+  `NestFactory.createApplicationContext(AppModule)` with no HTTP server, runs the
+  command its arguments name and closes the context. It MUST export
+  `runCli(argv: string[]): Promise<number>`, which returns the exit code, and the
+  package MUST have a `cli` script, `node dist/cli.js`.
+- Each command MUST be a class in the module that owns the action,
+  `{module}/commands/{entity}.{verb}.command.ts`, holding its words exactly as the
+  bundle writes them and calling the action's application service method once,
+  with no caller. It MUST NOT hold business logic or change the service.
+- Each action input MUST be an option, `--{input}` kebab-cased, required when the
+  input is. The command MUST print the action's outputs to stdout as JSON. A domain
+  error MUST reach stderr as `{code}: {message}` with exit code 1, mapped in
+  `src/cli.ts` and never in the command.
+- Each command MUST have an e2e test, `test/commands/{entity}.{verb}.command.e2e-spec.ts`,
+  that calls `runCli` with its words and options against the real database and checks
+  the exit code, stdout and the stored effect. It cites
+  `@claim {bundle}/command/{action}`. The bundle's mount test calls `runCli` with each
+  command's words and `--help`, and checks each one exits 0.
+
 ## Persistence
 
 > **Seed**, as above — an ORM choice most of all. A project on another ORM replaces

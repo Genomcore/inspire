@@ -9,6 +9,38 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.29.0 — 2026-12-03
+
+Upgrade with `/inspire:update` before you upgrade INSPIRE Factory to a version that builds
+the commands of a `cli` bundle. Each entry of a `cli` bundle now names its command: the
+update offers the `0.29.0-cli-bundle-commands` migration when a `cli` bundle needs it,
+which runs `/inspire-face type` and asks the command of each action. A project with no
+`cli` bundle has nothing else to do.
+
+### Breaking for existing vaults
+
+- **Each entry of a `cli` bundle names its command.** An entry links one action and
+  writes its command after the link: `- [auth::user::invite_by_link](…) — superuser
+  invite`. An entry with no command, a whole-module entry, a command used twice in one
+  bundle and an action with an `actor(…)` precondition are `spec-identity` errors, and
+  INSPIRE Factory refuses the run (`DR-N5` to `DR-N8`). A command runs with no caller, so
+  an action that needs one cannot be a command yet. Run `/inspire-face type` to name the
+  commands.
+
+### Added
+
+- **A `cli` bundle's unit builds its commands.** The bundle has one claim per entry,
+  `{bundle}/command/{action}`, beside its mount claim. Its payload is the command, the
+  action's input names and its outputs, so renaming one command rebuilds only that
+  command. The actions stay private services, and the bundle's run writes the command
+  code and its tests in the application its `package` names, which may be the API's own
+  executable. `/inspire-face add bundle` and `/inspire-face type` ask for each command.
+- **`inspire-code-nestjs` says how a command is built and tested**, in a new
+  `## Commands` seed: one `src/cli.ts` entry point that boots the application context, one
+  command class per action that calls its service, inputs as `--options`, outputs as JSON
+  on stdout, and an e2e test per command. A project with a `cli` bundle may edit it, as it
+  does `## Bindings`.
+
 ## 0.28.0 — 2026-12-02
 
 Upgrade with `/inspire:update`. Nothing else changes for an existing project.

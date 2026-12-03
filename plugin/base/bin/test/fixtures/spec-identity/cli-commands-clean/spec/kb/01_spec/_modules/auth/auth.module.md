@@ -1,0 +1,4 @@
+---
+kind: module-hub
+---
+# auth
