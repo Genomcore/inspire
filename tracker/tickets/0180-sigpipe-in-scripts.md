@@ -2,7 +2,7 @@
 id: 0180-sigpipe-in-scripts
 title: "0180 — validators and hooks pipe into grep -q under pipefail"
 created: 2026-11-17
-updated: 2026-11-23
+updated: 2026-12-02
 reporter: "@irene.gonzalez"
 closed_by: null
 closed_at: null
@@ -49,9 +49,14 @@ Every file below runs with `set -o pipefail`, and each line tests the pipeline's
 | `plugin/base/bin/screen-coherence.sh` | 401 | `printf '%s\n' "$outcome" \| grep -qE '^set store …$'` |
 | `plugin/base/bin/face-exposure.sh` | 102, 118 | `printf '%s\n' "$exposure" \| grep -qxF -e "$a" -e "$module"` (twice) |
 | `plugin/base/bin/screen-presentation.sh` | 220–221 | `printf '%s' "$body" \| grep -qi …` (twice) |
-| `plugin/base/bin/process-shape.sh` | 84 | `printf '%s\n' "$touched" \| grep -qxF "$e"` |
-| `plugin/base/bin/spec-identity.sh` | 141 | `printf '%s\n' "$bundles" \| grep -qxF "$b"` |
-| `plugin/base/bin/entity-datastore.sh` | 77 | `printf '%s\n' "$PROFILES" \| grep -Fxq -- "$stack"` |
+| `plugin/base/bin/process-shape.sh` | 64 | `printf '%s\n' "$FACE_IDS" \| grep -qxF -- "$1"` |
+| `plugin/base/bin/process-shape.sh` | 72, 74, 76 | `printf '%s\n' "$1" \| grep -qiE …` (three trigger patterns) |
+| `plugin/base/bin/process-shape.sh` | 130 | `printf '%s\n' "$steps" \| grep -q 'retry the call'` |
+| `plugin/base/bin/process-shape.sh` | 163 | `printf '%s\n' "$touched" \| grep -qxF "$e"` |
+| `plugin/base/bin/guard-owner.sh` | 45 | `sdd_body_section "$skill" "Bindings" \| grep -q '[^[:space:]]'` |
+| `plugin/base/bin/guard-owner.sh` | 112 | `sdd_body_section "$1" "Entities" \| grep -q '^### '` |
+| `plugin/base/bin/spec-identity.sh` | 149 | `printf '%s\n' "$bundles" \| grep -qxF "$b"` |
+| `plugin/base/bin/entity-datastore.sh` | 94 | `printf '%s\n' "$PROFILES" \| grep -Fxq -- "$stack"` |
 | `plugin/base/bin/decisions.sh` | 48 | `head -1 "$1" \| grep -q '^---…$'` |
 | `plugin/base/hooks/pre-commit.sh` | 46 | `printf '%s\n' "$modules" \| grep -qxF "$m"` |
 | `plugin/scripts/visor.sh` | 168 | `ps -ww -p "$pid" -o command= \| grep -q …` |
@@ -59,6 +64,14 @@ Every file below runs with `set -o pipefail`, and each line tests the pipeline's
 A false negative there is a wrong result in the project, not a flaky test: a face or
 bundle reported as undeclared, an exposure check skipped, a screen's hover check silently
 not run.
+
+The two `guard-owner.sh` lines differ from the rest: the writer is `sdd_body_section`, an
+`awk` that prints the section line by line as it reads the file, not one `printf` of a
+variable. A long `## Bindings` or `## Entities` section is enough for the writer to still
+be writing when `grep -q` matches an early line.
+
+The table was checked against `origin/main` on 2026-12-02. Lines 64, 72, 74, 76 and 130 of
+`process-shape.sh` and both `guard-owner.sh` lines arrived after the ticket was filed.
 
 Two hits of the same search are not affected: `migrate-kb.sh:289` reads a process
 substitution, whose status is not part of the pipeline, and
