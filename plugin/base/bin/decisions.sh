@@ -45,7 +45,7 @@ adr_title() {
 
 # adr_list <file> <field> — a frontmatter list (`faces:` or `bundles:`), space-joined.
 adr_list() {
-  head -1 "$1" | grep -q '^---[[:space:]]*$' || return 0
+  head -1 "$1" | grep '^---[[:space:]]*$' >/dev/null || return 0
   yq --front-matter=extract "(.$2 // \"\") | (select(tag == \"!!seq\") | join(\" \")) // ." \
     "$1" 2>/dev/null || true
 }

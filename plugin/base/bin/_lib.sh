@@ -3,6 +3,18 @@
 #
 # Source this file from other scripts: `source "$(dirname "$0")/_lib.sh"`.
 # Do NOT execute directly.
+#
+# Pipes into a match: every validator runs under `pipefail`, so a pipeline whose
+# status is tested must not end in a reader that stops early. `grep -q`, `head`
+# and `awk '… { exit }'` exit at their first match; once the writer's output
+# outgrows the pipe buffer (64 KiB), the writer gets SIGPIPE, the pipeline's status
+# is 141, and a condition that holds reads as false. Pipe into a reader that
+# reads everything and drop its output: `printf '%s\n' "$x" | grep -xF "$y"
+# >/dev/null`, or an awk that sets a flag and exits in END. A pipeline inside an
+# assignment, `v="$(… | head -1)"`, is safe: nothing reads its status.
+# plugin/test/shipped/01-pipes-read-to-the-end.sh fails on any pipe into a quiet
+# grep (-q or --quiet) in the shipped scripts; the head and awk halves of the rule
+# are not checked mechanically, since only the caller shows whether a status is read.
 
 set -uo pipefail
 

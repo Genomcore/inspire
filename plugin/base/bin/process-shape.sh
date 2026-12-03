@@ -61,7 +61,7 @@ FACE_IDS="$(sdd_find_faces "$SDD_SPEC_ROOT" | while IFS= read -r f; do sdd_artif
 ERROR_CLASSES=" unauthenticated forbidden not-found unavailable other "
 
 is_face() {
-  [ -n "$1" ] && printf '%s\n' "$FACE_IDS" | grep -qxF -- "$1"
+  [ -n "$1" ] && printf '%s\n' "$FACE_IDS" | grep -xF -- "$1" >/dev/null
 }
 
 prose_of() {
@@ -69,11 +69,11 @@ prose_of() {
 }
 
 face_trigger() {
-  if printf '%s\n' "$1" | grep -qiE '[0-9]+ (second|minute|hour|day)s? (before|after) store `[^`]+`'; then
+  if printf '%s\n' "$1" | grep -iE '[0-9]+ (second|minute|hour|day)s? (before|after) store `[^`]+`' >/dev/null; then
     echo "a time relative to a store key"
-  elif printf '%s\n' "$1" | grep -qiE 'refused (as|with) `[^`]+`'; then
+  elif printf '%s\n' "$1" | grep -iE 'refused (as|with) `[^`]+`' >/dev/null; then
     echo "a refused call"
-  elif printf '%s\n' "$1" | grep -qiE 'inactive for [0-9]+ (second|minute|hour)s?'; then
+  elif printf '%s\n' "$1" | grep -iE 'inactive for [0-9]+ (second|minute|hour)s?' >/dev/null; then
     echo "the person's inactivity"
   fi
 }
@@ -127,7 +127,7 @@ while IFS= read -r p; do
         *) emit "$sev" "$p" "trigger refuses as '$cls', which is not an error class: unauthenticated, forbidden, not-found, unavailable or other — write 'refused with \`{code}\`' for an error code" ;;
       esac
     fi
-    if printf '%s\n' "$steps" | grep -q 'retry the call' && [ "$kind" != "a refused call" ]; then
+    if printf '%s\n' "$steps" | grep 'retry the call' >/dev/null && [ "$kind" != "a refused call" ]; then
       emit "$sev" "$p" "a step retries the call, and the trigger is not a refused call: only 'refused as' or 'refused with' gives a call to retry"
     fi
     while IFS=$'\t' read -r ln form target text path; do
@@ -160,7 +160,7 @@ $(sdd_entities_touched "$f" | cut -f1 | sed 's/\./::/g' | sort -u)"
   while IFS= read -r e; do
     [ -n "$e" ] || continue
     case "$e" in *::*::*) continue ;; *::*) ;; *) continue ;; esac
-    printf '%s\n' "$touched" | grep -qxF "$e" && continue
+    printf '%s\n' "$touched" | grep -xF "$e" >/dev/null && continue
     emit "$sev" "$p" "process affects $e, which none of its required actions touches"
   done < <(declared_ids "$p" "Affects")
 done < <(sdd_find_processes "$SCOPE")

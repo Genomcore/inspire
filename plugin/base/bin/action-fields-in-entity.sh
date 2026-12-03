@@ -66,7 +66,7 @@ while IFS= read -r action; do
     [ -n "$entity_missing" ] && continue
 
     # Look for the field in the entity doc's Fields table.
-    if ! printf '%s\n' "$fields_cache" | awk -v f="$field" '$0 == f { found = 1; exit } END { exit !found }'; then
+    if ! printf '%s\n' "$fields_cache" | awk -v f="$field" '$0 == f { found = 1 } END { exit !found }'; then
       sdd_finding "error" "action-fields-in-entity" "$action" \
         "action ${action_id:-?} touches field '$field' on $rid but the entity document's '## Fields' table does not declare it"
       sdd_count_error

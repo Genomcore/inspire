@@ -99,7 +99,7 @@ while IFS= read -r screen; do
   while IFS= read -r a; do
     [ -n "$a" ] || continue
     module="${a%%::*}"
-    printf '%s\n' "$exposure" | grep -qxF -e "$a" -e "$module" && continue
+    printf '%s\n' "$exposure" | grep -xF -e "$a" -e "$module" >/dev/null && continue
     emit "$sev" "$screen" "binds action $a, which no bundle of face '$face' exposes — add it (or its module) to one of the face's bundles, or the face to a bundle that has it"
   done <<< "$actions"
 done < <(sdd_find_screens "$SCOPE")
@@ -115,7 +115,7 @@ check_face_actions() {
   while IFS= read -r a; do
     [ -n "$a" ] || continue
     module="${a%%::*}"
-    printf '%s\n' "$exposure" | grep -qxF -e "$a" -e "$module" && continue
+    printf '%s\n' "$exposure" | grep -xF -e "$a" -e "$module" >/dev/null && continue
     emit "$sev" "$file" "$verb $a, which no bundle of face '$face' exposes — add it (or its module) to one of the face's bundles, or the face to a bundle that has it"
   done <<< "$actions"
 }

@@ -165,7 +165,7 @@ check_serving() {
   local pid
   pid="$(cat "$Q/.serving" 2>/dev/null)"
   case "$pid" in ''|*[!0-9]*) return 0 ;; esac
-  ps -ww -p "$pid" -o command= 2>/dev/null | grep -q 'bootstrap-cli\.mjs build' \
+  ps -ww -p "$pid" -o command= 2>/dev/null | grep 'bootstrap-cli\.mjs build' >/dev/null \
     && refuse "a visor of this project is serving (pid $pid): stop it first"
   return 0
 }
