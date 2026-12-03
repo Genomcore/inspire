@@ -3,7 +3,7 @@ id: 0270-cli-bundle-commands
 title: "0270 — a cli bundle names no command per action, so no unit builds its commands"
 created: 2026-12-03
 updated: 2026-12-03
-reporter: "@ruben.lopez"
+reporter: "@irene.gonzalez"
 closed_by: null
 closed_at: null
 epic: follow-up
