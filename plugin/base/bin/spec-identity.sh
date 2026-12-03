@@ -146,7 +146,7 @@ while IFS= read -r face; do
   fi
   while IFS= read -r b; do
     [ -n "$b" ] || continue
-    printf '%s\n' "$bundles" | grep -qxF "$b" || \
+    printf '%s\n' "$bundles" | grep -xF "$b" >/dev/null || \
       emit "error" "$face" "face uses bundle '$b', which no {bundle}.{type}.bundle.md declares"
   done < <(sdd_fm_list "$face" '.bundles')
   shell_layout="$(sdd_fm_value "$face" '.shell_layout')"

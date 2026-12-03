@@ -91,7 +91,7 @@ ed_error() {
 ed_check_served() {
   local file="$1" id="$2" stack
   stack="$(ed_stack_of "$id")"
-  if [ -z "$stack" ] || ! printf '%s\n' "$PROFILES" | grep -Fxq -- "$stack"; then
+  if [ -z "$stack" ] || ! printf '%s\n' "$PROFILES" | grep -Fx -- "$stack" >/dev/null; then
     ed_error "$file" "datastore-unserved: datastore \`$id\` maps to stack id \`$stack\`, which stack.md's profiles: does not list"
     return 1
   fi

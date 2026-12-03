@@ -9,6 +9,21 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.28.0 — 2026-12-02
+
+Upgrade with `/inspire:update`. Nothing else changes for an existing project.
+
+### Fixed
+
+- **A validator no longer misreads a large section or list as missing.** Nine
+  scripts under `.inspire/bin/`, the pre-commit hook and the visor launcher tested a condition by piping into `grep -q`, or into
+  an `awk` that exits at its first match, under `pipefail`. Once the text written into
+  the pipe passed 64 KiB, the writer was cut off, and a condition that held read as
+  false: a screen's hover check skipped on a large screen, a face's exposure, a bundle
+  or a stack profile reported as undeclared, a guard owner's `## Bindings` read as
+  empty. Each check now reads its input to the end, and the rule is written in
+  `.inspire/bin/_lib.sh` for anyone who reads the validators.
+
 ## 0.27.0 — 2026-12-01
 
 Upgrade with `/inspire:update` before you upgrade INSPIRE Factory to a version that reads
