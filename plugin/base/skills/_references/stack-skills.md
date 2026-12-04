@@ -190,6 +190,13 @@ Bytes that differ from that hash are your edit — if INSPIRE did not also chang
 file in the new release, it is **kept** untouched; if both sides changed it, the
 update **asks**. It never silently replaces an edited stack skill.
 
+A seed that only one kind of unit needs may keep its text in a file of the skill's own
+`references/`, and its section then names that file and the units that read it
+(`inspire-code-nestjs` keeps `## Commands` in `references/commands.md`, since only the
+unit of a `cli` bundle builds commands). The section stays the seed's entry point, and
+the file is the seed: the same rules apply, and an edit to it survives an update the
+same way.
+
 ## Datastores
 
 A project with one database needs nothing here: its entities follow the backend

@@ -391,42 +391,11 @@ editing this section moves every action's binding fingerprints.
 
 ## Commands
 
-> **Seed.** The project's command-line convention: code MUST follow it exactly as
-> written. The project MAY edit it.
-
-A `cli` bundle (`{id}.cli.bundle.md`) names one command per action, and its unit
-builds them in the application its `package` names. The actions stay private service
-methods ([`derived-contract.md`](../_references/derived-contract.md) § Claim ids).
-
-- The application MUST have one entry point, `src/cli.ts`, that boots
-  `NestFactory.createApplicationContext(AppModule)` with no HTTP server, runs the
-  command its arguments name and closes the context. It MUST export
-  `runCli(argv: string[]): Promise<number>`, which returns the exit code, and the
-  package MUST have a `cli` script, `node dist/cli.js`.
-- Each command MUST be a class in the module that owns the action,
-  `{module}/commands/{entity}.{verb}.command.ts`, holding its words exactly as the
-  bundle writes them and calling the action's application service method once,
-  with no caller. It MUST NOT hold business logic or change the service.
-- Each action input MUST be an option, `--{input}` kebab-cased, required when the
-  input is. When the service method takes a transaction, the command MUST open it and
-  pass it, as a controller would.
-- **Output.** The command MUST print the action's outputs to stdout as one line of
-  JSON ending in `\n`, with field names as the project's wire convention writes body
-  fields (`snake_case` unless `stack.md` says otherwise).
-- **Usage error.** An unknown command, an unknown option, a missing required option or
-  an option with no value MUST print `usage_error: {message}` and the command's usage
-  to stderr, and exit with code 2. No service is called.
-- **Refusals.** A domain error MUST reach stderr as `{code}: {message}` with exit code
-  1, and an input the service refuses for a constraint (`pattern`, `len`, …) as
-  `validation_failed: {message}` with exit code 1. Both are mapped in `src/cli.ts`,
-  never in the command.
-- **Help.** `--help` after a command's words MUST print its usage to stdout, its words
-  and each option marked required or optional, and exit 0. No service is called.
-- Each command MUST have an e2e test, `test/commands/{entity}.{verb}.command.e2e-spec.ts`,
-  that calls `runCli` with its words and options against the real database and checks
-  the exit code, stdout and the stored effect. It cites
-  `@claim {bundle}/command/{action}`. The bundle's mount test calls `runCli` with each
-  command's words and `--help`, and checks each one exits 0.
+> **Seed.** The project's command-line convention lives in
+> [`references/commands.md`](references/commands.md): code MUST follow it exactly as
+> written, and the project MAY edit it there. Read it only for the unit of a `cli`
+> bundle (`{id}.cli.bundle.md`), which builds one command per action it lists; no
+> other unit needs it.
 
 ## Persistence
 
@@ -554,6 +523,9 @@ Deep material, read on demand — never load one whose topic the task does not t
 - [`references/quality-gates.md`](references/quality-gates.md) — the lint,
   coverage and escape-hatch rules with their reasons. Read when creating or changing
   `.oxlintrc.json` or the coverage thresholds, or before suppressing a lint rule.
+- [`references/commands.md`](references/commands.md) — the command-line seed:
+  the `src/cli.ts` entry point, command classes, options, output, exit codes and
+  tests. Read only for the unit of a `cli` bundle.
 - [`references/check-schema-names.mjs`](references/check-schema-names.mjs) — the
   schema-name check the `lint` script runs ([`references/quality-gates.md`](references/quality-gates.md)). The scaffold,
   or the operator after `/inspire:update`, installs it once per package; a unit never adds it.

@@ -133,7 +133,9 @@ commands. Each `## Actions` entry names one action and, after the link, its comm
 
 - **The command is the words after the dash**, written as the operator types them,
   without the arguments. The action's inputs are its arguments and its outputs are
-  what it prints, so the entry names neither.
+  what it prints, so the entry names neither. **Nothing follows the command** on the
+  line: everything after the link is read as the command, so a second link or a note
+  there becomes part of it.
 - **The bundle names each command.** No command is derived from the action's id, and
   an entry with no command is an error.
 - **One action per entry.** A whole-module entry is an error in a `cli` bundle,

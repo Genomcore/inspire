@@ -208,6 +208,7 @@ check_cli_commands() {
       emit "error" "$bundle" "cli bundle entry '$aid' names no command — write it after the link (\`- [$aid](…) — {command}\`); the Factory refuses the run (DR-N5). /inspire-face type asks for each one"
     elif printf '%s' "$seen" | grep -xF "$cmd" >/dev/null; then
       emit "error" "$bundle" "cli bundle uses the command '$cmd' twice — each action needs a command of its own; the Factory refuses the run (DR-N7)"
+      continue
     else
       seen="$seen$cmd"$'\n'
     fi
