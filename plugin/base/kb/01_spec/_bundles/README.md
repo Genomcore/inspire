@@ -30,8 +30,12 @@ profiles: [nestjs]
 - **A bundle that only groups actions** is checked by one test: the bundle's
   application starts and exposes every action it lists. Adding an action changes
   that test and nothing else.
-- **A bundle that produces its own artifact** (an SDK, a library, a backend for a
-  frontend) has code of its own, and its file says what that code does.
+- **A `cli` bundle names a command for each action** after its link
+  (`- [auth::user::invite_by_link](…) — superuser invite`), one action per entry. Its
+  unit builds each command, which runs the action's service with no caller, so an
+  action with an `actor(…)` precondition cannot be in it.
+- **Any other bundle that produces its own artifact** (an SDK, a library, a backend
+  for a frontend) has code of its own, and its file says what that code does.
 - **No version in the specification.** The id is `platform`, never `platform@v1`. An
   id is never a type word.
 - A face lists the bundles it uses (`bundles: [platform]` in `{face}.face.md`). A screen

@@ -1,0 +1,1 @@
+{ "exit": 1, "findings": [ { "rule": "spec-identity", "severity": "error", "message_substring": "cli bundle lists 'auth::user::reset', which has an actor(…) precondition" } ], "finding_count": 1 }

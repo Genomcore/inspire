@@ -112,6 +112,11 @@ The convention that turns `{module}::{entity}::{verb}` into a route / command / 
 name, and the actor constraint into a guard. Derived, never authored per action.
 A skill whose stack exposes nothing says so.
 
+## Commands                # seed — optional; how a cli bundle's commands are built
+How a `cli` bundle's commands become code in its `package`: the entry point, where
+each command lives, how inputs become arguments and outputs are printed, and how a
+command is tested. Only a stack that builds a `cli` bundle needs it.
+
 ## Routes                  # seed — UI skills only
 How a screen's `module:` + `screen:` frontmatter becomes a route, and what the face's
 shell contributes, and the table code reads a screen's module and face from. Never
@@ -169,7 +174,7 @@ architecture, and architecture is the framework skill's.
 
 ## Seeds
 
-`## Bindings`, `## Routes`, `## Persistence` and `## Store` are **project-owned conventions**:
+`## Bindings`, `## Commands`, `## Routes`, `## Persistence` and `## Store` are **project-owned conventions**:
 INSPIRE's validators do not enforce them, but code MUST follow a seed exactly as
 written until the project edits it. The shipped `react` and `nestjs` skills carry
 defaults — a REST shape, a route shape, an ORM, a store library — purely as **seeds**: a starting
@@ -184,6 +189,13 @@ update hashes each file against the manifest of the version it is upgrading *fro
 Bytes that differ from that hash are your edit — if INSPIRE did not also change the
 file in the new release, it is **kept** untouched; if both sides changed it, the
 update **asks**. It never silently replaces an edited stack skill.
+
+A seed that only one kind of unit needs may keep its text in a file of the skill's own
+`references/`, and its section then names that file and the units that read it
+(`inspire-code-nestjs` keeps `## Commands` in `references/commands.md`, since only the
+unit of a `cli` bundle builds commands). The section stays the seed's entry point, and
+the file is the seed: the same rules apply, and an edit to it survives an update the
+same way.
 
 ## Datastores
 
