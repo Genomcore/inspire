@@ -389,6 +389,14 @@ exists (`{action}/binding/route`) · it dispatches to that action's service meth
 [`derived-contract.md`](../_references/derived-contract.md) § Binding claims;
 editing this section moves every action's binding fingerprints.
 
+## Commands
+
+> **Seed.** The project's command-line convention lives in
+> [`references/commands.md`](references/commands.md): code MUST follow it exactly as
+> written, and the project MAY edit it there. Read it only for the unit of a `cli`
+> bundle (`{id}.cli.bundle.md`), which builds one command per action it lists; no
+> other unit needs it.
+
 ## Persistence
 
 > **Seed**, as above — an ORM choice most of all. A project on another ORM replaces
@@ -515,6 +523,9 @@ Deep material, read on demand — never load one whose topic the task does not t
 - [`references/quality-gates.md`](references/quality-gates.md) — the lint,
   coverage and escape-hatch rules with their reasons. Read when creating or changing
   `.oxlintrc.json` or the coverage thresholds, or before suppressing a lint rule.
+- [`references/commands.md`](references/commands.md) — the command-line seed:
+  the `src/cli.ts` entry point, command classes, options, output, exit codes and
+  tests. Read only for the unit of a `cli` bundle.
 - [`references/check-schema-names.mjs`](references/check-schema-names.mjs) — the
   schema-name check the `lint` script runs ([`references/quality-gates.md`](references/quality-gates.md)). The scaffold,
   or the operator after `/inspire:update`, installs it once per package; a unit never adds it.

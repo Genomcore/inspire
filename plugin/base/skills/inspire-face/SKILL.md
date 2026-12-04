@@ -151,18 +151,27 @@ A bundle groups actions that are published together, by one package.
    refuse an id that is a type word (`api`, `cli`, `sdk`, `library`): the type is
    read from the end of the file name. No version in the id: `platform`, never
    `platform@v1`. The type is asked, never defaulted: `api` gives every action the
-   bundle lists a route, dispatch and guard; `cli`, `sdk` and `library` give none.
+   bundle lists a route, dispatch and guard; `cli`, `sdk` and `library` give none,
+   and a `cli` bundle builds one command per action instead.
 2. **Ask which actions it exposes.** This is the operator's specification decision,
    made from the use cases. INSPIRE may suggest a grouping — one bundle per module
    is a reasonable start — but never decides it. Each entry in `## Actions` is a
    whole module (`[{module}](../_modules/{module}/{module}.module.md) (whole module)`) or one action
    (`[{module}::{entity}::{action}](../_modules/{module}/_domain/{entity}/{entity}.{action}.action.md)`).
+   **For a `cli` bundle, ask the command of each action** and write it after the
+   link (`- [auth::user::invite_by_link](…) — superuser invite`). A `cli` bundle lists
+   each action alone, never a whole module, uses each command once, and refuses an
+   action with an `actor(…)` precondition: a command runs with no caller. Ask the
+   operator to drop that action or its precondition
+   ([`references/face-format.md`](references/face-format.md) § A `cli` bundle).
 3. **Every link has a file.** Links follow [kb-links.md](../_references/kb-links.md). A module or action named here that does not exist
    yet is created as a draft from its template (`inspire-module`,
    `inspire-domain`) before the bundle is written.
 4. **Ask what kind of bundle it is.** A bundle that only groups actions has exactly
    one Factory claim, `{bundle}/mount/every-action`: a test that starts the
-   bundle's application and checks it exposes every action it lists. A bundle that
+   bundle's application and checks it exposes every action it lists. A `cli` bundle
+   adds one claim per command, `{bundle}/command/{action}`, and needs no body beyond
+   its commands. Any other bundle that
    produces its own artifact (an SDK, a library, a backend for a frontend) has code
    of its own, and its body describes what that code does — those descriptions are
    its further claims. Write the body accordingly
@@ -182,8 +191,10 @@ one the operator confirmed. Follow
 [`references/bundle-type-pass.md`](references/bundle-type-pass.md).
 
 `spec-identity` reports what this pass fixes: a bundle with no type, an unknown type,
-an id that is a type word, and a backend with `## Bindings` and no `api` bundle. The
-INSPIRE Factory refuses a run while any of them stands, and names the bundle.
+an id that is a type word, a backend with `## Bindings` and no `api` bundle, and a
+`cli` bundle entry with no command or a whole module. For a bundle it types `cli`, and
+for a `cli` bundle written before commands, the pass asks the command of each action.
+The INSPIRE Factory refuses a run while any of them stands, and names the bundle.
 
 ## Subcommand: retire
 
