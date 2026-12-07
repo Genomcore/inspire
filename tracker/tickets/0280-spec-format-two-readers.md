@@ -38,6 +38,9 @@ This ticket is the first step of D-INV-2 that needs no control plane: this repos
 deriver and runs it. The inventory schema (D-INV-4) and the head build (D-HEAD-13) are not part
 of it.
 
+Road to 1.0 is the control-plane design record, and every `D-…` id in this ticket names a
+decision in it: https://claude.ai/artifact/Dk8drVowi9ymjcPA78EpGR (design, as of 2026-12-07).
+
 ## Description
 
 ### What happens today
