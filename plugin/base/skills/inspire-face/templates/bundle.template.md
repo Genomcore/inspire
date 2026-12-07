@@ -8,7 +8,8 @@ lifecycle: draft
 # Bundle: {bundle}
 
 {One paragraph: what this bundle exposes, and to whom. The file is named
-{bundle}.{type}.bundle.md, type one of api · cli · sdk · library.}
+{bundle}.{type}.bundle.md, type one of api · cli · sdk · library. In a cli bundle,
+every entry is one action followed by its command: `- [{action}](…) — {command}`.}
 
 ## Actions
 

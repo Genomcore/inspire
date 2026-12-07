@@ -296,6 +296,17 @@ are not open to trade-off:
 - **R3 — Only a bundle that produces its own artifact has more claims.** An SDK, a
   library or a backend for a frontend has code of its own, and its claims describe it.
   The migration never creates one of these.
+  *Amended 2026-12-03 (`0270-cli-bundle-commands`):* a `cli` bundle is one. Each
+  `## Actions` entry names one action and its command
+  (`- [auth::user::invite_by_link](…) — superuser invite`), and the bundle has one
+  claim per entry, `{bundle}/command/{action}`, beside its mount claim. Its payload is
+  the command, the action's input names and its outputs. The bundle's unit writes the
+  commands and their tests, and the actions stay private services: exposure is the
+  bundle's (R1 decides only binding claims), so the action carries no `command` key
+  and its unit no command claim. An entry with no command, a whole-module entry, a
+  command used twice and an action with an `actor(…)` precondition are refused: a
+  command runs with no caller. `sdk` and `library` bundles follow the same model when
+  a project needs one.
 - **R4 — A face has no claims of its own.** Its screens do.
 
 - **R5 — A bundle's type is in its file name** (added 2026-11-30). The file is

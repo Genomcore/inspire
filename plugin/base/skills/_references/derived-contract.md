@@ -216,7 +216,7 @@ the grouped human report.
   in the order the file writes them; for a
   component its props then its states; for a pattern its regions; for a layout
   its geometry rows, then its breakpoint rows, then — for a shell alone — its
-  binding claims in a screen's order and its mount claim; for a bundle its one mount claim; for a process its trigger, its
+  binding claims in a screen's order and its mount claim; for a bundle its mount claim, then, for a `cli` bundle, one command claim per entry in the order `## Actions` writes them; for a process its trigger, its
   `## Runs` (a face process that states one), its `## Before` entries, its behaviour steps, then its `## After` entries, in the
   order the file writes them; for a store each server key's load and own
   on-error claims in row order, then each client key's initial and persist
@@ -281,7 +281,7 @@ and every other V1 word is `store`.
 | `component` | `structure` · `variants` · `props` (each `{name, carries}`) · `states` (each `{key, when, presentation}`) |
 | `pattern` | `structure` · `variants` · `regions` (each `{region, fill, accepts, holds}`) |
 | `layout` | `frame` · `geometry` (each `{element, property, value, source}`) · `breakpoints` (each `{range, region, change, source}`) · `composition` · `variants` · `bindings` (a shell's, else absent) |
-| `bundle` | `members` (sorted action ids) |
+| `bundle` | `members` (sorted action ids) · `commands` (a `cli` bundle's alone: each `{action, command}`, in the order `## Actions` writes them) |
 | `process` | `trigger` · `runs` (`once per tab`, `once per device`, or absent) · `before` · `behavior` · `after` (each `before` / `after` item `{action, prose}`) · `affects` (entity ids) |
 | `store` | `server` (each `{key, action, load, on_error}`) · `client` (each `{key, type, initial, persist}`) · `on_error` (each `{class, outcome}`) |
 
@@ -359,6 +359,10 @@ and every other V1 word is `store`.
 - **`members`** is every action the bundle's `## Actions` names, a whole-module
   entry (`[orders](../_modules/orders/orders.module.md) (whole module)`) expanded to every `*.action.md` of that
   module, deduplicated and sorted bytewise.
+- **`commands`** is a `cli` bundle's: one `{action, command}` per `## Actions` entry,
+  `command` being the words after the link's dash, backticks stripped and whitespace
+  collapsed (`- [auth::user::invite_by_link](…) — superuser invite` gives
+  `superuser invite`). A `cli` entry has no whole-module form (`DR-N6`).
 - **`affects`** is carried and never claimed: `process-shape.sh` checks it
   against what the required actions touch, so no test covers it. A
   `## Requires` action is a `requires` edge, never a claim: each action is
@@ -388,7 +392,7 @@ declared key, the way every other kind's are:
 {layout-id}/mount/every-route
 {layout-id}/data/{key}                   {layout-id}/dispatch/{key}
 {layout-id}/nav/{key}                    {layout-id}/state/{key}
-{bundle-id}/mount/every-action
+{bundle-id}/mount/every-action           {bundle-id}/command/{action-id}
 {process-id}/trigger                     {process-id}/step/B{n}
 {process-id}/before/{action-id}          {process-id}/after/{action-id}
 {process-id}/runs
@@ -448,9 +452,21 @@ bundle's application and checks each member is exposed by it. An action's own
 `binding/route` proves the action is exposed somewhere; this claim proves this
 package exposes it. Adding a member makes this one claim stale, and nothing
 else: the bundle requires its members, so its run comes after the new action's,
-and **that run changes test files only**. A bundle that produces an artifact of
-its own (an SDK, a library, a backend for a frontend) makes further claims about
-that code; this contract does not define them yet.
+and **that run changes test files only**, a `cli` bundle's excepted.
+
+**A `cli` bundle makes one more claim per entry**, `{bundle-id}/command/{action-id}`:
+running the command runs the action, with the action's inputs as the command's
+arguments, and prints the action's outputs. Its oracle is `test`, cited by a test
+that runs the command. The bundle names each command (`commands`), and nothing
+derives one from the action's id. Renaming a command makes its claim stale and
+nothing else; changing an action's inputs or outputs makes the command claim of
+every `cli` bundle that lists it stale. **A `cli` bundle's run writes the command code
+and its tests** in the application its `package` names: each command calls its
+action's service with no caller and never changes the service. An action with an
+`actor(…)` precondition is refused in a `cli` bundle (`DR-N8`), because a command
+runs with no caller. A bundle that produces another artifact of its own (an SDK, a
+library, a backend for a frontend) makes further claims about that code; this
+contract does not define them yet.
 
 **A shell's bindings are claims of the shell**, keyed by its layout id exactly as a
 screen's are keyed by the screen id, so the shell's data and dispatches are tested
@@ -506,6 +522,7 @@ whitespace-collapsed and trimmed:
 | store persist | persist value |
 | store on-error class | canonical outcome |
 | bundle mount | the member action ids, sorted and comma-joined · the bundle's `package` |
+| bundle command | `command` · the command · the action's input names, sorted and comma-joined · its output entity id · its output field names, sorted and comma-joined |
 | process trigger | the `## Trigger` prose |
 | process runs | the `## Runs` value: `once per tab` or `once per device` |
 | process behaviour step | the canonical head text (always empty) · the prose |
@@ -533,7 +550,8 @@ action is **private**: it carries no binding claims, its contract carries
 `private: true` when the project has a binding profile, and its unit builds a service
 method that other actions and processes call, with no route, controller or guard.
 `cli`, `sdk` and `library` bundles give their actions no claim of their own; each
-keeps its one mount claim. Two consequences for built code: an action that leaves
+keeps its mount claim, and a `cli` bundle has a command claim of its own per action
+it lists. Two consequences for built code: an action that leaves
 every `api` bundle loses its binding claims, so the next run removes its route,
 controller and HTTP tests and keeps its service method; and editing an `api`
 bundle's `## Actions` makes the actions that enter or leave it drift, and nothing
@@ -734,6 +752,10 @@ this table name the same thing.
 | `DR-N2` | a bundle's `## Actions` entry resolves to no module or action, or the bundle names no action at all | touch the bundle |
 | `DR-N3` | a bundle's file name declares no type, a type outside `api` · `cli` · `sdk` · `library`, or an id that is a type word. INSPIRE Factory refuses the run and names the bundle, because no action's binding claims can be decided while one bundle's type is unknown | `/inspire-face type` |
 | `DR-N4` | the project has a binding profile and no `api` bundle, so every action would be private. INSPIRE Factory refuses the run | `/inspire-face type` |
+| `DR-N5` | a `cli` bundle's `## Actions` entry names no command after its link | `/inspire-face type` |
+| `DR-N6` | a `cli` bundle lists a whole module, so its actions have no command each | `/inspire-face type` |
+| `DR-N7` | a `cli` bundle uses one command for two entries | touch the bundle |
+| `DR-N8` | a `cli` bundle lists an action with an `actor(…)` precondition: a command runs with no caller | touch the bundle, or the action |
 | `DR-P1` | a process's `## Trigger` is absent or empty | touch the process |
 | `DR-P2` | a `## Before` or `## After` entry links no action, or links one already linked in that section | touch the process |
 | `DR-P3` | a process's `## Runs` is neither `once per tab` nor `once per device`, or a process that is not scoped to a face has one | touch the process |

@@ -99,7 +99,7 @@ of the name: the segment before `.bundle.md`.
 | type | the bundle is | its actions get |
 |---|---|---|
 | `api` | an API that other systems and the faces call | a route, a dispatch and a guard each |
-| `cli` | a command-line tool | no claim per action |
+| `cli` | a command-line tool | no claim of their own; the bundle has one command per action (§ A `cli` bundle) |
 | `sdk` | a client library for an API | no claim per action |
 | `library` | a package other code imports | no claim per action |
 
@@ -118,6 +118,41 @@ of the name: the segment before `.bundle.md`.
   loses its route, controller and HTTP tests on the next run, and keeps its service
   method. Changing an `api` bundle's `## Actions` makes the actions that enter or
   leave it drift. Renaming the file or the id moves no action's claims; a new id renames the bundle's own mount claim.
+
+### A `cli` bundle
+
+A `cli` bundle is a command-line tool, and each action it lists is one of its
+commands. Each `## Actions` entry names one action and, after the link, its command:
+
+```markdown
+## Actions
+
+- [auth::user::invite_by_link](../_modules/auth/_domain/user/user.invite_by_link.action.md) — superuser invite
+- [auth::user::reset_superuser](../_modules/auth/_domain/user/user.reset_superuser.action.md) — superuser reset
+```
+
+- **The command is the words after the dash**, written as the operator types them,
+  without the arguments. The action's inputs are its arguments and its outputs are
+  what it prints, so the entry names neither. **Nothing follows the command** on the
+  line: everything after the link is read as the command, so a second link or a note
+  there becomes part of it.
+- **The bundle names each command.** No command is derived from the action's id, and
+  an entry with no command is an error.
+- **One action per entry.** A whole-module entry is an error in a `cli` bundle,
+  because each action needs a command of its own. A command used twice in one bundle
+  is an error too.
+- **No `actor(…)` precondition.** A command runs with no caller: access to the
+  command is access to the machine. An action with an `actor(…)` precondition is an
+  error in a `cli` bundle until INSPIRE defines how a command-line caller is
+  identified.
+- **`package` names the application that holds the commands.** It may be the API's
+  own executable (`package: apps/api`).
+
+The four errors are `spec-identity` errors, and the INSPIRE Factory refuses the run
+and names the bundle and the entry. The actions stay private services unless an `api`
+bundle lists them too: the bundle's code calls each action's service and never
+changes it. `sdk` and `library` bundles will follow the same model when a project
+needs one.
 
 ### Worked example
 
@@ -160,6 +195,9 @@ A bundle has no `shell`: it is not something a person navigates.
   - a whole module: `[{module}](../_modules/{module}/{module}.module.md) (whole module)`, or
   - one action: `[{module}::{entity}::{action}](../_modules/{module}/_domain/{entity}/{entity}.{action}.action.md)`.
 
+  In a `cli` bundle every entry is one action followed by its command
+  (§ A `cli` bundle).
+
   Every link names an existing module or action file; a missing one is created as a
   draft from its template before the bundle is written. Which actions go here is a
   specification decision, made from the use cases.
@@ -177,9 +215,14 @@ bundle decides only whether its actions have them.
   member action ids plus the `package`, so adding an action makes this one claim
   stale and nothing else. Its body is the paragraph and `## Actions`, and nothing
   more.
-- **A bundle that produces its own artifact** — an SDK, a library, a backend for a
-  frontend — has code of its own. Its body adds sections that describe what that
-  code does, and those are its further claims.
+- **A `cli` bundle has one more claim per entry, `{bundle}/command/{action}`**: a
+  test that runs the command and checks that it runs the action with its inputs as
+  arguments and prints its outputs. Its payload is the command, the action's input
+  names and its outputs, so renaming one command makes only that claim stale. Its
+  run writes the command code and its tests in the bundle's `package`.
+- **Any other bundle that produces its own artifact** — an SDK, a library, a backend
+  for a frontend — has code of its own. Its body adds sections that describe what
+  that code does, and those are its further claims.
 
 ## Defects
 

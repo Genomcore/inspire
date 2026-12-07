@@ -1,0 +1,1 @@
+{ "exit": 1, "findings": [ { "rule": "spec-identity", "severity": "error", "message_substring": "cli bundle entry 'auth::user::reset' names no command" } ], "finding_count": 1 }
