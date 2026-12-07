@@ -72,8 +72,14 @@ between them is found by a run.
 
 - **This repository holds the deriver.** The code that D-INV-2 names moves here with its tests
   and fixtures: `contracts/`, `derive.ts`, `kb/scan-kb.ts`, `kb/scan-unit.ts` and the unit walk
-  of `planner/find-frontier.ts`. It derives every fixture as the Factory's deriver does today,
-  with the same claims and fingerprints.
+  of `planner/find-frontier.ts`. The code that these import moves or is rewritten:
+  `planner/derive-units.ts`, `solver/create-task-queue.ts` and the command runner in
+  `commands/`. It derives every fixture as the Factory's deriver does today, with the same
+  claims and fingerprints.
+- **The deriver and the review rules read the same KB.** The Factory's deriver takes the KB
+  root and the spec root from the `factory` section of `.inspire/emanate.yml`. The rules of
+  this repository take them from `SDD_KB_ROOT` and `SDD_SPEC_ROOT` (`plugin/base/bin/_lib.sh`).
+  After the move, one answer serves both.
 - **The deriver ships with each release**, in a form that the Factory can consume (D-HEAD-13:
   "The spec publishes the producer with each release in a form that the factory bundles").
 - **`derive` for one unit runs in a governed project**, with no Factory checkout (D-INV-3).
@@ -81,6 +87,8 @@ between them is found by a run.
   a pull request opens. A spec that the review passes is a spec that derives.
 - **`derived-contract.md` states what the code does.** Its § "How the classes are checked"
   describes the one implementation that exists after this change.
+- **No link changes its target.** The deriver's link reader feeds the review and the
+  fingerprints. A link that resolves today resolves to the same file after the change.
 - **One home for each part of the format that has two.** For the section ids, the link syntax
   and each `OS-*` class, this ticket records which implementation is the source and how the
   other follows it. The Bash rules and the deriver are both in this repository after the move,
@@ -93,8 +101,16 @@ between them is found by a run.
   Bun is missing?
 - **Bash rules and the deriver.** Do the `OS-*` review rules call the deriver, does the deriver
   call the rules as `derived-contract.md` says today, or do both stay and a shared fixture
-  corpus holds them equal? Road to 1.0 does not decide it.
-- **How the deriver is published:** inside the plugin, as a package, or as a release asset.
+  corpus holds them equal? D-INV-20 has the engine derive and then run "the review checks of
+  the spec", as two steps. It does not say whether the two share code.
+- **How the deriver is published.** D-INV-2 calls it a "versioned release artifact". D-HEAD-13
+  says that the Factory bundles it and never runs the copy installed in a project. A copy
+  inside the plugin therefore serves only the local `derive` of D-INV-3. What is the release
+  artifact, a package or a release asset, and does the plugin also carry a copy?
+- **The KB root.** D-INV-14 fixes the KB at `inspire_kb/`, with no `SDD_KB_ROOT` or
+  `SDD_SPEC_ROOT` override. Does the moved deriver honour the two variables as the rules do
+  today, or does this ticket remove the override? If it removes it, does `/inspire:update`
+  migrate a project that uses it, or is it confirmed that no governed project does?
 - **Size.** If the move and the review step do not fit one pull request, this ticket is split
   in the tracker before work starts.
 
@@ -106,6 +122,13 @@ between them is found by a run.
       claims, fingerprints and refusals.
 - [ ] The review reports each unit that the deriver refuses, with its class and remedy. A KB
       with a planted refusal fails the review, and a KB without one passes.
+- [ ] In a project with no Bun, the review says that the derive step needs Bun and how to
+      install it. It never fails with an error that does not name the cause.
+- [ ] The deriver and the review rules read the same KB root and spec root, and a test covers
+      a project that overrides them or the refusal that replaces the override.
+- [ ] `links-resolve.sh` reports the same findings before and after the change on
+      `plugin/base/kb` and on the KB of each governed project the maintainers can read. No
+      link resolves to a different file, and no validator accepts more than before.
 - [ ] Each release publishes the deriver in the form the open question settles.
 - [ ] `derived-contract.md` § "How the classes are checked" matches the code.
 - [ ] The ticket's decision on section ids, link syntax and the `OS-*` classes is written in
@@ -113,6 +136,10 @@ between them is found by a run.
 
 ## Notes
 
+- The CHANGELOG entry says two things to a project that updates. The review needs Bun for its
+  derive step. A spec that passed the review before may fail it now, because the review
+  reports what only the Factory reported: the six specs of the run of 2026-11-16 are the
+  example. That is a defect of the spec that the review did not see, and not a regression.
 - `0180-derive-only-refusals` audits the `DR-*` classes that no review rule reports. Once the
   review runs the deriver, an author meets every `DR-*` class before a run. That ticket then
   decides only which classes also deserve a rule of their own.
