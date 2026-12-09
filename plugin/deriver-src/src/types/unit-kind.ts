@@ -1,0 +1,11 @@
+export type UnitKind =
+  | 'action'
+  | 'bundle'
+  | 'component'
+  | 'entity'
+  | 'layout'
+  | 'pattern'
+  | 'process'
+  | 'screen'
+  | 'store'
+  | 'update'

@@ -1,0 +1,6 @@
+[test]
+root = "test"
+
+[install]
+optional = false
+peer = false

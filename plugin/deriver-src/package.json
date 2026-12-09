@@ -1,0 +1,15 @@
+{
+  "name": "@inspire/deriver",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "derive": "bun src/derive.ts",
+    "scan-kb": "bun src/scan-kb.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.2.21",
+    "typescript": "5.9.2"
+  }
+}
