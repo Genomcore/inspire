@@ -57,6 +57,16 @@ when the shipped file names another source hash than the one of `src/`.
   `plugin/scripts/migrate-links.sh`. `links --record <file>` prints the record of a case of
   `plugin/test/fixtures/link-syntax/`. The first two read a file as bytes, so a file that is
   not UTF-8 keeps its bytes.
+- **Project.** `src/run-project.ts` and `src/project/` answer what INSPIRE Factory asks
+  about a project, as JSON, so the Factory parses no Markdown: `project frontier [--all]`
+  (`findFrontier`), `project layer-profiles` (`resolveLayerProfiles`, its maps as
+  objects), `project stack` (`readProjectStack`: `found`, `sourceRoot`, `datastores`,
+  `defaultDatastore`), `project wikilinks` and `project link-problems` over every
+  Markdown file of the KB roots, `project documents FILE…` (`readDocument`: the
+  frontmatter and each `##` section of a file that is no unit, headings matched exactly)
+  and `project stack-skills FILE` (`selectSourceSkills` over `{stack, skills}` sources
+  the Factory read from git). The roots come from `SDD_KB_ROOT` and `SDD_SPEC_ROOT`;
+  `test/project-commands.test.ts` covers each command.
 - **Remap.** `src/remap/` is the half of INSPIRE Factory's remap that reads the KB, and
   `deriver.js remap` prints it as JSON for the Factory, which keeps the half that scans
   citations, rewrites code and commits. `remap reading [--before DIR] [--after DIR]` reads

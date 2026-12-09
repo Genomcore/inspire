@@ -51,6 +51,13 @@ reported a warning; each finding names the command that fixes it.
   that names its KB with `factory.kb_root` sets `SDD_KB_ROOT` to derive here.
 - **Each release carries the deriver as an asset**, `deriver.js`, the same file the plugin
   ships. INSPIRE Factory bundles it from there.
+- **The deriver answers what INSPIRE Factory asks about a project.** `deriver.js project`
+  prints the accepted units (`frontier`), the stack ids of each layer (`layer-profiles`),
+  the source root and datastores of `stack.md` (`stack`), the files that hold a wikilink
+  (`wikilinks`) or a broken link (`link-problems`), the frontmatter and sections of any
+  Markdown file (`documents FILE…`) and the stack skills among a set of sources
+  (`stack-skills FILE`). INSPIRE Factory reads no Markdown of its own: every answer comes
+  from the deriver the review runs.
 - **The deriver reads a KB for INSPIRE Factory's remap.** `deriver.js remap` prints what
   the remap needs to know about a KB before and after `/inspire:migrate`, so INSPIRE
   Factory no longer reads the KB with code of its own. A project does not call it.

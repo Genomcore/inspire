@@ -1,5 +1,6 @@
 import { runDerive } from '@/run-derive'
 import { runLinks } from '@/run-links'
+import { runProject } from '@/run-project'
 import { runRefusals } from '@/run-refusals'
 import { runRemap } from '@/run-remap'
 import { runScanKb } from '@/run-scan-kb'
@@ -16,7 +17,9 @@ if (command === 'derive') {
   runRefusals(args)
 } else if (command === 'remap') {
   runRemap(args)
+} else if (command === 'project') {
+  runProject(args)
 } else {
-  console.error('Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE] | remap reading|bound-actions|binding-candidates …')
+  console.error('Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE] | remap reading|bound-actions|binding-candidates … | project frontier|layer-profiles|stack|wikilinks|link-problems|documents|stack-skills …')
   process.exitCode = 2
 }

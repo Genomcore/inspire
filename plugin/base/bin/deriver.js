@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 410bf190b5bff80293eb5667a9ed812f954e95262e2f0e8c724577c5330a11f9
+// source-sha256: 152dcbec27543162ebbbab7d8e4fdd7dc285f94f8be64276469a42bac7645c18
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -3288,6 +3288,186 @@ function positionsOutput(args) {
   return names.map((name) => linkPositions(root === "" ? name : join(root, name), name)).join("");
 }
 
+// src/run-project.ts
+import { readFileSync as readFileSync12 } from "fs";
+
+// src/kb/list-kb-link-problems.ts
+import { existsSync, readFileSync as readFileSync8 } from "fs";
+import { resolve as resolve6 } from "path";
+
+// src/kb/list-kb-markdown.ts
+function listKbMarkdown(repoRoot, roots) {
+  const files = new Set(roots.flatMap((root) => listMarkdownFiles(repoRoot, root)));
+  return [...files].filter((path) => !path.endsWith(".template.md") && !path.split("/").includes("_migration")).sort((left, right) => Buffer.compare(Buffer.from(left), Buffer.from(right)));
+}
+
+// src/kb/list-kb-link-problems.ts
+function listKbLinkProblems(repoRoot, kbRoot, specRoot) {
+  const problems = new Set;
+  for (const path of listKbMarkdown(repoRoot, [kbRoot, specRoot])) {
+    const text = readFileSync8(resolve6(repoRoot, path), "utf8");
+    if (findWikilinks(text).length > 0)
+      problems.add(`${path} holds a wikilink`);
+    for (const link of parseLinks(text, path)) {
+      if (!existsSync(resolve6(repoRoot, link.path)))
+        problems.add(`${path} links to ${link.path}, which does not exist`);
+    }
+  }
+  return problems;
+}
+
+// src/planner/resolve-layer-profiles.ts
+import { readFileSync as readFileSync9, statSync as statSync2 } from "fs";
+import { resolve as resolve7 } from "path";
+function resolveLayerProfiles(repoRoot, env) {
+  const { kbRoot, specRoot } = readKbRoots(env);
+  const reader = createReader(repoRoot);
+  const stackPath = `${kbRoot}/00_bootstrap/stack.md`;
+  const stack = reader.exists(stackPath) ? reader.read(stackPath) : undefined;
+  const skills = new Map(listProjectSkills(repoRoot, reader).map((path) => [path, reader.read(path)]));
+  const frontend = [];
+  const backend = [];
+  const frameworks = new Set;
+  for (const path of selectStackSkills(stack, skills)) {
+    const skill = reader.read(path);
+    const id = skill.scalar("stack");
+    const layer = skill.scalar("layer");
+    if (layer !== "backend")
+      frontend.push(id);
+    if (layer !== "frontend")
+      backend.push(id);
+    if (isFramework(skill))
+      frameworks.add(id);
+  }
+  const specFiles = listMarkdownFiles(repoRoot, specRoot);
+  return {
+    frontend: [...new Set(frontend)],
+    backend: [...new Set(backend)],
+    faces: declaredProfiles(specFiles.filter((path) => path.endsWith(".face.md")), reader, skills),
+    bundles: declaredProfiles(specFiles.filter((path) => path.endsWith(".bundle.md")), reader, skills),
+    databaseStacks: databaseStacks(stack, frameworks)
+  };
+}
+function isFramework(skill) {
+  return skill.scalar("layer") === "backend" && normalizeText(skill.section("Bindings").join(`
+`)) !== "";
+}
+function databaseStacks(stack, frameworks) {
+  const databases = new Map;
+  for (const [datastore, stackId] of readDatastores(stack).stacks) {
+    if (!frameworks.has(stackId))
+      databases.set(datastore, stackId);
+  }
+  return databases;
+}
+function declaredProfiles(paths, reader, skills) {
+  const declared = new Map;
+  for (const path of paths) {
+    const document = reader.read(path);
+    const profiles = document.metadata.profiles;
+    if (!Array.isArray(profiles) || profiles.length === 0)
+      continue;
+    const ids = selectProfileSkills(profiles.map(String), skills).map((skill) => reader.read(skill).scalar("stack"));
+    declared.set(document.scalar("id") || declaredFallbackId(path), [...new Set(ids)]);
+  }
+  return declared;
+}
+function createReader(repoRoot) {
+  return {
+    exists: (path) => statSync2(resolve7(repoRoot, path), { throwIfNoEntry: false })?.isFile() === true,
+    read: (path) => new MarkdownDocument(readFileSync9(resolve7(repoRoot, path), "utf8"))
+  };
+}
+function declaredFallbackId(path) {
+  if (path.endsWith(".bundle.md"))
+    return bundleNameId(path);
+  return typedName(path);
+}
+
+// src/project/list-wikilink-files.ts
+import { readFileSync as readFileSync10 } from "fs";
+import { resolve as resolve8 } from "path";
+function listWikilinkFiles(repoRoot, kbRoot, specRoot) {
+  return listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync10(resolve8(repoRoot, path), "utf8")).length > 0);
+}
+
+// src/project/read-document.ts
+function readDocument(source) {
+  const document = new MarkdownDocument(source);
+  const sections = document.sectionNames().map((name) => ({ name, text: document.section(name).join(`
+`) }));
+  return { metadata: document.metadata, sections };
+}
+
+// src/project/read-project-stack.ts
+import { readFileSync as readFileSync11, statSync as statSync3 } from "fs";
+import { resolve as resolve9 } from "path";
+function readProjectStack(repoRoot, kbRoot) {
+  const path = resolve9(repoRoot, kbRoot, "00_bootstrap/stack.md");
+  if (statSync3(path, { throwIfNoEntry: false })?.isFile() !== true)
+    return { found: false, sourceRoot: null, datastores: {}, defaultDatastore: "" };
+  const stack = new MarkdownDocument(readFileSync11(path, "utf8"));
+  const { stacks, defaultDatastore } = readDatastores(stack);
+  return { found: true, sourceRoot: stack.metadata.source_root ?? null, datastores: Object.fromEntries(stacks), defaultDatastore };
+}
+
+// src/project/select-source-skills.ts
+function selectSourceSkills(stack, skills) {
+  const documents = new Map(Object.entries(skills).map(([path, source]) => [path, new MarkdownDocument(source)]));
+  return selectStackSkills(stack === null ? undefined : new MarkdownDocument(stack), documents);
+}
+
+// src/project/serialize-layer-profiles.ts
+function serializeLayerProfiles(profiles) {
+  return {
+    frontend: profiles.frontend,
+    backend: profiles.backend,
+    faces: Object.fromEntries(profiles.faces),
+    bundles: Object.fromEntries(profiles.bundles),
+    databaseStacks: Object.fromEntries(profiles.databaseStacks)
+  };
+}
+
+// src/run-project.ts
+var usage3 = "Usage: project frontier [--all] | project layer-profiles | project stack | project wikilinks | project link-problems | project documents FILE\u2026 | project stack-skills FILE";
+function project(args) {
+  const [mode, argument] = args;
+  const repoRoot = process.cwd();
+  if (mode === "documents") {
+    if (args.length < 2)
+      throw new DerivationError(2, usage3);
+    return args.slice(1).map((file) => readDocument(readFileSync12(file, "utf8")));
+  }
+  if (mode === "stack-skills") {
+    if (argument === undefined || args.length !== 2)
+      throw new DerivationError(2, usage3);
+    const sources = JSON.parse(readFileSync12(argument, "utf8"));
+    return selectSourceSkills(sources.stack, sources.skills);
+  }
+  const { kbRoot, specRoot } = readKbRoots();
+  if (mode === "frontier" && (argument === undefined || argument === "--all"))
+    return findFrontier(repoRoot, specRoot, argument === undefined);
+  if (args.length !== 1)
+    throw new DerivationError(2, usage3);
+  if (mode === "layer-profiles")
+    return serializeLayerProfiles(resolveLayerProfiles(repoRoot, { ...process.env, SDD_KB_ROOT: kbRoot, SDD_SPEC_ROOT: specRoot }));
+  if (mode === "stack")
+    return readProjectStack(repoRoot, kbRoot);
+  if (mode === "wikilinks")
+    return listWikilinkFiles(repoRoot, kbRoot, specRoot);
+  if (mode === "link-problems")
+    return [...listKbLinkProblems(repoRoot, kbRoot, specRoot)];
+  throw new DerivationError(2, usage3);
+}
+function runProject(args) {
+  try {
+    console.log(JSON.stringify(project(args)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = error instanceof DerivationError ? error.exitCode : 1;
+  }
+}
+
 // src/contracts/list-refusals.ts
 function listRefusals(repoRoot, scope, env = process.env) {
   const { specRoot } = readKbRoots(env);
@@ -3318,8 +3498,8 @@ function runRefusals(args) {
 }
 
 // src/run-remap.ts
-import { readFileSync as readFileSync9 } from "fs";
-import { resolve as resolve7 } from "path";
+import { readFileSync as readFileSync14 } from "fs";
+import { resolve as resolve11 } from "path";
 
 // src/remap/derive-bound-actions.ts
 function deriveBoundActions(repoRoot, specRoot, env, paths) {
@@ -3387,7 +3567,7 @@ function fingerprintOf(claims, suffix) {
 }
 
 // src/remap/read-remap.ts
-import { existsSync as existsSync2 } from "fs";
+import { existsSync as existsSync3 } from "fs";
 import { join as join2 } from "path";
 
 // src/remap/conversion-text-reading.ts
@@ -3492,8 +3672,8 @@ function text(value) {
 }
 
 // src/remap/link-resolver.ts
-import { existsSync, readFileSync as readFileSync8 } from "fs";
-import { basename as basename7, resolve as resolve6 } from "path";
+import { existsSync as existsSync2, readFileSync as readFileSync13 } from "fs";
+import { basename as basename7, resolve as resolve10 } from "path";
 var typedNames = /\.(module|feature|entity|action|bundle|face|screen|process|component|layout|pattern)$/;
 
 class LinkResolver {
@@ -3504,7 +3684,7 @@ class LinkResolver {
     this.root = root;
     const files = [...new Set([kbRoot, specRoot, projectSkillsRoot].flatMap((directory) => listMarkdownFiles(root, directory)))].sort(compareText);
     for (const path of files) {
-      const declared = new MarkdownDocument(readFileSync8(resolve6(root, path), "utf8")).scalar("id");
+      const declared = new MarkdownDocument(readFileSync13(resolve10(root, path), "utf8")).scalar("id");
       this.ids.set(path, declared === "" ? derivedId(path) : declared);
       if (path.endsWith(".action.md"))
         this.add("A", declared, path);
@@ -3534,7 +3714,7 @@ class LinkResolver {
     return link.form === "md" ? this.markdownTarget(link.path) : this.wikiTarget(link.target);
   }
   markdownTarget(path) {
-    return existsSync(resolve6(this.root, path)) ? path : undefined;
+    return existsSync2(resolve10(this.root, path)) ? path : undefined;
   }
   wikiTarget(written) {
     let target = written.split("#")[0] ?? "";
@@ -3611,7 +3791,7 @@ function readRemap(repoRoot, before, after, env = process.env) {
   const aliases = readScreenIdMap(repoRoot, specRoot);
   const reading = { screens: [...aliases], boundActions: serializeBoundActions(deriveBoundActions(repoRoot, specRoot, roots)), screenClaims: null, links: null };
   if (aliases.size > 0) {
-    const isBeforeMapped = before !== undefined && existsSync2(join2(before, specRoot, "_migration", "id-map.json"));
+    const isBeforeMapped = before !== undefined && existsSync3(join2(before, specRoot, "_migration", "id-map.json"));
     reading.screenClaims = isBeforeMapped ? deriveScreenClaims(before, specRoot, aliases, roots, preConversionReading) : deriveScreenClaims(repoRoot, specRoot, aliases, roots, markdownReading);
   }
   if (before !== undefined) {
@@ -3629,20 +3809,20 @@ function readRemap(repoRoot, before, after, env = process.env) {
 }
 
 // src/run-remap.ts
-var usage3 = "Usage: remap reading [--before DIR] [--after DIR] | remap bound-actions [--paths FILE] | remap binding-candidates --sources FILE [--paths FILE]";
+var usage4 = "Usage: remap reading [--before DIR] [--after DIR] | remap bound-actions [--paths FILE] | remap binding-candidates --sources FILE [--paths FILE]";
 function option(args, name) {
   const index = args.indexOf(name);
   if (index === -1)
     return;
   const value = args[index + 1];
   if (value === undefined)
-    throw new DerivationError(2, usage3);
+    throw new DerivationError(2, usage4);
   return value;
 }
 function pathSet(file) {
   if (file === undefined)
     return;
-  return new Set(readFileSync9(file, "utf8").split(`
+  return new Set(readFileSync14(file, "utf8").split(`
 `).filter((line) => line !== ""));
 }
 function remap(args) {
@@ -3651,7 +3831,7 @@ function remap(args) {
   if (mode === "reading") {
     const before = option(rest, "--before");
     const after = option(rest, "--after");
-    return readRemap(repoRoot, before === undefined ? undefined : resolve7(before), after === undefined ? undefined : resolve7(after));
+    return readRemap(repoRoot, before === undefined ? undefined : resolve11(before), after === undefined ? undefined : resolve11(after));
   }
   if (mode === "bound-actions") {
     const { kbRoot, specRoot } = readKbRoots();
@@ -3660,10 +3840,10 @@ function remap(args) {
   if (mode === "binding-candidates") {
     const sources = option(rest, "--sources");
     if (sources === undefined)
-      throw new DerivationError(2, usage3);
-    return readBindingCandidates(repoRoot, JSON.parse(readFileSync9(sources, "utf8")), pathSet(option(rest, "--paths")));
+      throw new DerivationError(2, usage4);
+    return readBindingCandidates(repoRoot, JSON.parse(readFileSync14(sources, "utf8")), pathSet(option(rest, "--paths")));
   }
-  throw new DerivationError(2, usage3);
+  throw new DerivationError(2, usage4);
 }
 function runRemap(args) {
   try {
@@ -3675,11 +3855,11 @@ function runRemap(args) {
 }
 
 // src/run-scan-kb.ts
-import { resolve as resolve13 } from "path";
+import { resolve as resolve16 } from "path";
 
 // src/kb/scan-kb.ts
-import { existsSync as existsSync3, readFileSync as readFileSync13 } from "fs";
-import { basename as basename9, resolve as resolve12 } from "path";
+import { existsSync as existsSync4, readFileSync as readFileSync17 } from "fs";
+import { basename as basename9, resolve as resolve15 } from "path";
 
 // src/kb/missing-unit.ts
 function missingUnit(requirement) {
@@ -3687,8 +3867,8 @@ function missingUnit(requirement) {
 }
 
 // src/kb/require-concept-layout.ts
-import { statSync as statSync2 } from "fs";
-import { resolve as resolve8 } from "path";
+import { statSync as statSync4 } from "fs";
+import { resolve as resolve12 } from "path";
 
 // src/errors/planner-error.ts
 class PlannerError extends Error {
@@ -3713,23 +3893,15 @@ function requireConceptLayout(repoRoot, kbRoot) {
   }
 }
 function isDirectory(repoRoot, path) {
-  return statSync2(resolve8(repoRoot, path), { throwIfNoEntry: false })?.isDirectory() === true;
+  return statSync4(resolve12(repoRoot, path), { throwIfNoEntry: false })?.isDirectory() === true;
 }
 
 // src/kb/require-markdown-links.ts
-import { readFileSync as readFileSync10 } from "fs";
-import { resolve as resolve9 } from "path";
-
-// src/kb/list-kb-markdown.ts
-function listKbMarkdown(repoRoot, roots) {
-  const files = new Set(roots.flatMap((root) => listMarkdownFiles(repoRoot, root)));
-  return [...files].filter((path) => !path.endsWith(".template.md") && !path.split("/").includes("_migration")).sort((left, right) => Buffer.compare(Buffer.from(left), Buffer.from(right)));
-}
-
-// src/kb/require-markdown-links.ts
+import { readFileSync as readFileSync15 } from "fs";
+import { resolve as resolve13 } from "path";
 var named = 5;
 function requireMarkdownLinks(repoRoot, kbRoot, specRoot) {
-  const holding = listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync10(resolve9(repoRoot, path), "utf8")).length > 0);
+  const holding = listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync15(resolve13(repoRoot, path), "utf8")).length > 0);
   if (holding.length === 0)
     return;
   const more = holding.length > named ? ` and ${String(holding.length - named)} more` : "";
@@ -3747,8 +3919,8 @@ function deriveEntry() {
 var deriveCommand = [process.execPath, "--config=/dev/null", "--no-env-file", ...deriveEntry()];
 
 // src/kb/scan-unit.ts
-import { readFileSync as readFileSync12 } from "fs";
-import { basename as basename8, resolve as resolve11 } from "path";
+import { readFileSync as readFileSync16 } from "fs";
+import { basename as basename8, resolve as resolve14 } from "path";
 
 // src/commands/command-process.ts
 import { spawn } from "child_process";
@@ -3829,74 +4001,6 @@ class CommandProcess {
 // src/commands/create-command-runner.ts
 function createCommandRunner(signal) {
   return (command, cwd, env) => new CommandProcess(signal).run(command, cwd, env);
-}
-
-// src/planner/resolve-layer-profiles.ts
-import { readFileSync as readFileSync11, statSync as statSync3 } from "fs";
-import { resolve as resolve10 } from "path";
-function resolveLayerProfiles(repoRoot, env) {
-  const { kbRoot, specRoot } = readKbRoots(env);
-  const reader = createReader(repoRoot);
-  const stackPath = `${kbRoot}/00_bootstrap/stack.md`;
-  const stack = reader.exists(stackPath) ? reader.read(stackPath) : undefined;
-  const skills = new Map(listProjectSkills(repoRoot, reader).map((path) => [path, reader.read(path)]));
-  const frontend = [];
-  const backend = [];
-  const frameworks = new Set;
-  for (const path of selectStackSkills(stack, skills)) {
-    const skill = reader.read(path);
-    const id = skill.scalar("stack");
-    const layer = skill.scalar("layer");
-    if (layer !== "backend")
-      frontend.push(id);
-    if (layer !== "frontend")
-      backend.push(id);
-    if (isFramework(skill))
-      frameworks.add(id);
-  }
-  const specFiles = listMarkdownFiles(repoRoot, specRoot);
-  return {
-    frontend: [...new Set(frontend)],
-    backend: [...new Set(backend)],
-    faces: declaredProfiles(specFiles.filter((path) => path.endsWith(".face.md")), reader, skills),
-    bundles: declaredProfiles(specFiles.filter((path) => path.endsWith(".bundle.md")), reader, skills),
-    databaseStacks: databaseStacks(stack, frameworks)
-  };
-}
-function isFramework(skill) {
-  return skill.scalar("layer") === "backend" && normalizeText(skill.section("Bindings").join(`
-`)) !== "";
-}
-function databaseStacks(stack, frameworks) {
-  const databases = new Map;
-  for (const [datastore, stackId] of readDatastores(stack).stacks) {
-    if (!frameworks.has(stackId))
-      databases.set(datastore, stackId);
-  }
-  return databases;
-}
-function declaredProfiles(paths, reader, skills) {
-  const declared = new Map;
-  for (const path of paths) {
-    const document = reader.read(path);
-    const profiles = document.metadata.profiles;
-    if (!Array.isArray(profiles) || profiles.length === 0)
-      continue;
-    const ids = selectProfileSkills(profiles.map(String), skills).map((skill) => reader.read(skill).scalar("stack"));
-    declared.set(document.scalar("id") || declaredFallbackId(path), [...new Set(ids)]);
-  }
-  return declared;
-}
-function createReader(repoRoot) {
-  return {
-    exists: (path) => statSync3(resolve10(repoRoot, path), { throwIfNoEntry: false })?.isFile() === true,
-    read: (path) => new MarkdownDocument(readFileSync11(resolve10(repoRoot, path), "utf8"))
-  };
-}
-function declaredFallbackId(path) {
-  if (path.endsWith(".bundle.md"))
-    return bundleNameId(path);
-  return typedName(path);
 }
 
 // src/solver/task-queue.ts
@@ -4042,7 +4146,7 @@ function text2(value) {
 
 // src/kb/scan-unit.ts
 async function scanUnit(project, command, candidate, env) {
-  const body = readFileSync12(resolve11(project, candidate.path), "utf8");
+  const body = readFileSync16(resolve14(project, candidate.path), "utf8");
   const metadata = body.startsWith(`---
 `) ? body.slice(4, body.indexOf(`
 ---`, 4)) : "";
@@ -4073,14 +4177,14 @@ async function scanKb(project, env = process.env, command = deriveCommand) {
     throw new Error("Duplicate unit ids in knowledge base");
   const files = new Set;
   for (const root of new Set([kbRoot, specRoot])) {
-    for (const path of new Bun.Glob("**/*.md").scanSync({ cwd: resolve12(project, root) }))
+    for (const path of new Bun.Glob("**/*.md").scanSync({ cwd: resolve15(project, root) }))
       files.add(`${root}/${path}`);
   }
   for (const path of [...files].sort()) {
     const source = byPath.get(path);
-    const body = readFileSync13(resolve12(project, path), "utf8");
+    const body = readFileSync17(resolve15(project, path), "utf8");
     for (const link of parseLinks(body, path)) {
-      if (!existsSync3(resolve12(project, link.path))) {
+      if (!existsSync4(resolve15(project, link.path))) {
         source?.diagnostics.push(`Broken link: ${link.target} names no file (${link.path}), so it names no unit.`);
         continue;
       }
@@ -4103,7 +4207,7 @@ async function scanKb(project, env = process.env, command = deriveCommand) {
     }
   }
   units.sort((left, right) => left.id.localeCompare(right.id));
-  return { schema: "inspire-factory.kb-inventory/2", project: basename9(resolve12(project)), scope: [...new Set([kbRoot, specRoot])], units };
+  return { schema: "inspire-factory.kb-inventory/2", project: basename9(resolve15(project)), scope: [...new Set([kbRoot, specRoot])], units };
 }
 
 // src/run-scan-kb.ts
@@ -4111,7 +4215,7 @@ async function runScanKb(args) {
   const project = args[0];
   if (project === undefined)
     throw new Error("Usage: scan-kb PROJECT_ROOT");
-  console.log(JSON.stringify(await scanKb(resolve13(project)), null, 2));
+  console.log(JSON.stringify(await scanKb(resolve16(project)), null, 2));
 }
 
 // src/deriver.ts
@@ -4126,7 +4230,9 @@ if (command === "derive") {
   runRefusals(args);
 } else if (command === "remap") {
   runRemap(args);
+} else if (command === "project") {
+  runProject(args);
 } else {
-  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE] | remap reading|bound-actions|binding-candidates \u2026");
+  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE] | remap reading|bound-actions|binding-candidates \u2026 | project frontier|layer-profiles|stack|wikilinks|link-problems|documents|stack-skills \u2026");
   process.exitCode = 2;
 }
