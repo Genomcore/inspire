@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 9f335cdcabd8bfc64424bfe511e0a0e416a2d3813ca7218efaae44135eec407e
+// source-sha256: bc208bd22604032f300f83c6a314edabb6c8ed047e8c9b41178a9d400b5261d8
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -519,81 +519,96 @@ function parseHead(source) {
   return { word, args };
 }
 
+// ../base/bin/section-ids.tsv
+var section_ids_default = `entity	ENT1	Purpose	
+entity	ENT2	Rationale	
+entity	ENT3	Invariants	
+entity	ENT4	Fields	
+entity	ENT5	Touched by	
+action	ACT1	Purpose	
+action	ACT2	Inputs	
+action	ACT3	Outputs	
+action	ACT4	Entities	
+action	ACT5	Preconditions	
+action	ACT6	Behavior	
+action	ACT7	Postconditions	
+action	ACT8	Errors	
+feature	UC1	Actor	
+feature	UC2	Preconditions	
+feature	UC3	Main flow	
+feature	UC4	Alternative flows	
+feature	UC5	Error flows	
+feature	UC6	Postconditions	
+feature	UC7	Acceptance criteria	
+adr	ADR1	Context	
+adr	ADR2	Decision	
+adr	ADR3	Consequences	
+adr	ADR4	Breaking changes	Consequences
+adr	ADR5	Alternatives considered	
+adr	ADR6	Related ADRs	
+screen	SCR1	Purpose	
+screen	SCR2	Bindings	
+screen	SCR3	Parameters	Bindings
+screen	SCR4	Data	Bindings
+screen	SCR5	Dispatches	Bindings
+screen	SCR6	Navigation	Bindings
+screen	SCR7	States	Bindings
+screen	SCR8	Render	
+screen	SCR9	Module-specific deviations	
+screen	SCR10	Current prototype	
+screen	SCR11	Notes	
+pattern	PAT1	Structure	
+pattern	PAT2	Regions	
+pattern	PAT3	Variants	
+pattern	PAT4	Notes	
+component	CMP1	Structure	
+component	CMP2	API / Slots	
+component	CMP3	States	
+component	CMP4	Variants	
+component	CMP5	Instances	
+layout	LAY1	Frame	
+layout	LAY2	Geometry	
+layout	LAY3	Breakpoints	
+layout	LAY4	Composition	
+layout	LAY5	Variants	
+layout	LAY6	Adopters	
+layout	LAY7	Notes	
+layout	LAY8	Bindings	
+layout	LAY9	Data	Bindings
+layout	LAY10	Dispatches	Bindings
+layout	LAY11	Navigation	Bindings
+layout	LAY12	States	Bindings
+store	STO1	Purpose	
+store	STO2	Server keys	
+store	STO3	Client keys	
+store	STO4	On error	
+module	MOD1	Overview	
+module	MOD2	Relationships	
+module	MOD3	Use cases	
+module	MOD4	Screens	
+module	MOD5	Domain	
+module	MOD6	Module ADRs	
+spike	SPK1	Question	
+spike	SPK2	Scope	
+spike	SPK3	Learnings	
+spike	SPK4	Outcome	
+`;
+
+// src/contracts/parse-section-ids.ts
+function parseSectionIds(table) {
+  const rows = [];
+  for (const line of table.split(`
+`)) {
+    if (line === "")
+      continue;
+    const [format = "", id = "", name = "", parent = ""] = line.split("\t");
+    rows.push({ format, id, name, parent });
+  }
+  return rows;
+}
+
 // src/contracts/section-ids.ts
-var sectionIds = [
-  { format: "entity", id: "ENT1", name: "Purpose", parent: "" },
-  { format: "entity", id: "ENT2", name: "Rationale", parent: "" },
-  { format: "entity", id: "ENT3", name: "Invariants", parent: "" },
-  { format: "entity", id: "ENT4", name: "Fields", parent: "" },
-  { format: "entity", id: "ENT5", name: "Touched by", parent: "" },
-  { format: "action", id: "ACT1", name: "Purpose", parent: "" },
-  { format: "action", id: "ACT2", name: "Inputs", parent: "" },
-  { format: "action", id: "ACT3", name: "Outputs", parent: "" },
-  { format: "action", id: "ACT4", name: "Entities", parent: "" },
-  { format: "action", id: "ACT5", name: "Preconditions", parent: "" },
-  { format: "action", id: "ACT6", name: "Behavior", parent: "" },
-  { format: "action", id: "ACT7", name: "Postconditions", parent: "" },
-  { format: "action", id: "ACT8", name: "Errors", parent: "" },
-  { format: "feature", id: "UC1", name: "Actor", parent: "" },
-  { format: "feature", id: "UC2", name: "Preconditions", parent: "" },
-  { format: "feature", id: "UC3", name: "Main flow", parent: "" },
-  { format: "feature", id: "UC4", name: "Alternative flows", parent: "" },
-  { format: "feature", id: "UC5", name: "Error flows", parent: "" },
-  { format: "feature", id: "UC6", name: "Postconditions", parent: "" },
-  { format: "feature", id: "UC7", name: "Acceptance criteria", parent: "" },
-  { format: "adr", id: "ADR1", name: "Context", parent: "" },
-  { format: "adr", id: "ADR2", name: "Decision", parent: "" },
-  { format: "adr", id: "ADR3", name: "Consequences", parent: "" },
-  { format: "adr", id: "ADR4", name: "Breaking changes", parent: "Consequences" },
-  { format: "adr", id: "ADR5", name: "Alternatives considered", parent: "" },
-  { format: "adr", id: "ADR6", name: "Related ADRs", parent: "" },
-  { format: "screen", id: "SCR1", name: "Purpose", parent: "" },
-  { format: "screen", id: "SCR2", name: "Bindings", parent: "" },
-  { format: "screen", id: "SCR3", name: "Parameters", parent: "Bindings" },
-  { format: "screen", id: "SCR4", name: "Data", parent: "Bindings" },
-  { format: "screen", id: "SCR5", name: "Dispatches", parent: "Bindings" },
-  { format: "screen", id: "SCR6", name: "Navigation", parent: "Bindings" },
-  { format: "screen", id: "SCR7", name: "States", parent: "Bindings" },
-  { format: "screen", id: "SCR8", name: "Render", parent: "" },
-  { format: "screen", id: "SCR9", name: "Module-specific deviations", parent: "" },
-  { format: "screen", id: "SCR10", name: "Current prototype", parent: "" },
-  { format: "screen", id: "SCR11", name: "Notes", parent: "" },
-  { format: "pattern", id: "PAT1", name: "Structure", parent: "" },
-  { format: "pattern", id: "PAT2", name: "Regions", parent: "" },
-  { format: "pattern", id: "PAT3", name: "Variants", parent: "" },
-  { format: "pattern", id: "PAT4", name: "Notes", parent: "" },
-  { format: "component", id: "CMP1", name: "Structure", parent: "" },
-  { format: "component", id: "CMP2", name: "API / Slots", parent: "" },
-  { format: "component", id: "CMP3", name: "States", parent: "" },
-  { format: "component", id: "CMP4", name: "Variants", parent: "" },
-  { format: "component", id: "CMP5", name: "Instances", parent: "" },
-  { format: "layout", id: "LAY1", name: "Frame", parent: "" },
-  { format: "layout", id: "LAY2", name: "Geometry", parent: "" },
-  { format: "layout", id: "LAY3", name: "Breakpoints", parent: "" },
-  { format: "layout", id: "LAY4", name: "Composition", parent: "" },
-  { format: "layout", id: "LAY5", name: "Variants", parent: "" },
-  { format: "layout", id: "LAY6", name: "Adopters", parent: "" },
-  { format: "layout", id: "LAY7", name: "Notes", parent: "" },
-  { format: "layout", id: "LAY8", name: "Bindings", parent: "" },
-  { format: "layout", id: "LAY9", name: "Data", parent: "Bindings" },
-  { format: "layout", id: "LAY10", name: "Dispatches", parent: "Bindings" },
-  { format: "layout", id: "LAY11", name: "Navigation", parent: "Bindings" },
-  { format: "layout", id: "LAY12", name: "States", parent: "Bindings" },
-  { format: "store", id: "STO1", name: "Purpose", parent: "" },
-  { format: "store", id: "STO2", name: "Server keys", parent: "" },
-  { format: "store", id: "STO3", name: "Client keys", parent: "" },
-  { format: "store", id: "STO4", name: "On error", parent: "" },
-  { format: "module", id: "MOD1", name: "Overview", parent: "" },
-  { format: "module", id: "MOD2", name: "Relationships", parent: "" },
-  { format: "module", id: "MOD3", name: "Use cases", parent: "" },
-  { format: "module", id: "MOD4", name: "Screens", parent: "" },
-  { format: "module", id: "MOD5", name: "Domain", parent: "" },
-  { format: "module", id: "MOD6", name: "Module ADRs", parent: "" },
-  { format: "spike", id: "SPK1", name: "Question", parent: "" },
-  { format: "spike", id: "SPK2", name: "Scope", parent: "" },
-  { format: "spike", id: "SPK3", name: "Learnings", parent: "" },
-  { format: "spike", id: "SPK4", name: "Outcome", parent: "" }
-];
+var sectionIds = parseSectionIds(section_ids_default);
 
 // src/contracts/section-name.ts
 function sectionName(heading, format, parent = "") {

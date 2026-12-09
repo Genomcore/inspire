@@ -60,9 +60,9 @@ when the shipped file names another source hash than the one of `src/`.
 - **Reading the KB.** No review rule, `jq`, `yq` or digest executable is needed. A section is found by its section id, never its label, as in
   INSPIRE 0.15.0 and later: `## ENT4: Campos` is an entity's Fields section. A KB
   document read through `DerivationContext.read` carries its format (the typed
-  extension), and `sectionName` resolves each heading through `sectionIds`, a copy of
-  `SDD_SECTION_IDS` in `plugin/base/bin/_lib.sh` that `test/section-ids.test.ts` holds equal to
-  `test/fixtures/section-ids/`. The legacy shapes `## Fields` and `## Fields: Campos`
+  extension), and `sectionName` resolves each heading through `sectionIds`, the rows of
+  `plugin/base/bin/section-ids.tsv`. That file is the only home of the table: `_lib.sh` reads
+  it into `SDD_SECTION_IDS`, and the build includes it in `deriver.js`. The legacy shapes `## Fields` and `## Fields: Campos`
   still read as the section; an id from another format, or one not in the table, reads
   as no section; an H3 id resolves only under its parent (`### SCR4: Datos` under
   `## Bindings`). A document read without a format (a stack skill, `stack.md`) matches
