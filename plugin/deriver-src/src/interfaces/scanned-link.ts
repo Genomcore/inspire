@@ -5,6 +5,7 @@ export interface ScannedLink {
   written: string
   path: string
   inner: string
+  nested: boolean
   line: number
   start: number
   end: number

@@ -11,9 +11,10 @@ the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 
 ## 0.30.0 — 2026-12-09
 
-Upgrade with `/inspire:update`. Nothing else is needed to keep working. To derive a unit's
-contract in the project with the new `.inspire/bin/derive.sh`, install Bun
-(https://bun.sh); the review and every other script work without it.
+Upgrade with `/inspire:update`, and install Bun (https://bun.sh) on every machine that
+runs the review, the INSPIRE hooks or `/inspire:migrate`. The deriver now reads every
+link of the KB, and it runs on Bun: a script that reads a link stops with exit 127 and
+says how to install it when Bun is missing.
 
 ### Added
 
@@ -28,6 +29,20 @@ contract in the project with the new `.inspire/bin/derive.sh`, install Bun
   does not run it yet, so a spec that passes the review can still be refused at derive.
 - **Each release carries the deriver as an asset**, `deriver.js`, the same file the plugin
   ships. INSPIRE Factory bundles it from there.
+
+### Changed
+
+- **One program reads the links of the KB.** The review rules and `/inspire:migrate` each
+  parsed links with their own code, and the deriver with a third. Now the rules ask the
+  deriver for the links of a file, and the conversion of `/inspire:migrate` asks it where
+  each link starts and ends. No link resolves to another file than before, and a
+  conversion writes the same files. `review.sh`, the rules that read a link and
+  `/inspire:migrate` need Bun; a rule that reads no link does not. Converting a large KB
+  takes longer, because the conversion starts the deriver once for each file it changes.
+- **`/inspire:update` says when it could not count wikilinks.** Without Bun it warns that
+  the wikilinks of `inspire_kb/` were not counted, where before it always counted them.
+- **The section ids are one file**, `.inspire/bin/section-ids.tsv`, which the rules read
+  and the deriver includes when it is built. Nothing changes for a project.
 
 ## 0.29.0 — 2026-12-03
 

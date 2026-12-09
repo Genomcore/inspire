@@ -26,6 +26,8 @@ set -uo pipefail
 # specification artifact — module, feature, entity, action, ADR, bundle, face,
 # screen, process, design-system entry — lives somewhere under SDD_SPEC_ROOT, and a
 # finder selects it by its typed extension, never by the directory it sits in (D4).
+# The directory this library sits in, with the files it reads beside it.
+SDD_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SDD_KB_ROOT="${SDD_KB_ROOT:-inspire_kb}"
 SDD_SPEC_ROOT="${SDD_SPEC_ROOT:-$SDD_KB_ROOT/01_spec}"
 
@@ -128,6 +130,16 @@ sdd_require_tools() {
     echo "       install via: brew install ${missing[*]}" >&2
     return 127
   fi
+}
+
+# sdd_require_deriver — a script that reads a link, or derives a contract, calls this
+# at its start: the deriver (deriver.js, beside this file) does both, and it runs on Bun.
+# Without it sdd_links would list no link, and a rule would pass a file it never read.
+sdd_require_deriver() {
+  command -v bun >/dev/null 2>&1 && return 0
+  echo "error: missing required tool: bun (the deriver, .inspire/bin/deriver.js, reads the links and runs on it)" >&2
+  echo "       install via: curl -fsSL https://bun.sh/install | bash   (or: brew install oven-sh/bun/bun)" >&2
+  return 127
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -601,12 +613,12 @@ sdd_catalog_state() {
 #   Text and target are never empty, because `IFS=$'\t' read` collapses empty
 #   fields; the format and its forms are in bin/README.md.
 sdd_links() {
-  local file="$1" wiki="" dir ln form target text path root=""
-  [ "${2:-}" = wiki ] && wiki=1
-  case "$file" in */*) dir="${file%/*}" ;; *) dir="." ;; esac
-  # Byte semantics, so a percent-escape decodes to the byte it names.
-  LC_ALL=C awk -v dir="$dir" -v wiki="$wiki" \
-    "$SDD_AWK_LINKS$SDD_AWK_BLOCKS$SDD_AWK_MD_FUNCS$SDD_AWK_SPAN_FUNCS$SDD_AWK_FENCE_FUNCS" "$file" \
+  local file="$1" wiki="" ln form target text path root=""
+  [ "${2:-}" = wiki ] && wiki=wiki
+  # The deriver is the one reader of the link syntax. It joins and normalizes each
+  # path; one from the repository root comes marked with \035, because only this
+  # function knows that root.
+  sdd_deriver links "$file" $wiki \
   | while IFS=$'\t' read -r ln form target text path; do
       # A path from the repository root costs a git call, so only one that holds one pays it.
       case "$path" in $'\035'*)
@@ -616,6 +628,12 @@ sdd_links() {
       [ -n "$path" ] && { [ -f "$path" ] || [ -d "$path" ]; } || path=""
       printf '%s\t%s\t%s\t%s\t%s\n' "$ln" "$form" "$target" "$text" "$path"
     done
+}
+
+# sdd_deriver <command> [args…] — the deriver beside this file, on Bun. A bunfig.toml
+# or a .env in the working directory configures nothing.
+sdd_deriver() {
+  bun --config=/dev/null --no-env-file "$SDD_BIN_DIR/deriver.js" "$@"
 }
 
 # sdd_repo_root — the directory a link path that starts with `/` resolves from
@@ -636,297 +654,6 @@ sdd_repo_root() {
   done
   printf '%s\n' "$r"
 }
-
-# The reader's awk program. A Markdown path is joined and normalized here and tested
-# for existence by the caller; one from the repository root is marked with \035,
-# because only the caller knows that root. With `codes` set it prints the code
-# ranges it skips instead of the links, for the shared link-syntax corpus.
-SDD_AWK_LINKS='
-  { sdd_block($0, FNR) }
-  END { sdd_block_end(FNR) }
-
-  function sdd_line(raw, s, ln) { sdd_scan(raw, s, ln) }
-
-  # A Markdown link takes its text from the raw line, so a span in the text still
-  # shows. A wikilink is consumed before a Markdown link that starts with it; one
-  # inside a Markdown link text is read after that link, as is an embed there.
-  function sdd_scan(raw, s, ln,   w, ws, wl, ms, ml, mt) {
-    while (1) {
-      w = match(s, /\[\[[^][]+\]\]/); ws = RSTART; wl = RLENGTH
-      if (!sdd_next_md(s)) MS = 0
-      if (!w && !MS) return
-      if (w && (!MS || ws <= MS)) {
-        sdd_wiki(substr(raw, ws + 2, wl - 4), ln); s = substr(s, ws + wl); raw = substr(raw, ws + wl)
-      } else {
-        ms = MS; ml = ML; mt = MT
-        sdd_md(substr(s, ms, ml), mt, ln, substr(raw, ms, ml))
-        sdd_scan(substr(raw, ms, mt), substr(s, ms, mt), ln)
-        s = substr(s, ms + ml); raw = substr(raw, ms + ml)
-      }
-    }
-  }
-
-  function sdd_emit(ln, form, target, text, path) {
-    if (codes) return
-    gsub(/\t/, " ", target); gsub(/\t/, " ", text)
-    if (text == "") text = target
-    print ln "\t" form "\t" target "\t" text "\t" path
-  }
-
-  function sdd_code(kind, from, to, text) {
-    if (!codes) return
-    if (text == "") { print kind "\t" from "\t" to; return }
-    gsub(/\\/, "\\\\", text); gsub(/"/, "\\\"", text)
-    gsub(/\t/, "\\t", text); gsub(/\r/, "\\r", text); gsub(/\n/, "\\n", text)
-    print kind "\t" from "\t" to "\t\"" text "\""
-  }
-
-  # `[[target|text]]`: the target is the left half, and a pipe escaped for a
-  # table cell leaves its backslash on it. An empty target lists the inner text,
-  # so the wikilink is still reported (D5).
-  function sdd_wiki(inner, ln,   p, t, text) {
-    if (!wiki) return
-    p = index(inner, "|")
-    if (p) { t = substr(inner, 1, p - 1); sub(/\\$/, "", t); text = substr(inner, p + 1) }
-    else { t = inner; text = inner }
-    sdd_emit(ln, "wiki", t == "" ? inner : t, text, "")
-  }
-
-  function sdd_md(tok, p, ln, rtok,   text, dest, form, path) {
-    if ((dest = sdd_md_dest(tok, p)) == "") return
-    form = "md"
-    if (substr(rtok, 1, 1) == "!") { rtok = substr(rtok, 2); p--; form = "embed" }
-    text = substr(rtok, 2, p - 2); gsub(/\\\|/, "|", text)
-    path = sdd_join(dir, MDPATH)
-    if (substr(MDPATH, 1, 1) == "/") path = "\035" path
-    sdd_emit(ln, form, dest, text, path)
-  }
-'
-
-# The reader's block model, as awk source: which lines are frontmatter, fenced code or
-# paragraph text, and where code spans run. The composing program feeds each line of
-# a file to sdd_block, in order, then calls sdd_block_end, and defines sdd_line(raw,
-# masked, ln), which gets every line outside a fence with its spans blanked in place,
-# and sdd_code. migrate-links.sh composes it, so the converter skips what the reader
-# skips (D4).
-SDD_AWK_BLOCKS='
-  function sdd_block_reset() { fm = 0; PN = 0; PI = 0; PQ = 0; sdd_fence_ch = ""; sdd_fence_len = 0 }
-
-  function sdd_block(line, ln) {
-    if (ln == 1) sdd_block_reset()
-    if (ln == 1 && sdd_fm_delim(line)) { fm = 1; return }
-    if (fm) { if (sdd_fm_delim(line)) fm = 0; else sdd_text(line, ln); return }
-    if (sdd_fence(line)) {
-      sdd_flush()
-      if (sdd_in_fence()) fence_at = ln; else sdd_code("fence", fence_at, ln, "")
-      return
-    }
-    if (!sdd_in_fence()) sdd_para(line, ln)
-  }
-
-  function sdd_block_end(ln) { sdd_flush(); if (sdd_in_fence()) sdd_code("fence", fence_at, ln, "") }
-
-  # A code span pairs backticks across the lines of one paragraph (CommonMark), so
-  # lines gather in PL until a blank line or another block ends the paragraph. PI
-  # marks a paragraph a list item opened, PQ one a block quote opened.
-  function sdd_para(line, ln,   t) {
-    if (line ~ /^[ \t]*\r?$/ || line ~ /^ ? ? ?>[ \t>]*\r?$/) { sdd_flush(); return }
-    t = line; gsub(/[ \t\r]/, "", t)
-    if (line ~ /^ ? ? ?(#|##|###|####|#####|######)([ \t]|\r?$)/ ||
-        (line ~ /^ ? ? ?[-*_=]/ && t ~ /^(\*\*\*+|___+|-+|=+)$/)) { sdd_flush(); sdd_text(line, ln); return }
-    if (line ~ /^ ? ? ?>/) { if (!PQ) sdd_flush(); PQ = 1 }
-    else if (line ~ /^[ \t]*([-+*]|[0-9]+[.)])([ \t]|\r?$)/ &&
-             (!PN || PI || line ~ /^ ? ? ?([-+*]|0*1[.)])[ \t]+[^ \t\r]/)) { sdd_flush(); PI = 1 }
-    PL[++PN] = line; PLN[PN] = ln
-  }
-
-  # A GFM table starts at the line above its delimiter row, and each row is a block
-  # of its own.
-  function sdd_flush(   k, d) {
-    d = 0
-    for (k = 2; k <= PN && !d; k++)
-      if (index(PL[k], "|") && index(PL[k - 1], "|") &&
-          PL[k] ~ /^[ \t]*\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*\r?$/) d = k
-    if (!d) sdd_lines(1, PN)
-    else { sdd_lines(1, d - 2); for (k = d - 1; k <= PN; k++) sdd_lines(k, k) }
-    PN = 0; PI = 0; PQ = 0
-  }
-
-  function sdd_lines(a, b,   k, s) {
-    if (a > b) return
-    s = PL[a]; for (k = a + 1; k <= b; k++) s = s "\n" PL[k]
-    sdd_text(s, PLN[a])
-  }
-
-  # s holds whole lines, the first at line ln. Each goes to sdd_line with its code
-  # spans blanked in place.
-  function sdd_text(s, ln,   m, n, raw, msk, k, a) {
-    m = sdd_unspan(s, 1)
-    for (k = 1; codes && k <= SDD_SPN; k++) {
-      a = SDD_SPS[k]
-      sdd_code("span", ln + sdd_nl(substr(s, 1, a - 1)), ln + sdd_nl(substr(s, 1, a + length(SDD_SPT[k]) - 1)), SDD_SPT[k])
-    }
-    n = split(s, raw, "\n"); split(m, msk, "\n")
-    for (k = 1; k <= n; k++) sdd_line(raw[k], msk[k], ln + k - 1)
-  }
-
-  function sdd_nl(s) { return gsub(/\n/, "", s) }
-
-'
-
-# The Markdown link grammar, as awk source. migrate-links.sh composes the same
-# fragment, so it rebases exactly the links the reader reads.
-SDD_AWK_MD_FUNCS='
-  # The next `[text](dest)` or image in s: MS its start, ML its length, MT the
-  # offset of its `](`. Brackets nest in the text; parentheses balance in a bare
-  # destination, and a destination in `<…>` holds any of them. A link holds no
-  # link, so of two nested ones the inner is read (CommonMark).
-  function sdd_next_md(s,   L, from, i, j, d, c, k, e) {
-    L = length(s); from = 1
-    while ((i = index(substr(s, from), "[")) > 0) {
-      i += from - 1; from = i + 1; d = 0
-      if (sdd_esc(s, i)) continue
-      for (j = i; j <= L; j++) {
-        c = substr(s, j, 1)
-        if (c == "\\") j++
-        else if (c == "[") d++
-        else if (c == "]" && --d == 0) break
-      }
-      if (j > L || substr(s, j + 1, 1) != "(") continue
-      k = j + 2
-      if (substr(s, k, 1) == "<") {
-        if (!(e = index(substr(s, k), ">")) || !(c = index(substr(s, k + e), ")"))) continue
-        e = k + e + c - 1
-      } else {
-        d = 0
-        for (e = k; e <= L; e++) {
-          c = substr(s, e, 1)
-          if (c == "\\") e++
-          else if (c == "(") d++
-          else if (c == ")" && d-- == 0) break
-        }
-        if (e > L) continue
-      }
-      if (!sdd_md_tail(substr(s, k, e - k))) continue
-      c = (i > 1 && substr(s, i - 1, 1) == "!" && !sdd_esc(s, i - 1))
-      if (!c && sdd_holds_link(substr(s, i + 1, j - i - 1))) continue
-      MS = c ? i - 1 : i
-      ML = e - MS + 1; MT = j - MS + 1
-      return 1
-    }
-    return 0
-  }
-
-  function sdd_holds_link(t) {
-    while (sdd_next_md(t)) { if (substr(t, MS, 1) != "!") return 1; t = substr(t, MS + ML) }
-    return 0
-  }
-
-  # What a link holds between its parentheses: a destination, then at most a
-  # quoted or parenthesized title after white space. A bare destination with a
-  # space in it is no link.
-  function sdd_md_tail(d,   e, q) {
-    gsub(/^[ \t]+|[ \t]+$/, "", d)
-    if (substr(d, 1, 1) == "<") {
-      d = substr(d, index(d, ">") + 1)
-      if (d == "") return 1
-      if (d !~ /^[ \t]/) return 0
-    } else if (match(d, /[ \t]/)) d = substr(d, RSTART)
-    else return 1
-    gsub(/^[ \t]+/, "", d); q = sprintf("%c", 39)
-    return d ~ /^"[^"]*"$/ || d ~ ("^" q "[^" q "]*" q "$") || d ~ /^\([^()]*\)$/
-  }
-
-  # sdd_md_dest(tok, p) — the destination of the link token tok (`](` at p) as
-  # written, or "" when it is no KB link: an external URL, an in-file anchor, or an
-  # image of anything but a `.md` file (D1). MDPATH gets its decoded path.
-  function sdd_md_dest(tok, p,   img, dest) {
-    if ((img = (substr(tok, 1, 1) == "!"))) { tok = substr(tok, 2); p-- }
-    dest = substr(tok, p + 2, length(tok) - p - 2)
-    gsub(/^[ ]+|[ ]+$/, "", dest)
-    if (substr(dest, 1, 1) == "<") { sub(/^</, "", dest); sub(/>.*$/, "", dest) }
-    else sub(/[ \t].*$/, "", dest)
-    if (dest == "" || dest ~ /^#/ || dest ~ /^[A-Za-z][A-Za-z0-9+.-]*:\/\// || dest ~ /^(mailto|tel|data):/) return ""
-    MDPATH = dest; sub(/[#?].*$/, "", MDPATH); MDPATH = sdd_unescape(MDPATH)
-    if (img && MDPATH !~ /\.md$/) return ""
-    return dest
-  }
-
-  # Each `%XX` decodes to its byte, so `a%C3%B1o.md`, as some editors write it,
-  # names `año.md`. A `%` not followed by two hex digits stays as written. A
-  # backslash before ASCII punctuation escapes it (CommonMark): `r\(3.md` names `r(3.md`.
-  function sdd_unescape(s,   out, i, hi, lo, p) {
-    out = ""; p = "!\"#$%&()*+,-./:;<=>?@[\\]^_`{|}~" sprintf("%c", 39)
-    while ((i = index(s, "\\")) > 0) {
-      if (index(p, substr(s, i + 1, 1))) { out = out substr(s, 1, i - 1) substr(s, i + 1, 1); s = substr(s, i + 2) }
-      else { out = out substr(s, 1, i); s = substr(s, i + 1) }
-    }
-    s = out s; out = ""
-    while ((i = index(s, "%")) > 0) {
-      hi = index("0123456789abcdef", tolower(substr(s, i + 1, 1)))
-      lo = index("0123456789abcdef", tolower(substr(s, i + 2, 1)))
-      if (hi == 0 || lo == 0) { out = out substr(s, 1, i); s = substr(s, i + 1); continue }
-      out = out substr(s, 1, i - 1) sprintf("%c", (hi - 1) * 16 + lo - 1); s = substr(s, i + 3)
-    }
-    return out s
-  }
-
-  # Lexical join: `.` dropped, `..` pops a segment, leading `..` kept.
-  function sdd_join(d, p,   abs, n, seg, i, st, k, out) {
-    abs = (substr(p, 1, 1) == "/")
-    n = split((abs ? "" : d "/") p, seg, "/")
-    if (substr(d, 1, 1) == "/") abs = 1
-    k = 0
-    for (i = 1; i <= n; i++) {
-      if (seg[i] == "" || seg[i] == ".") continue
-      if (seg[i] == ".." && k > 0 && st[k] != "..") { k--; continue }
-      if (seg[i] == ".." && abs) continue
-      st[++k] = seg[i]
-    }
-    out = ""
-    for (i = 1; i <= k; i++) out = out (i > 1 ? "/" : "") st[i]
-    return (abs ? "/" : "") out
-  }
-'
-
-# What the reader takes for code and for a frontmatter delimiter, as awk source.
-# migrate-links.sh composes the same fragment with SDD_AWK_FENCE_FUNCS, so the
-# conversion leaves as written exactly the links the reader skips (D4).
-SDD_AWK_SPAN_FUNCS='
-  function sdd_fm_delim(line) { return line == "---" || line == "---\r" }
-
-  # Whether the character at i is backslash-escaped.
-  function sdd_esc(s, i,   b) {
-    b = 0; while (i - b > 1 && substr(s, i - b - 1, 1) == "\\") b++
-    return b % 2
-  }
-
-  # A code span is a run of n backticks closed by the next run of exactly n, and an
-  # escaped backtick opens none (CommonMark). It becomes one space, or, with keep
-  # set, spaces of its own length with its newlines kept, so positions in the result
-  # are positions in s. SDD_SPS and SDD_SPT hold the offset and text of each span.
-  function sdd_unspan(s, keep,   out, i, n, run, rest, pos, k, m, found, fill, at) {
-    out = ""; at = 0; SDD_SPN = 0
-    while ((i = index(s, "`")) > 0) {
-      if (sdd_esc(s, i)) { out = out substr(s, 1, i); s = substr(s, i + 1); at += i; continue }
-      n = 0; while (substr(s, i + n, 1) == "`") n++
-      run = substr(s, i, n); rest = substr(s, i + n); pos = 1; found = 0
-      while ((k = index(substr(rest, pos), run)) > 0) {
-        k += pos - 1; m = 0
-        while (substr(rest, k + m, 1) == "`") m++
-        if (m == n) { found = k; break }
-        pos = k + m
-      }
-      if (found) {
-        SDD_SPS[++SDD_SPN] = at + i; SDD_SPT[SDD_SPN] = substr(s, i, n + found + n - 1)
-        fill = " "; if (keep) { fill = SDD_SPT[SDD_SPN]; gsub(/[^\n]/, " ", fill) }
-        out = out substr(s, 1, i - 1) fill; at += i - 1 + length(SDD_SPT[SDD_SPN]); s = substr(rest, found + n)
-      }
-      else { out = out substr(s, 1, i + n - 1); at += i + n - 1; s = rest }
-    }
-    return out s
-  }
-'
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Finding emission
@@ -1096,7 +823,7 @@ SDD_AWK_FENCE_FUNCS='
 # The section ids, one row per id: `{format}<TAB>{id}<TAB>{name}<TAB>{parent}`. The
 # table is the file beside this one, which is its only home: the deriver includes the
 # same file when it is built.
-SDD_SECTION_IDS="$(cat "$(dirname "${BASH_SOURCE[0]}")/section-ids.tsv")"
+SDD_SECTION_IDS="$(cat "$SDD_BIN_DIR/section-ids.tsv")"
 export SDD_SECTION_IDS
 
 SDD_AWK_HEADING_FUNCS='

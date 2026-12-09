@@ -39,7 +39,8 @@ repo is both its source and its own marketplace.
     to the concept layout under `inspire_kb/01_spec/`, then, in a second run after
     the moves are committed, converts every `[[wikilink]]` to a relative Markdown
     link, once and on purpose; the engines are `plugin/scripts/migrate-kb.sh` and
-    `plugin/scripts/migrate-links.sh`, and they alone read wikilinks). An update
+    `plugin/scripts/migrate-links.sh`, and they alone convert wikilinks; the second takes
+    the place of every link from the deriver and needs Bun). An update
     never moves the KB and changes no link: a layered KB gets a warning pointing at
     `/inspire:migrate`, and no `01_spec/`; a KB that holds wikilinks gets their count
     and the same pointer. `/inspire:visor` serves the project's `inspire_kb/` as a
@@ -181,16 +182,18 @@ repo is both its source and its own marketplace.
       `links-resolve.sh` checks that every link in a Markdown file under the KB names
       a file or directory that exists, and reports each wikilink with
       `/inspire:migrate`; every validator reads links through `sdd_links` in `_lib.sh`,
-      the reader [the link-syntax corpus](plugin/test/fixtures/link-syntax/README.md)
-      holds the spec and the Factory to. `trust.sh` is here as a
+      which asks the deriver (`deriver.js links`): the deriver's scanner is the one
+      reader of the link syntax, held to
+      [the link-syntax corpus](plugin/test/fixtures/link-syntax/README.md), so a script
+      that reads a link needs Bun and says so. The section ids are one file,
+      `section-ids.tsv`, which `_lib.sh` reads and the deriver includes when it is built. `trust.sh` is here as a
       **tool, not a review rule** — all of artifact trust's mechanics (hashing, both
       stamp blocks, the report), outside `review.sh`'s rule list, never a gate; see
       [docs/adr/adr-artifact-trust.md](docs/adr/adr-artifact-trust.md).
       The derived contract INSPIRE Factory builds every unit from is specified in
       [base/skills/_references/derived-contract.md](plugin/base/skills/_references/derived-contract.md).
       `derive.sh` derives it for one unit (`derive.sh <kind> <id>`): it runs `deriver.js`,
-      the deriver built into one file, on Bun, and is a **tool, not a review rule**. Bun
-      is needed for it alone. INSPIRE Factory bundles the same file from the release.
+      the deriver built into one file, on Bun, and is a **tool, not a review rule**. INSPIRE Factory bundles the same file from the release.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,

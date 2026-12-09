@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: bc208bd22604032f300f83c6a314edabb6c8ed047e8c9b41178a9d400b5261d8
+// source-sha256: 6daf49cecd6551deed52e9e282b16f602155b8906972ad91f3ce9194b9c1055d
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -84,6 +84,7 @@ function decodeLinkPath(written) {
 
 // src/kb/scan-markdown.ts
 var wikiPattern = /\[\[[^\][]+\]\]/;
+var everyWiki = /\[\[[^\][]+\]\]/g;
 var blankLine = /^[ \t]*\r?$/;
 var emptyQuote = /^ {0,3}>[ \t>]*\r?$/;
 var heading = /^ {0,3}#{1,6}([ \t]|\r?$)/;
@@ -97,12 +98,15 @@ var external = /^([A-Za-z][A-Za-z0-9+.-]*:\/\/|(mailto|tel|data):)/;
 function scanMarkdown(source) {
   const scanner = new MarkdownScanner;
   scanner.scan(source);
-  return { links: scanner.links, code: scanner.code };
+  const read = scanner.links.filter((link) => link.form === "wiki").length;
+  return { links: scanner.links, code: scanner.code, frontmatterEnd: scanner.frontmatterEnd, wikilinksInCode: scanner.wikilinks - read };
 }
 
 class MarkdownScanner {
   links = [];
   code = [];
+  frontmatterEnd = 0;
+  wikilinks = 0;
   paragraph = [];
   listOpened = false;
   quoteOpened = false;
@@ -120,12 +124,14 @@ class MarkdownScanner {
     for (const [index, text] of texts.entries()) {
       const line = { text, number: index + 1, offset };
       offset += text.length + 1;
+      this.wikilinks += text.match(everyWiki)?.length ?? 0;
       if (index === 0 && isDelimiter(text)) {
         frontmatter = true;
       } else if (frontmatter) {
-        if (isDelimiter(text))
+        if (isDelimiter(text)) {
           frontmatter = false;
-        else
+          this.frontmatterEnd = line.number;
+        } else
           this.scanText([line]);
       } else if (this.fence(text)) {
         this.flush();
@@ -137,6 +143,8 @@ class MarkdownScanner {
         this.addLine(line);
     }
     this.flush();
+    if (frontmatter)
+      this.frontmatterEnd = texts.length + 1;
     if (this.fenceChar !== "")
       this.code.push({ kind: "fence", from: this.fenceAt, to: texts.length, text: "" });
   }
@@ -224,9 +232,9 @@ class MarkdownScanner {
     const maskedLines = masked.split(`
 `);
     for (const [index, line] of lines.entries())
-      this.scanLine(line.text, maskedLines[index] ?? "", line.number, line.offset);
+      this.scanLine(line.text, maskedLines[index] ?? "", line.number, line.offset, false);
   }
-  scanLine(raw, masked, number, offset) {
+  scanLine(raw, masked, number, offset, nested) {
     let text = raw;
     let visible = masked;
     let at = offset;
@@ -238,14 +246,14 @@ class MarkdownScanner {
       let consumed;
       if (wiki !== null && (markdown === null || wiki.index <= markdown.start)) {
         const inner = text.slice(wiki.index + 2, wiki.index + wiki[0].length - 2);
-        this.links.push(wikiLink(inner, number, at + wiki.index, at + wiki.index + wiki[0].length));
+        this.links.push(wikiLink(inner, number, at + wiki.index, at + wiki.index + wiki[0].length, nested));
         consumed = wiki.index + wiki[0].length;
       } else if (markdown !== null) {
         const { start, length, close } = markdown;
-        const link = markdownLink(visible.slice(start, start + length), close, text.slice(start, start + length), number, at + start);
+        const link = markdownLink(visible.slice(start, start + length), close, text.slice(start, start + length), number, at + start, nested);
         if (link !== null)
           this.links.push(link);
-        this.scanLine(text.slice(start, start + close), visible.slice(start, start + close), number, at + start);
+        this.scanLine(text.slice(start, start + close), visible.slice(start, start + close), number, at + start, true);
         consumed = start + length;
       } else
         return;
@@ -390,7 +398,7 @@ function validTail(written) {
   rest = rest.replace(/^[ \t]+/, "");
   return /^"[^"]*"$/.test(rest) || /^'[^']*'$/.test(rest) || /^\([^()]*\)$/.test(rest);
 }
-function markdownLink(token, close, raw, line, start) {
+function markdownLink(token, close, raw, line, start, nested) {
   const embed = token.startsWith("!");
   const body = embed ? token.slice(1) : token;
   const bracket = embed ? close - 1 : close;
@@ -406,9 +414,9 @@ function markdownLink(token, close, raw, line, start) {
     return null;
   const written = (embed ? raw.slice(1) : raw).slice(1, bracket - 1);
   const text = written.replaceAll("\\|", "|");
-  return { form: embed ? "embed" : "md", target, text: text === "" ? target : text, written, path, inner: "", line, start, end: start + token.length };
+  return { form: embed ? "embed" : "md", target, text: text === "" ? target : text, written, path, inner: "", nested, line, start, end: start + token.length };
 }
-function wikiLink(inner, line, start, end) {
+function wikiLink(inner, line, start, end, nested) {
   const pipe = inner.indexOf("|");
   let target = inner;
   let text = inner;
@@ -418,7 +426,7 @@ function wikiLink(inner, line, start, end) {
   }
   if (target === "")
     target = inner;
-  return { form: "wiki", target, text: text === "" ? target : text, written: inner, path: "", inner, line, start, end };
+  return { form: "wiki", target, text: text === "" ? target : text, written: inner, path: "", inner, nested, line, start, end };
 }
 
 // src/kb/parse-links.ts
@@ -3076,11 +3084,158 @@ function runDerive(args) {
   }
 }
 
+// src/run-links.ts
+import { readFileSync as readFileSync7 } from "fs";
+import { join } from "path";
+
+// src/kb/link-positions.ts
+import { readFileSync as readFileSync4 } from "fs";
+
+// src/kb/byte-link-path.ts
+function byteLinkPath(target) {
+  const written = Buffer.from(target.replace(/[#?].*$/s, ""), "latin1").toString("utf8");
+  return Buffer.from(decodeLinkPath(written), "utf8").toString("latin1");
+}
+
+// src/kb/escape-field.ts
+function escapeField(value) {
+  return value.replaceAll("\\", "\\\\").replaceAll("\t", "\\t");
+}
+
+// src/kb/link-positions.ts
+function linkPositions(file, name) {
+  const source = readFileSync4(file, "latin1");
+  const scan = scanMarkdown(source);
+  const starts = [0];
+  for (let at = source.indexOf(`
+`);at !== -1; at = source.indexOf(`
+`, at + 1))
+    starts.push(at + 1);
+  const rows = [`F	${escapeField(name)}
+`];
+  for (const link of scan.links) {
+    const column = link.start - (starts[link.line - 1] ?? 0) + 1;
+    const length = link.end - link.start;
+    const frontmatter = link.line > 1 && link.line < scan.frontmatterEnd ? 1 : 0;
+    if (link.form === "wiki")
+      rows.push(`W	${link.line}	${frontmatter}	${column}	${length}
+`);
+    else if (!link.nested) {
+      const bracket = (link.form === "embed" ? 1 : 0) + link.written.length + 2;
+      rows.push(`M	${link.line}	${frontmatter}	${column}	${length}	${bracket}	${escapeField(link.target)}	${escapeField(byteLinkPath(link.target))}
+`);
+    }
+  }
+  rows.push(`C	${scan.wikilinksInCode}
+`);
+  return rows.join("");
+}
+
+// src/kb/link-record.ts
+import { readFileSync as readFileSync5 } from "fs";
+function linkRecord(file) {
+  const scan = scanMarkdown(readFileSync5(file, "utf8"));
+  const links = scan.links.map(({ line, form, target, text }) => ({ line, form, target, text }));
+  const code = scan.code.map(({ kind, from, to, text }) => {
+    if (kind === "span")
+      return { kind, from, to, text };
+    return { kind, from, to };
+  });
+  return `${JSON.stringify({ links, code })}
+`;
+}
+
+// src/kb/link-rows.ts
+import { readFileSync as readFileSync6 } from "fs";
+
+// src/kb/join-link-path.ts
+function joinLinkPath(directory, path) {
+  const fromRoot = path.startsWith("/");
+  const absolute = fromRoot || directory.startsWith("/");
+  const written = fromRoot ? path : `${directory}/${path}`;
+  const kept = [];
+  for (const segment of written.split("/")) {
+    if (segment === "" || segment === ".")
+      continue;
+    const last = kept[kept.length - 1];
+    if (segment === ".." && last !== undefined && last !== "..")
+      kept.pop();
+    else if (segment !== ".." || !absolute)
+      kept.push(segment);
+  }
+  const joined = kept.join("/");
+  return absolute ? `/${joined}` : joined;
+}
+
+// src/kb/link-rows.ts
+var fromRepositoryRoot = "\x1D";
+function linkRows(file, wikilinks) {
+  const slash = file.lastIndexOf("/");
+  const directory = slash === -1 ? "." : file.slice(0, slash);
+  const rows = [];
+  for (const link of scanMarkdown(readFileSync6(file, "latin1")).links) {
+    if (link.form === "wiki" && !wikilinks)
+      continue;
+    let path = "";
+    if (link.form !== "wiki") {
+      const written = byteLinkPath(link.target);
+      path = joinLinkPath(directory, written);
+      if (written.startsWith("/"))
+        path = `${fromRepositoryRoot}${path}`;
+    }
+    const target = link.target.replaceAll("\t", " ");
+    const text = link.text.replaceAll("\t", " ");
+    rows.push(`${link.line}	${link.form}	${target}	${text === "" ? target : text}	${path}
+`);
+  }
+  return rows.join("");
+}
+
+// src/run-links.ts
+var usage2 = "Usage: links <file> [wiki] | links --positions [--root DIR] (--list FILE | <file>...) | links --record <file>";
+function runLinks(args) {
+  const [first, ...rest] = args;
+  if (first === undefined) {
+    console.error(usage2);
+    process.exitCode = 2;
+    return;
+  }
+  let output;
+  if (first === "--record")
+    output = recordOutput(rest);
+  else if (first === "--positions")
+    output = positionsOutput(rest);
+  else
+    output = linkRows(first, rest[0] === "wiki");
+  process.stdout.write(Buffer.from(output, first === "--record" ? "utf8" : "latin1"));
+}
+function recordOutput(args) {
+  const file = args[0];
+  if (file === undefined)
+    throw new Error(usage2);
+  return linkRecord(file);
+}
+function positionsOutput(args) {
+  let root = "";
+  const names = [];
+  for (let index = 0;index < args.length; index++) {
+    const arg = args[index] ?? "";
+    if (arg === "--root")
+      root = args[++index] ?? "";
+    else if (arg === "--list")
+      names.push(...readFileSync7(args[++index] ?? "", "latin1").split(`
+`).filter((line) => line !== ""));
+    else
+      names.push(arg);
+  }
+  return names.map((name) => linkPositions(root === "" ? name : join(root, name), name)).join("");
+}
+
 // src/run-scan-kb.ts
 import { resolve as resolve11 } from "path";
 
 // src/kb/scan-kb.ts
-import { existsSync, readFileSync as readFileSync7 } from "fs";
+import { existsSync, readFileSync as readFileSync11 } from "fs";
 import { basename as basename8, resolve as resolve10 } from "path";
 
 // src/kb/missing-unit.ts
@@ -3119,7 +3274,7 @@ function isDirectory(repoRoot, path) {
 }
 
 // src/kb/require-markdown-links.ts
-import { readFileSync as readFileSync4 } from "fs";
+import { readFileSync as readFileSync8 } from "fs";
 import { resolve as resolve7 } from "path";
 
 // src/kb/find-wikilinks.ts
@@ -3136,7 +3291,7 @@ function listKbMarkdown(repoRoot, roots) {
 // src/kb/require-markdown-links.ts
 var named = 5;
 function requireMarkdownLinks(repoRoot, kbRoot, specRoot) {
-  const holding = listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync4(resolve7(repoRoot, path), "utf8")).length > 0);
+  const holding = listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync8(resolve7(repoRoot, path), "utf8")).length > 0);
   if (holding.length === 0)
     return;
   const more = holding.length > named ? ` and ${String(holding.length - named)} more` : "";
@@ -3154,7 +3309,7 @@ function deriveEntry() {
 var deriveCommand = [process.execPath, "--config=/dev/null", "--no-env-file", ...deriveEntry()];
 
 // src/kb/scan-unit.ts
-import { readFileSync as readFileSync6 } from "fs";
+import { readFileSync as readFileSync10 } from "fs";
 import { basename as basename7, resolve as resolve9 } from "path";
 
 // src/commands/command-process.ts
@@ -3239,7 +3394,7 @@ function createCommandRunner(signal) {
 }
 
 // src/planner/resolve-layer-profiles.ts
-import { readFileSync as readFileSync5, statSync as statSync3 } from "fs";
+import { readFileSync as readFileSync9, statSync as statSync3 } from "fs";
 import { resolve as resolve8 } from "path";
 function resolveLayerProfiles(repoRoot, env) {
   const { kbRoot, specRoot } = readKbRoots(env);
@@ -3297,7 +3452,7 @@ function declaredProfiles(paths, reader, skills) {
 function createReader(repoRoot) {
   return {
     exists: (path) => statSync3(resolve8(repoRoot, path), { throwIfNoEntry: false })?.isFile() === true,
-    read: (path) => new MarkdownDocument(readFileSync5(resolve8(repoRoot, path), "utf8"))
+    read: (path) => new MarkdownDocument(readFileSync9(resolve8(repoRoot, path), "utf8"))
   };
 }
 function declaredFallbackId(path) {
@@ -3449,7 +3604,7 @@ function text(value) {
 
 // src/kb/scan-unit.ts
 async function scanUnit(project, command, candidate, env) {
-  const body = readFileSync6(resolve9(project, candidate.path), "utf8");
+  const body = readFileSync10(resolve9(project, candidate.path), "utf8");
   const metadata = body.startsWith(`---
 `) ? body.slice(4, body.indexOf(`
 ---`, 4)) : "";
@@ -3485,7 +3640,7 @@ async function scanKb(project, env = process.env, command = deriveCommand) {
   }
   for (const path of [...files].sort()) {
     const source = byPath.get(path);
-    const body = readFileSync7(resolve10(project, path), "utf8");
+    const body = readFileSync11(resolve10(project, path), "utf8");
     for (const link of parseLinks(body, path)) {
       if (!existsSync(resolve10(project, link.path))) {
         source?.diagnostics.push(`Broken link: ${link.target} names no file (${link.path}), so it names no unit.`);
@@ -3527,7 +3682,9 @@ if (command === "derive") {
   runDerive(args);
 } else if (command === "scan-kb") {
   await runScanKb(args);
+} else if (command === "links") {
+  runLinks(args);
 } else {
-  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT");
+  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki]");
   process.exitCode = 2;
 }

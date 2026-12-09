@@ -19,6 +19,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/_lib.sh"
 
 sdd_require_tools || exit 127
+sdd_require_deriver || exit 127
 
 SCOPE="${1:-$SDD_SPEC_ROOT}"
 

@@ -31,11 +31,6 @@ if [ -d "$1" ]; then
 fi
 
 f="$1"
-code="$(LC_ALL=C awk -v codes=1 \
-    "$SDD_AWK_LINKS$SDD_AWK_BLOCKS$SDD_AWK_MD_FUNCS$SDD_AWK_SPAN_FUNCS$SDD_AWK_FENCE_FUNCS" "$f" \
-  | jq -R -s -c '
-  split("\n") | map(select(. != "") | split("\t")
-  | {kind: .[0], from: (.[1] | tonumber), to: (.[2] | tonumber)}
-    + (if .[0] == "span" then {text: (.[3] | fromjson)} else {} end))')"
+code="$(sdd_deriver links --record "$f" | jq -c '.code')"
 jq -n --argjson links "$(rows "$(sdd_links "$f" wiki)")" --argjson code "$code" \
   '{links: $links, code: $code}'

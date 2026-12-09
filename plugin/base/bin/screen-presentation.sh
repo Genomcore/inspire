@@ -7,6 +7,7 @@ source "$SCRIPT_DIR/_lib.sh"
 source "$SCRIPT_DIR/_link-reads.sh"
 
 sdd_require_tools || exit 127
+sdd_require_deriver || exit 127
 sdd_init_counters
 
 SCOPE="${1:-}"

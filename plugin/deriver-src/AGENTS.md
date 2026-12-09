@@ -46,8 +46,14 @@ when the shipped file names another source hash than the one of `src/`.
 
 - **Entry points.** `src/derive.ts` is `<kind> <id>` and `<kind> --file <path>`, with exit
   codes 2 (usage), 3 (not found), 4 (refused) and 5 (missing roots). `src/scan-kb.ts` prints
-  the inventory. `src/deriver.ts` is the entry of the built file and takes either as its
-  first argument: `deriver.js derive …`, `deriver.js scan-kb …`.
+  the inventory. `src/deriver.ts` is the entry of the built file and takes a command as its
+  first argument: `deriver.js derive …`, `deriver.js scan-kb …`, `deriver.js links …`.
+- **Links.** `scanMarkdown` is the one reader of the link syntax in INSPIRE. `links <file>
+  [wiki]` prints the rows that `sdd_links` in `plugin/base/bin/_lib.sh` gives the rules.
+  `links --positions` prints where each link starts and ends, in bytes, for
+  `plugin/scripts/migrate-links.sh`. `links --record <file>` prints the record of a case of
+  `plugin/test/fixtures/link-syntax/`. The first two read a file as bytes, so a file that is
+  not UTF-8 keeps its bytes.
 - **Roots.** `readKbRoots` reads `SDD_KB_ROOT` (default `inspire_kb`) and `SDD_SPEC_ROOT`
   (default `$SDD_KB_ROOT/01_spec`), as `plugin/base/bin/_lib.sh` does. The deriver never
   reads `.inspire/emanate.yml`.
