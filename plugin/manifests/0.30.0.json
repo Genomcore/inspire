@@ -1,5 +1,5 @@
 {
-  "commit": "24c781cf14f26b67b840124db8d02d6c2e8724ea",
+  "commit": "1599e9e63fd30c2b660ca32c881584f7a593f0db",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -166,7 +166,7 @@
     ".inspire/bin/declared-errors-tested.sh": "47c7d106e9fdcffcc5ea0341e5f660aa8a5baf07784f45970909df486c252ed4",
     ".inspire/bin/derive-refusals.sh": "3bd48e21f74b563a1186304a3d591a32609f6c635ba2b4769e37c3d5f8da20fb",
     ".inspire/bin/derive.sh": "53e5a408a24dde400cf55358ca5322e554a83bdcd577bb6fc657d429a8aef281",
-    ".inspire/bin/deriver.js": "64db7d212eba012ae4077a3406aa489bcdaf0d903c44177bbf42747868cef568",
+    ".inspire/bin/deriver.js": "99ac23a36b5f0823009dd58f92183fbed159c00339c2012cff7ed59d2144a2b6",
     ".inspire/bin/design-system-coherence.sh": "2b8ad4493eb936de52d292e68884e41f8540fdbfa4be746be703697b1f94c1e2",
     ".inspire/bin/entity-coherence.sh": "fcf7732319c81e5e7769898d1699e5ee33477b77097ecfa8859a4ef6b36be0a4",
     ".inspire/bin/entity-datastore.sh": "8728e1527ecd6f3ca127e44c94ecc29cb036e677863e7cadb78bc2431d177188",
