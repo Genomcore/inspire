@@ -16,6 +16,29 @@ runs the review, the INSPIRE hooks or `/inspire:migrate`. The deriver now reads 
 link of the KB, and it runs on Bun: a script that reads a link stops with exit 127 and
 says how to install it when Bun is missing.
 
+After the update, run the review once (`.inspire/bin/review.sh`). An `accepted` or
+`stable` entity or action written before keyed entries now reports an error where it
+reported a warning; each finding names the command that fixes it.
+
+### Breaking for existing vaults
+
+- **The review reports as an error what INSPIRE Factory refuses.** The review now
+  derives the contract of every unit with the deriver (`derive-refusals`) and reports
+  each refusal with its class and its remedy: an error on a unit at `accepted` or
+  `stable`, a warning on any other. Five classes that were warnings at every lifecycle
+  follow the same rule now: no `B{n}` key on the first `## Behavior` step (`OS-A1`), no
+  `## Preconditions` or `## Postconditions` (`OS-A3`, `OS-A4`), no `Constraints:` line
+  on `id` (`OS-E1`) and prose or unkeyed `## Invariants` (`OS-E3`). INSPIRE Factory
+  already refused a unit in any of them before a run; the review said so only in a
+  note. A unit at `draft` still gets a warning.
+- **The rule `head-referents` is removed**, and `keys-present` and
+  `constraints-mechanics` report less. The deriver is the one implementation of the
+  entity, action and cross-artifact classes (`OS-E*`, `OS-A*`, `OS-X*`), so their
+  findings now carry `"rule":"derive-refusals"` and end with `— remedy: …`.
+  `keys-present` keeps the use-case classes (`OS-F1`–`OS-F4`) and
+  `constraints-mechanics` keeps `W-1`. A script that filters findings by rule name
+  needs the new name.
+
 ### Added
 
 - **A project can derive a unit's contract with no INSPIRE Factory checkout.**
@@ -25,8 +48,7 @@ says how to install it when Bun is missing.
   Factory, built into one file with no dependency to install. It needs Bun, and says so
   with exit 127 when Bun is missing. It reads `SDD_KB_ROOT` and `SDD_SPEC_ROOT` as every
   script in `.inspire/bin/` does, and it does not read `.inspire/emanate.yml`: a project
-  that names its KB with `factory.kb_root` sets `SDD_KB_ROOT` to derive here. The review
-  does not run it yet, so a spec that passes the review can still be refused at derive.
+  that names its KB with `factory.kb_root` sets `SDD_KB_ROOT` to derive here.
 - **Each release carries the deriver as an asset**, `deriver.js`, the same file the plugin
   ships. INSPIRE Factory bundles it from there.
 
@@ -43,6 +65,14 @@ says how to install it when Bun is missing.
   the wikilinks of `inspire_kb/` were not counted, where before it always counted them.
 - **The section ids are one file**, `.inspire/bin/section-ids.tsv`, which the rules read
   and the deriver includes when it is built. Nothing changes for a project.
+
+### Fixed
+
+- **A unit with translated table headers derives like its English twin.** The deriver
+  recognised the header row of an action's `## Entities` and `## Inputs` tables by its
+  English text, so a KB written in another language got its header read as a field
+  (`DR-T1`) and lost the `Required` column of its inputs. It now recognises a header by
+  its place in the table.
 
 ## 0.29.0 — 2026-12-03
 

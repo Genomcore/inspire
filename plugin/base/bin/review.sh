@@ -50,9 +50,9 @@ design-system-coherence.sh \
 field-coverage.sh \
 type-cells.sh \
 rationale-link.sh \
+derive-refusals.sh \
 keys-present.sh \
 constraints-mechanics.sh \
-head-referents.sh \
 spec-identity.sh \
 face-exposure.sh \
 process-shape.sh \

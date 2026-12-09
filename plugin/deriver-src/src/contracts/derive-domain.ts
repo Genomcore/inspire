@@ -41,7 +41,7 @@ export function deriveDomain(context: DerivationContext): Record<string, unknown
   }
   const inputs = doc.tables('Inputs').filter(({ cells }) => cells[0]).map(({ header, cells }) => {
     const name = cells[0]?.replaceAll('`', '') ?? ''
-    const hasRequiredColumn = header[2] === 'Required'
+    const hasRequiredColumn = header.length >= 4
     const required = hasRequiredColumn ? cells[2] ?? '' : ''
     const description = hasRequiredColumn ? cells.slice(3).join('\u001f') : cells[2] ?? ''
     return {

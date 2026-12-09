@@ -1,0 +1,10 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-A8: ## Errors entry `email_exists` — unknown head `conflicts`"
+    }
+  ]
+}

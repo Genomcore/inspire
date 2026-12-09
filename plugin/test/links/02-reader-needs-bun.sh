@@ -26,7 +26,7 @@ else
   skipped 2 "no Bun"
 fi
 
-for rule in links-resolve.sh screen-coherence.sh store-coherence.sh stack-prose.sh spec-identity.sh review.sh; do
+for rule in links-resolve.sh screen-coherence.sh store-coherence.sh stack-prose.sh spec-identity.sh derive-refusals.sh review.sh; do
   err="$(no_bun bash "$BIN/$rule" 2>&1 >/dev/null)"; code=$?
   eq "without Bun, $rule stops with exit 127" "$code" 127
   has "$rule names Bun" "$err" "missing required tool: bun"

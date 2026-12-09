@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 6daf49cecd6551deed52e9e282b16f602155b8906972ad91f3ce9194b9c1055d
+// source-sha256: 663cb768d400239763e9acf0afa4875bf109661b8ec910ff0db52f834659befd
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -1827,7 +1827,8 @@ function readTouchedFields(context, doc, path) {
   let id = "";
   let asInput = "";
   let effect = "";
-  for (const line of doc.section("Entities")) {
+  const lines = [...doc.section("Entities")];
+  for (const [index, line] of lines.entries()) {
     const heading = /^###\s+/.exec(line)?.[0];
     if (heading !== undefined && context.links(line, path)[0]?.start === heading.length) {
       id = linkId(context, path, line).replaceAll("::", ".");
@@ -1846,7 +1847,8 @@ function readTouchedFields(context, doc, path) {
       continue;
     const cells = line.replace(/^\|\s*|\s*\|$/g, "").split(/\s*\|\s*/);
     const field = cells[0]?.replace(/^`|`$/g, "") ?? "";
-    if (field === "Field" || cells.length < 3)
+    const isHeader = /^\|\s*:?-{3,}/.test(lines[index + 1] ?? "");
+    if (isHeader || cells.length < 3)
       continue;
     fields.push({
       id,
@@ -2098,7 +2100,7 @@ function deriveDomain(context) {
   }
   const inputs = doc.tables("Inputs").filter(({ cells }) => cells[0]).map(({ header, cells }) => {
     const name = cells[0]?.replaceAll("`", "") ?? "";
-    const hasRequiredColumn = header[2] === "Required";
+    const hasRequiredColumn = header.length >= 4;
     const required = hasRequiredColumn ? cells[2] ?? "" : "";
     const description = hasRequiredColumn ? cells.slice(3).join("\x1F") : cells[2] ?? "";
     return {
@@ -3231,6 +3233,35 @@ function positionsOutput(args) {
   return names.map((name) => linkPositions(root === "" ? name : join(root, name), name)).join("");
 }
 
+// src/contracts/list-refusals.ts
+function listRefusals(repoRoot, scope, env = process.env) {
+  const { specRoot } = readKbRoots(env);
+  const within = scope.replace(/\/+$/, "");
+  const refusals = [];
+  for (const { kind, path } of findFrontier(repoRoot, specRoot, false)) {
+    if (within !== "" && path !== within && !path.startsWith(`${within}/`))
+      continue;
+    try {
+      const contract = deriveContract(repoRoot, kind, path, true, env);
+      const { id, lifecycle } = contract.unit;
+      for (const refusal of contract.refused ?? []) {
+        refusals.push({ path, kind, id, lifecycle, class: refusal.class, target: refusal.target, message: refusal.message, remedy: refusal.remedy });
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      refusals.push({ path, kind, id: "", lifecycle: "", class: "", target: path, message, remedy: "" });
+    }
+  }
+  return refusals;
+}
+
+// src/run-refusals.ts
+function runRefusals(args) {
+  const lines = listRefusals(process.cwd(), args[0] ?? "").map((refusal) => `${JSON.stringify(refusal)}
+`);
+  process.stdout.write(lines.join(""));
+}
+
 // src/run-scan-kb.ts
 import { resolve as resolve11 } from "path";
 
@@ -3684,7 +3715,9 @@ if (command === "derive") {
   await runScanKb(args);
 } else if (command === "links") {
   runLinks(args);
+} else if (command === "refusals") {
+  runRefusals(args);
 } else {
-  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki]");
+  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE]");
   process.exitCode = 2;
 }

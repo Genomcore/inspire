@@ -193,7 +193,11 @@ repo is both its source and its own marketplace.
       The derived contract INSPIRE Factory builds every unit from is specified in
       [base/skills/_references/derived-contract.md](plugin/base/skills/_references/derived-contract.md).
       `derive.sh` derives it for one unit (`derive.sh <kind> <id>`): it runs `deriver.js`,
-      the deriver built into one file, on Bun, and is a **tool, not a review rule**. INSPIRE Factory bundles the same file from the release.
+      the deriver built into one file, on Bun, and is a **tool, not a review rule**. The review
+      rule `derive-refusals.sh` runs the same deriver over every unit in scope and reports each
+      refusal, an error on a unit at `accepted` or `stable`; the deriver is the one
+      implementation of the `OS-E*`, `OS-A*`, `OS-X*` and `DR-*` classes, and no other rule
+      reports one. INSPIRE Factory bundles the same file from the release.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,

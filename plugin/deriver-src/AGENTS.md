@@ -47,7 +47,10 @@ when the shipped file names another source hash than the one of `src/`.
 - **Entry points.** `src/derive.ts` is `<kind> <id>` and `<kind> --file <path>`, with exit
   codes 2 (usage), 3 (not found), 4 (refused) and 5 (missing roots). `src/scan-kb.ts` prints
   the inventory. `src/deriver.ts` is the entry of the built file and takes a command as its
-  first argument: `deriver.js derive …`, `deriver.js scan-kb …`, `deriver.js links …`.
+  first argument: `deriver.js derive …`, `deriver.js scan-kb …`, `deriver.js links …`,
+  `deriver.js refusals [SCOPE]`. `refusals` derives every unit under the spec root (or under
+  `SCOPE`) and prints one JSON line for each refusal, with the unit's lifecycle; the review
+  rule `plugin/base/bin/derive-refusals.sh` turns each line into a finding.
 - **Links.** `scanMarkdown` is the one reader of the link syntax in INSPIRE. `links <file>
   [wiki]` prints the rows that `sdd_links` in `plugin/base/bin/_lib.sh` gives the rules.
   `links --positions` prints where each link starts and ends, in bytes, for

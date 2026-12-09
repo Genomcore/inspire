@@ -1,0 +1,10 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-X3: ## Preconditions `P2` names entity `auth.session`, which the descriptor's ## Entiti"
+    }
+  ]
+}
