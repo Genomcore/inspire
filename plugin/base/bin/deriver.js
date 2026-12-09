@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 1fa959acf9f707fd838fbb7e283eac748fbff688727a86e5f5bf6a336ee31a04
+// source-sha256: 410bf190b5bff80293eb5667a9ed812f954e95262e2f0e8c724577c5330a11f9
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -3053,10 +3053,65 @@ function deriveContract(repoRoot, kind, target, byFile = false, env = process.en
   return contract;
 }
 
+// src/kb/find-wikilinks.ts
+function findWikilinks(text) {
+  return scanMarkdown(text).links.filter((link) => link.form === "wiki");
+}
+
+// src/remap/parse-conversion-links.ts
+function parseConversionLinks(text, from) {
+  const wikilinks = findWikilinks(text).map(({ inner, start, end }) => {
+    const pipe = inner.indexOf("|");
+    const target = (pipe === -1 ? inner : inner.slice(0, pipe)).replace(/\\$/, "");
+    const alias = pipe === -1 ? null : inner.slice(pipe + 1);
+    const written = writtenParts(target);
+    const named = alias !== null && alias !== "";
+    const text = named ? alias : convertedText(written);
+    const unlinked = named ? alias : `${written.file}${written.anchor}`;
+    return { form: "wiki", target, alias, text, written: inner, embed: false, unlinked, path: "", start, end };
+  });
+  const markdown = parseLinks(text, from).filter((link) => !wikilinks.some((wiki) => link.start < wiki.end && wiki.start < link.end)).map((link) => ({ ...link, start: link.embed ? link.start - 1 : link.start, form: "md", alias: null, unlinked: link.written }));
+  return [...wikilinks, ...markdown].sort((left, right) => left.start - right.start);
+}
+function writtenParts(target) {
+  const written = target.trim();
+  const hash = written.indexOf("#");
+  if (hash === -1)
+    return { file: written, anchor: "" };
+  return { file: written.slice(0, hash).trim(), anchor: written.slice(hash) };
+}
+function convertedText({ file, anchor }) {
+  if (file === "" && anchor !== "")
+    return anchor.slice(1);
+  return file.slice(file.lastIndexOf("/") + 1);
+}
+
+// src/remap/pre-conversion-reading.ts
+var preConversionReading = {
+  links: (text, from, linkedId) => parseConversionLinks(text, from).map((link) => readLink(link, linkedId)),
+  plainText: (text) => reduceSpecLinks(text).replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, "$2").replace(/\[\[([^\]]*)\]\]/g, "$1")
+};
+function readLink(link, linkedId) {
+  if (link.form === "md") {
+    const id = linkedId(link.path);
+    return { id, target: id, start: link.start };
+  }
+  const written = link.alias ?? link.target;
+  return { id: written.split("#")[0]?.trim() ?? "", target: targetId(link.target, written), start: link.start };
+}
+function targetId(target, written) {
+  const alias = written.split("|")[0] ?? "";
+  const named = (alias.includes("::") ? alias : target).split("#")[0]?.trim() ?? "";
+  const segment = named.slice(named.lastIndexOf("/") + 1).replace(/\.md$/, "");
+  return typedName(`${segment}.md`).replaceAll("::", ".");
+}
+
 // src/run-derive.ts
 var kinds = ["entity", "action", "screen", "component", "pattern", "layout", "bundle", "process", "store"];
-var usage = `Usage: derive <${kinds.join("|")}> <id> | --file <path>`;
-function derive(args) {
+var usage = `Usage: derive <${kinds.join("|")}> <id> | --file <path> [--reading pre-conversion]`;
+function derive(given) {
+  const isPreConversion = given.at(-2) === "--reading" && given.at(-1) === "pre-conversion";
+  const args = isPreConversion ? given.slice(0, -2) : given;
   const kind = args[0];
   if (kind === undefined || !kinds.includes(kind))
     throw new DerivationError(2, usage);
@@ -3068,7 +3123,7 @@ function derive(args) {
     target = args[1]?.slice("--file=".length);
   if (!target || target.startsWith("-") || args.length !== (args[1] === "--file" ? 3 : 2))
     throw new DerivationError(2, usage);
-  const contract = deriveContract(process.cwd(), kind, target, byFile);
+  const contract = deriveContract(process.cwd(), kind, target, byFile, process.env, isPreConversion ? preConversionReading : markdownReading);
   console.log(JSON.stringify(contract, null, 2));
   if (contract.refused) {
     for (const refusal of contract.refused)
@@ -3334,59 +3389,6 @@ function fingerprintOf(claims, suffix) {
 // src/remap/read-remap.ts
 import { existsSync as existsSync2 } from "fs";
 import { join as join2 } from "path";
-
-// src/kb/find-wikilinks.ts
-function findWikilinks(text) {
-  return scanMarkdown(text).links.filter((link) => link.form === "wiki");
-}
-
-// src/remap/parse-conversion-links.ts
-function parseConversionLinks(text, from) {
-  const wikilinks = findWikilinks(text).map(({ inner, start, end }) => {
-    const pipe = inner.indexOf("|");
-    const target = (pipe === -1 ? inner : inner.slice(0, pipe)).replace(/\\$/, "");
-    const alias = pipe === -1 ? null : inner.slice(pipe + 1);
-    const written = writtenParts(target);
-    const named = alias !== null && alias !== "";
-    const text = named ? alias : convertedText(written);
-    const unlinked = named ? alias : `${written.file}${written.anchor}`;
-    return { form: "wiki", target, alias, text, written: inner, embed: false, unlinked, path: "", start, end };
-  });
-  const markdown = parseLinks(text, from).filter((link) => !wikilinks.some((wiki) => link.start < wiki.end && wiki.start < link.end)).map((link) => ({ ...link, start: link.embed ? link.start - 1 : link.start, form: "md", alias: null, unlinked: link.written }));
-  return [...wikilinks, ...markdown].sort((left, right) => left.start - right.start);
-}
-function writtenParts(target) {
-  const written = target.trim();
-  const hash = written.indexOf("#");
-  if (hash === -1)
-    return { file: written, anchor: "" };
-  return { file: written.slice(0, hash).trim(), anchor: written.slice(hash) };
-}
-function convertedText({ file, anchor }) {
-  if (file === "" && anchor !== "")
-    return anchor.slice(1);
-  return file.slice(file.lastIndexOf("/") + 1);
-}
-
-// src/remap/pre-conversion-reading.ts
-var preConversionReading = {
-  links: (text, from, linkedId) => parseConversionLinks(text, from).map((link) => readLink(link, linkedId)),
-  plainText: (text) => reduceSpecLinks(text).replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, "$2").replace(/\[\[([^\]]*)\]\]/g, "$1")
-};
-function readLink(link, linkedId) {
-  if (link.form === "md") {
-    const id = linkedId(link.path);
-    return { id, target: id, start: link.start };
-  }
-  const written = link.alias ?? link.target;
-  return { id: written.split("#")[0]?.trim() ?? "", target: targetId(link.target, written), start: link.start };
-}
-function targetId(target, written) {
-  const alias = written.split("|")[0] ?? "";
-  const named = (alias.includes("::") ? alias : target).split("#")[0]?.trim() ?? "";
-  const segment = named.slice(named.lastIndexOf("/") + 1).replace(/\.md$/, "");
-  return typedName(`${segment}.md`).replaceAll("::", ".");
-}
 
 // src/remap/conversion-text-reading.ts
 function conversionTextReading(resolver) {
