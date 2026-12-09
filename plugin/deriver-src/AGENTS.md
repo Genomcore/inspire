@@ -57,6 +57,16 @@ when the shipped file names another source hash than the one of `src/`.
   `plugin/scripts/migrate-links.sh`. `links --record <file>` prints the record of a case of
   `plugin/test/fixtures/link-syntax/`. The first two read a file as bytes, so a file that is
   not UTF-8 keeps its bytes.
+- **Remap.** `src/remap/` is the half of INSPIRE Factory's remap that reads the KB, and
+  `deriver.js remap` prints it as JSON for the Factory, which keeps the half that scans
+  citations, rewrites code and commits. `remap reading [--before DIR] [--after DIR]` reads
+  the project in the working directory: its renamed screens, its bound actions, the claims
+  of its screens before the rename, and the claims whose fingerprint a link conversion
+  changed between the two trees. `remap bound-actions [--paths FILE]` prints the bound
+  actions alone. `remap binding-candidates --sources FILE [--paths FILE]` takes the versions
+  of the binding profile as a JSON list of texts and prints, for each binding claim, the
+  fingerprint each version gave it under the old rule and under the current one. The
+  Factory finds the trees and the versions in git; nothing here runs git.
 - **Roots.** `readKbRoots` reads `SDD_KB_ROOT` (default `inspire_kb`) and `SDD_SPEC_ROOT`
   (default `$SDD_KB_ROOT/01_spec`), as `plugin/base/bin/_lib.sh` does. The deriver never
   reads `.inspire/emanate.yml`.

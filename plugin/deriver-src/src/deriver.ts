@@ -1,6 +1,7 @@
 import { runDerive } from '@/run-derive'
 import { runLinks } from '@/run-links'
 import { runRefusals } from '@/run-refusals'
+import { runRemap } from '@/run-remap'
 import { runScanKb } from '@/run-scan-kb'
 
 const [command, ...args] = process.argv.slice(2)
@@ -13,7 +14,9 @@ if (command === 'derive') {
   runLinks(args)
 } else if (command === 'refusals') {
   runRefusals(args)
+} else if (command === 'remap') {
+  runRemap(args)
 } else {
-  console.error('Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE]')
+  console.error('Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE] | remap reading|bound-actions|binding-candidates …')
   process.exitCode = 2
 }

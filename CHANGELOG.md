@@ -51,6 +51,9 @@ reported a warning; each finding names the command that fixes it.
   that names its KB with `factory.kb_root` sets `SDD_KB_ROOT` to derive here.
 - **Each release carries the deriver as an asset**, `deriver.js`, the same file the plugin
   ships. INSPIRE Factory bundles it from there.
+- **The deriver reads a KB for INSPIRE Factory's remap.** `deriver.js remap` prints what
+  the remap needs to know about a KB before and after `/inspire:migrate`, so INSPIRE
+  Factory no longer reads the KB with code of its own. A project does not call it.
 
 ### Changed
 

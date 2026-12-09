@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 663cb768d400239763e9acf0afa4875bf109661b8ec910ff0db52f834659befd
+// source-sha256: 1fa959acf9f707fd838fbb7e283eac748fbff688727a86e5f5bf6a336ee31a04
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -3262,12 +3262,422 @@ function runRefusals(args) {
   process.stdout.write(lines.join(""));
 }
 
+// src/run-remap.ts
+import { readFileSync as readFileSync9 } from "fs";
+import { resolve as resolve7 } from "path";
+
+// src/remap/derive-bound-actions.ts
+function deriveBoundActions(repoRoot, specRoot, env, paths) {
+  const actions = [];
+  for (const candidate of findFrontier(repoRoot, specRoot, false)) {
+    if (candidate.kind !== "action")
+      continue;
+    if (paths !== undefined && !paths.has(candidate.path))
+      continue;
+    const context = new DerivationContext(repoRoot, candidate.kind, candidate.path, true, env);
+    deriveContent(context);
+    if (context.binding === undefined)
+      continue;
+    const fingerprints = new Map;
+    for (const claim of context.claims) {
+      if (claim.id.startsWith(`${context.unit.id}/binding/`))
+        fingerprints.set(claim.id, claim.fingerprint);
+    }
+    actions.push({ id: context.unit.id, action: context.binding.action, profile: context.binding.profile, fingerprints });
+  }
+  return actions;
+}
+
+// src/contracts/legacy-binding-claim-parts.ts
+function legacyBindingClaimParts(action, text) {
+  return [
+    { suffix: "binding/route", parts: ["route", action.inputs, text] },
+    { suffix: "binding/dispatch", parts: ["dispatch", text] },
+    { suffix: "binding/guard", parts: ["guard", action.roles, text] }
+  ];
+}
+
+// src/remap/read-binding-candidates.ts
+function readBindingCandidates(repoRoot, sources, paths, env = process.env) {
+  const { kbRoot, specRoot } = readKbRoots(env);
+  const actions = deriveBoundActions(repoRoot, specRoot, { ...env, SDD_KB_ROOT: kbRoot, SDD_SPEC_ROOT: specRoot }, paths);
+  const versions = new Map;
+  for (const source of sources) {
+    const doc = new MarkdownDocument(source);
+    const text = doc.section("Bindings").join(`
+`);
+    if (normalizeText(text) === "" || versions.has(text))
+      continue;
+    versions.set(text, { text, rule: readBindingRule(doc) });
+  }
+  const claims = [];
+  for (const action of actions) {
+    for (const [claimId, current] of action.fingerprints) {
+      const suffix = claimId.slice(action.id.length + 1);
+      claims.push({
+        claimId,
+        current,
+        versions: [...versions.values()].map((version) => ({
+          legacy: fingerprintOf(legacyBindingClaimParts(action.action, version.text), suffix),
+          rule: fingerprintOf(bindingClaimParts(action.action, version.rule), suffix)
+        }))
+      });
+    }
+  }
+  return { profile: actions[0]?.profile ?? "", versions: versions.size, claims };
+}
+function fingerprintOf(claims, suffix) {
+  const claim = claims.find((candidate) => candidate.suffix === suffix);
+  return claim === undefined ? null : fingerprintPayload(claim.parts);
+}
+
+// src/remap/read-remap.ts
+import { existsSync as existsSync2 } from "fs";
+import { join as join2 } from "path";
+
+// src/kb/find-wikilinks.ts
+function findWikilinks(text) {
+  return scanMarkdown(text).links.filter((link) => link.form === "wiki");
+}
+
+// src/remap/parse-conversion-links.ts
+function parseConversionLinks(text, from) {
+  const wikilinks = findWikilinks(text).map(({ inner, start, end }) => {
+    const pipe = inner.indexOf("|");
+    const target = (pipe === -1 ? inner : inner.slice(0, pipe)).replace(/\\$/, "");
+    const alias = pipe === -1 ? null : inner.slice(pipe + 1);
+    const written = writtenParts(target);
+    const named = alias !== null && alias !== "";
+    const text = named ? alias : convertedText(written);
+    const unlinked = named ? alias : `${written.file}${written.anchor}`;
+    return { form: "wiki", target, alias, text, written: inner, embed: false, unlinked, path: "", start, end };
+  });
+  const markdown = parseLinks(text, from).filter((link) => !wikilinks.some((wiki) => link.start < wiki.end && wiki.start < link.end)).map((link) => ({ ...link, start: link.embed ? link.start - 1 : link.start, form: "md", alias: null, unlinked: link.written }));
+  return [...wikilinks, ...markdown].sort((left, right) => left.start - right.start);
+}
+function writtenParts(target) {
+  const written = target.trim();
+  const hash = written.indexOf("#");
+  if (hash === -1)
+    return { file: written, anchor: "" };
+  return { file: written.slice(0, hash).trim(), anchor: written.slice(hash) };
+}
+function convertedText({ file, anchor }) {
+  if (file === "" && anchor !== "")
+    return anchor.slice(1);
+  return file.slice(file.lastIndexOf("/") + 1);
+}
+
+// src/remap/pre-conversion-reading.ts
+var preConversionReading = {
+  links: (text, from, linkedId) => parseConversionLinks(text, from).map((link) => readLink(link, linkedId)),
+  plainText: (text) => reduceSpecLinks(text).replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, "$2").replace(/\[\[([^\]]*)\]\]/g, "$1")
+};
+function readLink(link, linkedId) {
+  if (link.form === "md") {
+    const id = linkedId(link.path);
+    return { id, target: id, start: link.start };
+  }
+  const written = link.alias ?? link.target;
+  return { id: written.split("#")[0]?.trim() ?? "", target: targetId(link.target, written), start: link.start };
+}
+function targetId(target, written) {
+  const alias = written.split("|")[0] ?? "";
+  const named = (alias.includes("::") ? alias : target).split("#")[0]?.trim() ?? "";
+  const segment = named.slice(named.lastIndexOf("/") + 1).replace(/\.md$/, "");
+  return typedName(`${segment}.md`).replaceAll("::", ".");
+}
+
+// src/remap/conversion-text-reading.ts
+function conversionTextReading(resolver) {
+  return {
+    links: preConversionReading.links,
+    plainText: (text) => renderLinks(text, parseConversionLinks(text, ""), (link, written) => {
+      const path = resolver.path(link);
+      if (path === undefined)
+        return link.unlinked;
+      if (!isSpecFile(path))
+        return written;
+      return link.embed ? `!${link.text}` : link.text;
+    })
+  };
+}
+
+// src/remap/derive-claim-payloads.ts
+function deriveClaimPayloads(repoRoot, specRoot, env, reading) {
+  const payloads = new Map;
+  for (const candidate of findFrontier(repoRoot, specRoot, false)) {
+    const context = new DerivationContext(repoRoot, candidate.kind, candidate.path, true, env, reading);
+    deriveContent(context);
+    for (const claim of context.claims)
+      payloads.set(claim.id, { fingerprint: claim.fingerprint, parts: context.payloads.get(claim.id) ?? [], path: candidate.path });
+  }
+  return payloads;
+}
+
+// src/remap/derive-screen-claims.ts
+function deriveScreenClaims(repoRoot, specRoot, aliases, env, reading) {
+  const reverse = reverseAliases(aliases);
+  const claims = [];
+  const refused = [];
+  for (const candidate of findFrontier(repoRoot, specRoot, false)) {
+    if (candidate.kind !== "screen")
+      continue;
+    const contract = deriveContract(repoRoot, "screen", candidate.path, true, env, reading);
+    if (contract.refused !== undefined) {
+      refused.push(candidate.path);
+      continue;
+    }
+    const id = contract.unit.id;
+    const oldId = reverse.get(id);
+    const payloads = currentPayloads(id, contract.bindings);
+    for (const claim of contract.claims ?? []) {
+      const previousId = typeof oldId === "string" ? `${oldId}${claim.id.slice(id.length)}` : claim.id;
+      const parts = payloads.get(claim.id);
+      const previous = parts === undefined ? claim.fingerprint : previousFingerprint(parts, claim.fingerprint, reverse);
+      claims.push({ id: claim.id, previousId, fingerprint: claim.fingerprint, previousFingerprint: previous });
+    }
+  }
+  return { claims, refused };
+}
+function reverseAliases(aliases) {
+  const reverse = new Map;
+  for (const [oldId, newId] of aliases)
+    reverse.set(newId, reverse.has(newId) ? null : oldId);
+  return reverse;
+}
+function currentPayloads(id, bindings) {
+  const payloads = new Map;
+  for (const row of bindings?.navigation ?? []) {
+    payloads.set(`${id}/nav/${text(row.key)}`, [{ value: text(row.target), names: "screen" }, { value: text(row.trigger), names: "nothing" }]);
+  }
+  for (const row of bindings?.dispatches ?? []) {
+    payloads.set(`${id}/dispatch/${text(row.key)}`, [
+      { value: text(row.action), names: "nothing" },
+      { value: text(row.trigger), names: "nothing" },
+      { value: text(row.on_success), names: "outcome" },
+      { value: text(row.on_error), names: "outcome" }
+    ]);
+  }
+  return payloads;
+}
+function previousFingerprint(payload, current, reverse) {
+  if (fingerprintPayload(payload.map((part) => part.value)) !== current)
+    return null;
+  const previous = [];
+  for (const part of payload) {
+    const value = previousValue(part, reverse);
+    if (value === null)
+      return null;
+    previous.push(value);
+  }
+  return fingerprintPayload(previous);
+}
+function previousValue(part, reverse) {
+  if (part.names === "nothing")
+    return part.value;
+  const prefix = part.names === "outcome" ? "nav:" : "";
+  if (!part.value.startsWith(prefix))
+    return part.value;
+  const screen = part.value.slice(prefix.length);
+  if (!reverse.has(screen))
+    return part.value;
+  const oldScreen = reverse.get(screen);
+  return typeof oldScreen === "string" ? `${prefix}${oldScreen}` : null;
+}
+function text(value) {
+  return typeof value === "string" ? value : "";
+}
+
+// src/remap/link-resolver.ts
+import { existsSync, readFileSync as readFileSync8 } from "fs";
+import { basename as basename7, resolve as resolve6 } from "path";
+var typedNames = /\.(module|feature|entity|action|bundle|face|screen|process|component|layout|pattern)$/;
+
+class LinkResolver {
+  root;
+  ids = new Map;
+  index = new Map;
+  constructor(root, kbRoot, specRoot) {
+    this.root = root;
+    const files = [...new Set([kbRoot, specRoot, projectSkillsRoot].flatMap((directory) => listMarkdownFiles(root, directory)))].sort(compareText);
+    for (const path of files) {
+      const declared = new MarkdownDocument(readFileSync8(resolve6(root, path), "utf8")).scalar("id");
+      this.ids.set(path, declared === "" ? derivedId(path) : declared);
+      if (path.endsWith(".action.md"))
+        this.add("A", declared, path);
+      if (path.endsWith(".entity.md"))
+        this.add("E", declared.replaceAll("::", "."), path);
+      if (path.endsWith(".screen.md"))
+        this.add("S", declared, path);
+      const name = basename7(path, ".md");
+      this.add("N", name, path);
+      if (name.endsWith(".adr.rationale"))
+        this.add("N", `adr-${name.slice(0, -".adr.rationale".length)}.rationale`, path);
+      else if (name.endsWith(".adr"))
+        this.add("N", `adr-${name.slice(0, -".adr".length)}`, path);
+      else if (typedNames.test(name))
+        this.add("N", name.replace(typedNames, ""), path);
+    }
+    for (const [oldId, newId] of readScreenIdMap(root, specRoot))
+      this.add("M", oldId, newId);
+  }
+  id(link) {
+    const path = this.path(link);
+    if (path === undefined)
+      return "";
+    return (this.ids.get(path) ?? derivedId(path)).replaceAll("::", ".");
+  }
+  path(link) {
+    return link.form === "md" ? this.markdownTarget(link.path) : this.wikiTarget(link.target);
+  }
+  markdownTarget(path) {
+    return existsSync(resolve6(this.root, path)) ? path : undefined;
+  }
+  wikiTarget(written) {
+    let target = written.split("#")[0] ?? "";
+    if (target.includes("/"))
+      target = target.slice(target.lastIndexOf("/") + 1).replace(/\.md$/, "");
+    if (target === "")
+      return;
+    let found;
+    if (target.includes("::"))
+      found = this.lookup("A", target) ?? this.lookup("E", target.replaceAll("::", "."));
+    else if (target.includes("."))
+      found = this.lookup("A", target.replaceAll(".", "::")) ?? this.lookup("E", target) ?? this.lookup("N", target);
+    if (found !== undefined)
+      return found;
+    const moved = this.lookup("M", target);
+    const screen = this.lookup("S", target) ?? (moved === undefined ? undefined : this.lookup("S", moved));
+    return screen ?? this.lookup("N", target);
+  }
+  add(kind, key, path) {
+    const entry = `${kind}\x1F${key}`;
+    if (key !== "" && !this.index.has(entry))
+      this.index.set(entry, path);
+  }
+  lookup(kind, key) {
+    return this.index.get(`${kind}\x1F${key}`);
+  }
+}
+function derivedId(path) {
+  const name = basename7(path, ".md");
+  if (name.endsWith(".adr.rationale"))
+    return `adr-${name.slice(0, -".adr.rationale".length)}.rationale`;
+  if (name.endsWith(".adr"))
+    return `adr-${name.slice(0, -".adr".length)}`;
+  if (name.endsWith(".template"))
+    return name;
+  return name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
+}
+
+// src/remap/plan-link-restamps.ts
+function planLinkRestamps(before, after, resolvers) {
+  const restamps = new Map;
+  const changed = new Map;
+  for (const [id, current] of after) {
+    const previous = before.get(id);
+    if (previous === undefined || previous.fingerprint === current.fingerprint)
+      continue;
+    const was = canonical(previous, resolvers.before);
+    const now = canonical(current, resolvers.after);
+    if (was.length === now.length && was.every((part, index) => part === now[index]))
+      restamps.set(id, { from: previous.fingerprint, to: current.fingerprint });
+    else
+      changed.set(id, previous.fingerprint);
+  }
+  return { restamps, changed };
+}
+function canonical(payload, resolver) {
+  return payload.parts.map((part) => normalizeText(renderLinks(part, parseConversionLinks(part, payload.path), (link) => rendered(link, resolver.id(link)))));
+}
+function rendered(link, id) {
+  if (id === "")
+    return link.unlinked;
+  return `${link.embed ? "!" : ""}${link.text}\x00${id}\x00`;
+}
+
+// src/remap/serialize-bound-actions.ts
+function serializeBoundActions(actions) {
+  return actions.map(({ id, profile, fingerprints }) => ({ id, profile, fingerprints: Object.fromEntries(fingerprints) }));
+}
+
+// src/remap/read-remap.ts
+function readRemap(repoRoot, before, after, env = process.env) {
+  const { kbRoot, specRoot } = readKbRoots(env);
+  const roots = { ...env, SDD_KB_ROOT: kbRoot, SDD_SPEC_ROOT: specRoot };
+  const aliases = readScreenIdMap(repoRoot, specRoot);
+  const reading = { screens: [...aliases], boundActions: serializeBoundActions(deriveBoundActions(repoRoot, specRoot, roots)), screenClaims: null, links: null };
+  if (aliases.size > 0) {
+    const isBeforeMapped = before !== undefined && existsSync2(join2(before, specRoot, "_migration", "id-map.json"));
+    reading.screenClaims = isBeforeMapped ? deriveScreenClaims(before, specRoot, aliases, roots, preConversionReading) : deriveScreenClaims(repoRoot, specRoot, aliases, roots, markdownReading);
+  }
+  if (before !== undefined) {
+    const afterTree = after ?? repoRoot;
+    const resolvers = { before: new LinkResolver(before, kbRoot, specRoot), after: new LinkResolver(afterTree, kbRoot, specRoot) };
+    const stamped = deriveClaimPayloads(before, specRoot, roots, preConversionReading);
+    const converted = deriveClaimPayloads(before, specRoot, roots, conversionTextReading(resolvers.before));
+    const previous = new Map;
+    for (const [id, payload] of stamped)
+      previous.set(id, { ...payload, parts: converted.get(id)?.parts ?? payload.parts });
+    const { restamps, changed } = planLinkRestamps(previous, deriveClaimPayloads(afterTree, specRoot, roots, markdownReading), resolvers);
+    reading.links = { restamps: Object.fromEntries(restamps), changed: Object.fromEntries(changed) };
+  }
+  return reading;
+}
+
+// src/run-remap.ts
+var usage3 = "Usage: remap reading [--before DIR] [--after DIR] | remap bound-actions [--paths FILE] | remap binding-candidates --sources FILE [--paths FILE]";
+function option(args, name) {
+  const index = args.indexOf(name);
+  if (index === -1)
+    return;
+  const value = args[index + 1];
+  if (value === undefined)
+    throw new DerivationError(2, usage3);
+  return value;
+}
+function pathSet(file) {
+  if (file === undefined)
+    return;
+  return new Set(readFileSync9(file, "utf8").split(`
+`).filter((line) => line !== ""));
+}
+function remap(args) {
+  const [mode, ...rest] = args;
+  const repoRoot = process.cwd();
+  if (mode === "reading") {
+    const before = option(rest, "--before");
+    const after = option(rest, "--after");
+    return readRemap(repoRoot, before === undefined ? undefined : resolve7(before), after === undefined ? undefined : resolve7(after));
+  }
+  if (mode === "bound-actions") {
+    const { kbRoot, specRoot } = readKbRoots();
+    return serializeBoundActions(deriveBoundActions(repoRoot, specRoot, { ...process.env, SDD_KB_ROOT: kbRoot, SDD_SPEC_ROOT: specRoot }, pathSet(option(rest, "--paths"))));
+  }
+  if (mode === "binding-candidates") {
+    const sources = option(rest, "--sources");
+    if (sources === undefined)
+      throw new DerivationError(2, usage3);
+    return readBindingCandidates(repoRoot, JSON.parse(readFileSync9(sources, "utf8")), pathSet(option(rest, "--paths")));
+  }
+  throw new DerivationError(2, usage3);
+}
+function runRemap(args) {
+  try {
+    console.log(JSON.stringify(remap(args)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = error instanceof DerivationError ? error.exitCode : 1;
+  }
+}
+
 // src/run-scan-kb.ts
-import { resolve as resolve11 } from "path";
+import { resolve as resolve13 } from "path";
 
 // src/kb/scan-kb.ts
-import { existsSync, readFileSync as readFileSync11 } from "fs";
-import { basename as basename8, resolve as resolve10 } from "path";
+import { existsSync as existsSync3, readFileSync as readFileSync13 } from "fs";
+import { basename as basename9, resolve as resolve12 } from "path";
 
 // src/kb/missing-unit.ts
 function missingUnit(requirement) {
@@ -3276,7 +3686,7 @@ function missingUnit(requirement) {
 
 // src/kb/require-concept-layout.ts
 import { statSync as statSync2 } from "fs";
-import { resolve as resolve6 } from "path";
+import { resolve as resolve8 } from "path";
 
 // src/errors/planner-error.ts
 class PlannerError extends Error {
@@ -3301,17 +3711,12 @@ function requireConceptLayout(repoRoot, kbRoot) {
   }
 }
 function isDirectory(repoRoot, path) {
-  return statSync2(resolve6(repoRoot, path), { throwIfNoEntry: false })?.isDirectory() === true;
+  return statSync2(resolve8(repoRoot, path), { throwIfNoEntry: false })?.isDirectory() === true;
 }
 
 // src/kb/require-markdown-links.ts
-import { readFileSync as readFileSync8 } from "fs";
-import { resolve as resolve7 } from "path";
-
-// src/kb/find-wikilinks.ts
-function findWikilinks(text) {
-  return scanMarkdown(text).links.filter((link) => link.form === "wiki");
-}
+import { readFileSync as readFileSync10 } from "fs";
+import { resolve as resolve9 } from "path";
 
 // src/kb/list-kb-markdown.ts
 function listKbMarkdown(repoRoot, roots) {
@@ -3322,7 +3727,7 @@ function listKbMarkdown(repoRoot, roots) {
 // src/kb/require-markdown-links.ts
 var named = 5;
 function requireMarkdownLinks(repoRoot, kbRoot, specRoot) {
-  const holding = listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync8(resolve7(repoRoot, path), "utf8")).length > 0);
+  const holding = listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync10(resolve9(repoRoot, path), "utf8")).length > 0);
   if (holding.length === 0)
     return;
   const more = holding.length > named ? ` and ${String(holding.length - named)} more` : "";
@@ -3340,8 +3745,8 @@ function deriveEntry() {
 var deriveCommand = [process.execPath, "--config=/dev/null", "--no-env-file", ...deriveEntry()];
 
 // src/kb/scan-unit.ts
-import { readFileSync as readFileSync10 } from "fs";
-import { basename as basename7, resolve as resolve9 } from "path";
+import { readFileSync as readFileSync12 } from "fs";
+import { basename as basename8, resolve as resolve11 } from "path";
 
 // src/commands/command-process.ts
 import { spawn } from "child_process";
@@ -3425,8 +3830,8 @@ function createCommandRunner(signal) {
 }
 
 // src/planner/resolve-layer-profiles.ts
-import { readFileSync as readFileSync9, statSync as statSync3 } from "fs";
-import { resolve as resolve8 } from "path";
+import { readFileSync as readFileSync11, statSync as statSync3 } from "fs";
+import { resolve as resolve10 } from "path";
 function resolveLayerProfiles(repoRoot, env) {
   const { kbRoot, specRoot } = readKbRoots(env);
   const reader = createReader(repoRoot);
@@ -3482,8 +3887,8 @@ function declaredProfiles(paths, reader, skills) {
 }
 function createReader(repoRoot) {
   return {
-    exists: (path) => statSync3(resolve8(repoRoot, path), { throwIfNoEntry: false })?.isFile() === true,
-    read: (path) => new MarkdownDocument(readFileSync9(resolve8(repoRoot, path), "utf8"))
+    exists: (path) => statSync3(resolve10(repoRoot, path), { throwIfNoEntry: false })?.isFile() === true,
+    read: (path) => new MarkdownDocument(readFileSync11(resolve10(repoRoot, path), "utf8"))
   };
 }
 function declaredFallbackId(path) {
@@ -3552,13 +3957,13 @@ function toDerivedUnit({ kind, path }, derivation, layerProfiles) {
     throw new PlannerError(6, `derive.ts exited ${String(exitCode)} on ${kind} ${path}`);
   }
   const contract = parseContract(derivation?.stdout ?? "");
-  const id = text(contract?.unit?.id);
+  const id = text2(contract?.unit?.id);
   if (contract === null || id === "") {
     throw new PlannerError(6, `derive.ts produced no readable contract for ${kind} ${path}`);
   }
-  const module = text(contract.unit?.module);
-  const population = text(contract.unit?.population);
-  const datastore = text(contract.unit?.datastore);
+  const module = text2(contract.unit?.module);
+  const population = text2(contract.unit?.population);
+  const datastore = text2(contract.unit?.datastore);
   const claims = Array.isArray(contract.claims) ? contract.claims : [];
   const face = faceOfUnit(kind, id, path);
   const unit = {
@@ -3571,26 +3976,26 @@ function toDerivedUnit({ kind, path }, derivation, layerProfiles) {
     datastore: datastore === "" ? null : datastore,
     profiles: profilesOf(kind, id, face, datastore, layerProfiles),
     requires: (contract.requires ?? []).map((requirement) => ({
-      kind: text(requirement.kind),
-      id: text(requirement.id),
+      kind: text2(requirement.kind),
+      id: text2(requirement.id),
       ordering: requirement.ordering !== false
     })),
     claims: claims.length
   };
-  const embeddedIn = text(contract.unit?.embedded_in);
+  const embeddedIn = text2(contract.unit?.embedded_in);
   const derived = {
     unit,
-    claims: claims.map((claim) => ({ id: text(claim.id), fingerprint: text(claim.fingerprint) })),
+    claims: claims.map((claim) => ({ id: text2(claim.id), fingerprint: text2(claim.fingerprint) })),
     ...embeddedIn === "" ? {} : { embeddedIn }
   };
-  const runRefusals = (contract.refused ?? []).filter((refusal) => runRefusalClasses.has(text(refusal.class))).map(toRefusal);
+  const runRefusals = (contract.refused ?? []).filter((refusal) => runRefusalClasses.has(text2(refusal.class))).map(toRefusal);
   if (runRefusals.length > 0)
     derived.runRefusals = runRefusals;
   return derived;
 }
 function toRefusal(refusal) {
-  const target = text(refusal.target);
-  return { code: text(refusal.class), target: target === "" ? null : target, message: text(refusal.message), remedy: text(refusal.remedy) };
+  const target = text2(refusal.target);
+  return { code: text2(refusal.class), target: target === "" ? null : target, message: text2(refusal.message), remedy: text2(refusal.remedy) };
 }
 function parseContract(stdout) {
   try {
@@ -3626,7 +4031,7 @@ function faceOfUnit(kind, id, path) {
     return /(?:^|\/)_faces\/([^/]+)\/_processes\//.exec(path)?.[1] ?? null;
   return null;
 }
-function text(value) {
+function text2(value) {
   if (typeof value === "string") {
     return value;
   }
@@ -3635,7 +4040,7 @@ function text(value) {
 
 // src/kb/scan-unit.ts
 async function scanUnit(project, command, candidate, env) {
-  const body = readFileSync10(resolve9(project, candidate.path), "utf8");
+  const body = readFileSync12(resolve11(project, candidate.path), "utf8");
   const metadata = body.startsWith(`---
 `) ? body.slice(4, body.indexOf(`
 ---`, 4)) : "";
@@ -3647,7 +4052,7 @@ async function scanUnit(project, command, candidate, env) {
       throw new Error("No derived unit");
     return { ...result.unit, referenced_by: [], lifecycle, missing: false, diagnostics: result.unit.claims === 0 ? ["Contract has no derived claims; inspect the specification before running."] : [] };
   } catch (error) {
-    const id = metadata.match(/^id:\s*["']?([^\s"']+)/m)?.[1]?.replaceAll("::", ".") ?? basename7(candidate.path, ".md");
+    const id = metadata.match(/^id:\s*["']?([^\s"']+)/m)?.[1]?.replaceAll("::", ".") ?? basename8(candidate.path, ".md");
     return { kind: candidate.kind, id, path: candidate.path, module: metadata.match(/^module:\s*(\S+)/m)?.[1] ?? null, face: null, population: null, datastore: null, profiles: [], requires: [], claims: 0, referenced_by: [], lifecycle, missing: false, diagnostics: [error instanceof Error ? error.message : String(error)] };
   }
 }
@@ -3666,14 +4071,14 @@ async function scanKb(project, env = process.env, command = deriveCommand) {
     throw new Error("Duplicate unit ids in knowledge base");
   const files = new Set;
   for (const root of new Set([kbRoot, specRoot])) {
-    for (const path of new Bun.Glob("**/*.md").scanSync({ cwd: resolve10(project, root) }))
+    for (const path of new Bun.Glob("**/*.md").scanSync({ cwd: resolve12(project, root) }))
       files.add(`${root}/${path}`);
   }
   for (const path of [...files].sort()) {
     const source = byPath.get(path);
-    const body = readFileSync11(resolve10(project, path), "utf8");
+    const body = readFileSync13(resolve12(project, path), "utf8");
     for (const link of parseLinks(body, path)) {
-      if (!existsSync(resolve10(project, link.path))) {
+      if (!existsSync3(resolve12(project, link.path))) {
         source?.diagnostics.push(`Broken link: ${link.target} names no file (${link.path}), so it names no unit.`);
         continue;
       }
@@ -3696,7 +4101,7 @@ async function scanKb(project, env = process.env, command = deriveCommand) {
     }
   }
   units.sort((left, right) => left.id.localeCompare(right.id));
-  return { schema: "inspire-factory.kb-inventory/2", project: basename8(resolve10(project)), scope: [...new Set([kbRoot, specRoot])], units };
+  return { schema: "inspire-factory.kb-inventory/2", project: basename9(resolve12(project)), scope: [...new Set([kbRoot, specRoot])], units };
 }
 
 // src/run-scan-kb.ts
@@ -3704,7 +4109,7 @@ async function runScanKb(args) {
   const project = args[0];
   if (project === undefined)
     throw new Error("Usage: scan-kb PROJECT_ROOT");
-  console.log(JSON.stringify(await scanKb(resolve11(project)), null, 2));
+  console.log(JSON.stringify(await scanKb(resolve13(project)), null, 2));
 }
 
 // src/deriver.ts
@@ -3717,7 +4122,9 @@ if (command === "derive") {
   runLinks(args);
 } else if (command === "refusals") {
   runRefusals(args);
+} else if (command === "remap") {
+  runRemap(args);
 } else {
-  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE]");
+  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE] | remap reading|bound-actions|binding-candidates \u2026");
   process.exitCode = 2;
 }
