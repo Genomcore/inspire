@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # The deriver: the file shipped as base/bin/deriver.js against its source in
 # deriver-src/, and against a fresh build and the source's own tests when Bun is present.
+# The types are checked only when deriver-src/ has its development dependencies installed:
+# this file never installs them, so it needs no registry.
 set -uo pipefail
 HERE="$(cd -P "$(dirname "$0")/.." && pwd -P)"
 PLUGIN_ROOT="$(cd -P "$HERE/.." && pwd -P)"
@@ -24,6 +26,7 @@ check "the source declares no runtime dependency" "jq -e '.dependencies == null'
 # --- a fresh build, and the source's tests ---------------------------------
 BUILD_LABEL="a fresh build of deriver-src equals the shipped file"
 TEST_LABEL="the source's own tests pass"
+TYPES_LABEL="the source passes tsc --noEmit"
 if command -v bun >/dev/null 2>&1; then
   out="$(mktemp -d)"
   if [ "$(bun --version)" = "$(sed -n 's|^// bun: ||p' "$BUILT")" ]; then
@@ -40,12 +43,22 @@ if command -v bun >/dev/null 2>&1; then
   else
     bad "$TEST_LABEL ($(grep -E ' fail$|^\(fail\)' "$out/test.log" | head -n 3 | tr '\n' ' '))"
   fi
+  if [ -x "$SRC/node_modules/.bin/tsc" ]; then
+    if ( cd "$SRC" && bun run typecheck ) >"$out/types.log" 2>&1; then
+      ok "$TYPES_LABEL"
+    else
+      bad "$TYPES_LABEL ($(grep -E 'error TS' "$out/types.log" | head -n 3 | tr '\n' ' '))"
+    fi
+  else
+    skip "$TYPES_LABEL (run bun install in plugin/deriver-src first)"
+  fi
   PATH="/usr/bin:/bin" bash "$BUILD" --out "$out/none.js" >"$out/log" 2>&1
   eq "without Bun the build stops with exit 2 and writes nothing" "$? $([ -e "$out/none.js" ] && echo written || echo none)" "2 none"
   rm -rf "$out"
 else
   skip "$BUILD_LABEL (no Bun)"
   skip "$TEST_LABEL (no Bun)"
+  skip "$TYPES_LABEL (no Bun)"
   skip "without Bun the build stops with exit 2 and writes nothing (no Bun to hide)"
 fi
 

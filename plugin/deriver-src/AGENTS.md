@@ -15,14 +15,21 @@ contract: the planner, the solver, the unit task and the remap.
 
 ```sh
 cd plugin/deriver-src
+bun install                           # once: typescript and @types/bun, for the typecheck
 bun test                              # the source's tests
+bun run typecheck                     # tsc --noEmit
 bun src/derive.ts <kind> <id>         # derive one unit of the project in the working directory
 bun src/scan-kb.ts PROJECT_ROOT       # the inventory of every unit
 bash ../scripts/build-deriver.sh      # rebuild plugin/base/bin/deriver.js
 ```
 
-The source has no runtime dependency. `tsc --noEmit` needs `typescript` and `@types/bun`,
+The source has no runtime dependency. The typecheck needs `typescript` and `@types/bun`,
 which `bun install` reads from the registry; the tests and the build need neither.
+
+**Typecheck before a change is done.** Bun runs TypeScript without checking its types, so a
+type error can pass every test. `plugin/test/deriver/01-built-copy.sh` runs the typecheck
+when `node_modules/` is installed and reports it as skipped when it is not; it never
+installs anything.
 
 **Rebuild after every change under `src/`.** `plugin/test/deriver/01-built-copy.sh` fails
 when the shipped file names another source hash than the one of `src/`.
