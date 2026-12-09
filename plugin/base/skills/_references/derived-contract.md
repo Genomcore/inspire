@@ -1,7 +1,7 @@
 # The derived contract
 
-The structured, language-neutral projection of one **unit** — what INSPIRE
-Factory's deriver prints on stdout, and the single input both its planner and the
+The structured, language-neutral projection of one **unit** — what the deriver
+prints on stdout, and the single input both INSPIRE Factory's planner and the
 unit's agent read. This file owns its JSON shape, the
 fingerprint rule, the exit codes and the refusal classes derive names itself.
 
@@ -79,8 +79,10 @@ derive <entity|action|screen|component|pattern|layout|bundle|process|store> --fi
 
 The current working directory is the repo root; `SDD_SPEC_ROOT` (default
 `inspire_kb/01_spec`) names the specification and `SDD_KB_ROOT` (default
-`inspire_kb`) the knowledge base, as everywhere in `.inspire/bin/`. INSPIRE Factory exposes this as
-`bun run derive`.
+`inspire_kb`) the knowledge base, as everywhere in `.inspire/bin/`. In a project the
+command is `.inspire/bin/derive.sh`, which runs the deriver shipped beside it
+(`deriver.js`) and needs Bun: without it the script exits `127` and says so. INSPIRE
+Factory runs the same deriver, taken from the release.
 
 **It writes nothing** — no file, no log, no KB edit. Stdout is JSON, stderr is
 the grouped human report.
@@ -567,7 +569,7 @@ build its service by hand, and the running application never exposes it.
 
 The claims are identities only: the contract carries no binding section, and an
 implementer reads the profile and the action's preconditions itself. They are
-derived by INSPIRE Factory's deriver.
+derived by the deriver.
 
 - **The profile set** is the project-wide one: `stack.md`'s frontmatter
   `profiles:` list, plus the language each declared skill names in `language:`.

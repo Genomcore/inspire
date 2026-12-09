@@ -53,9 +53,13 @@ perturb it.
    their PR's merge commit, not at the bump commit inside it.
 2. **Publish a GitHub release** for that tag, titled `v<version>`, whose body
    is that version's `CHANGELOG.md` section with the `## <version> — <date>`
-   heading dropped — `gh release create v<version> --title v<version>
-   --notes-file <notes>`. The changelog section *is* the release notes; there
-   is no second place to write them.
+   heading dropped, and with the deriver as its one asset —
+   `gh release create v<version> --title v<version> --notes-file <notes>
+   plugin/base/bin/deriver.js`, run from a checkout of the tag. The changelog
+   section *is* the release notes; there is no second place to write them. The
+   asset is the file the plugin ships, so INSPIRE Factory bundles the deriver of
+   a release without installing the plugin; before attaching it, check that
+   `plugin/test/deriver/01-built-copy.sh` passes at the tag.
 
 The tag carries two checks, and both go quiet without it.
 `plugin/test/manifest/03-reproduction-sweep.sh` checks an **untagged** manifest by
