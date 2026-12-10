@@ -1,5 +1,5 @@
 {
-  "commit": "ac7d385c894c67eb681ffa43f0e61b78ee35ab02",
+  "commit": "5d168a40f04ca244a598331057b1206577f2dfa6",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -153,7 +153,7 @@
     ".claude/skills/inspire-workspace/review.workflow.mjs": "14172a2d0211aafd56c519258ed04fa56554247f04ff892aeed3e9babf067c69",
     ".inspire/bin/README.md": "f069d5bb54852412bfc20526ebb28cc1e0a616a01d64c31d0278584b093260d7",
     ".inspire/bin/_keyed-heads.sh": "c55f80c69dd1483dceb9833aafbbd0f044ea1309ca0e7d2cd6d32cfa0a75f911",
-    ".inspire/bin/_lib.sh": "4c13d1fccd9cbc9095534751ce52e72d922c46960137018018688e119a7b1199",
+    ".inspire/bin/_lib.sh": "5bec619e7d9acb1edf2491af121af6bfe73c50252c2a1a73d02f573cba34d2ba",
     ".inspire/bin/_link-reads.sh": "dc701491f52e33acca45cb02be5dc8611aaefdc6bad44048f91cf7c9437b1e82",
     ".inspire/bin/action-fields-in-entity.sh": "1d533c36d85959da29e2f252679dd48d6a7359140a98cc11936510d6ef24075d",
     ".inspire/bin/acyclic-deps.sh": "7c12cc1ef8f12936d1563191fc8494ffc6011e281820910de4336e21b858d8db",
