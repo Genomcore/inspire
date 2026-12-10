@@ -67,6 +67,10 @@ env:
   # landed after the approval gets published.
   REQUIRE_APPROVAL_ON_HEAD: 'true'
   TZ_RELEASE: Europe/Madrid
+  # Files attached to each GitHub Release, as paths at the merge commit, separated by
+  # spaces. Inspire: the deriver, which INSPIRE Factory downloads by version and
+  # sha256. Factory: none.
+  RELEASE_ASSETS: plugin/base/bin/deriver.js
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
 
@@ -270,12 +274,25 @@ jobs:
             fi
           fi
 
+          # The release's files, read before the tag exists: a missing one stops the
+          # run here, never with a tag and no release.
+          assets=()
+          for path in $RELEASE_ASSETS; do
+            asset="$RUNNER_TEMP/assets/$(basename "$path")"
+            mkdir -p "$(dirname "$asset")"
+            if ! git show "$MERGE_SHA:$path" > "$asset"; then
+              echo "::error::$path is not in $MERGE_SHA: the release would ship without it."
+              exit 1
+            fi
+            assets+=("$asset")
+          done
+
           # Lightweight tag on the merge commit (the /template-release convention).
           gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$MERGE_SHA" >/dev/null
           if grep -q '[^[:space:]]' notes.md; then
-            gh release create "$tag" --title "$tag" --notes-file notes.md --verify-tag
+            gh release create "$tag" --title "$tag" --notes-file notes.md --verify-tag ${assets[@]+"${assets[@]}"}
           else
-            gh release create "$tag" --title "$tag" --generate-notes --verify-tag
+            gh release create "$tag" --title "$tag" --generate-notes --verify-tag ${assets[@]+"${assets[@]}"}
           fi
           echo "Published $tag @ ${MERGE_SHA:0:7}" | tee -a "$GITHUB_STEP_SUMMARY"
 
