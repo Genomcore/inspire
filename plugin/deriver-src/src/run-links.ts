@@ -1,17 +1,22 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { linkCacheName } from '@/kb/link-cache-name'
 import { linkPositions } from '@/kb/link-positions'
 import { linkRecord } from '@/kb/link-record'
 import { linkRows } from '@/kb/link-rows'
 
-const usage = 'Usage: links <file> [wiki] | links --positions [--root DIR] (--list FILE | <file>...) | links --record <file>'
+const usage = 'Usage: links <file> [wiki] | links --positions [--root DIR] (--list FILE | <file>...) | links --record <file> | links --cache DIR --list FILE'
 
 export function runLinks(args: readonly string[]): void {
   const [first, ...rest] = args
   if (first === undefined) {
     console.error(usage)
     process.exitCode = 2
+    return
+  }
+  if (first === '--cache') {
+    writeCache(rest)
     return
   }
   let output: string
@@ -37,4 +42,18 @@ function positionsOutput(args: readonly string[]): string {
     else names.push(arg)
   }
   return names.map((name) => linkPositions(root === '' ? name : join(root, name), name)).join('')
+}
+
+function writeCache(args: readonly string[]): void {
+  const [directory, flag, list] = args
+  if (directory === undefined || flag !== '--list' || list === undefined || args.length !== 3) throw new Error(usage)
+  for (const name of readFileSync(list, 'latin1').split('\n').filter((line) => line !== '')) {
+    let rows: string
+    try {
+      rows = linkRows(name, true)
+    } catch {
+      continue
+    }
+    writeFileSync(`${directory}/${linkCacheName(name)}`, Buffer.from(rows, 'latin1'))
+  }
 }

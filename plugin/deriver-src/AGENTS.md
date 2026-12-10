@@ -49,10 +49,15 @@ when the shipped file names another source hash than the one of `src/`.
   the inventory. `src/deriver.ts` is the entry of the built file and takes a command as its
   first argument: `deriver.js derive …`, `deriver.js scan-kb …`, `deriver.js links …`,
   `deriver.js refusals [SCOPE]`. `refusals` derives every unit under the spec root (or under
-  `SCOPE`) and prints one JSON line for each refusal, with the unit's lifecycle; the review
-  rule `plugin/base/bin/derive-refusals.sh` turns each line into a finding.
+  `SCOPE`) and prints one JSON line for each refusal, with the unit's lifecycle and
+  `frontmatter_error`, the YAML error of a frontmatter that does not parse (empty when it
+  parses); the review rule `plugin/base/bin/derive-refusals.sh` turns each line into a
+  finding.
 - **Links.** `scanMarkdown` is the one reader of the link syntax in INSPIRE. `links <file>
   [wiki]` prints the rows that `sdd_links` in `plugin/base/bin/_lib.sh` gives the rules.
+  `links --cache DIR --list FILE` writes the `wiki` rows of every file the list names into
+  `DIR`, one file each, named by its path with `%` as `%25` and `/` as `%2F`: `review.sh`
+  reads every link of the KB with it in one run, and `sdd_links` reads from there.
   `links --positions` prints where each link starts and ends, in bytes, for
   `plugin/scripts/migrate-links.sh`. `links --record <file>` prints the record of a case of
   `plugin/test/fixtures/link-syntax/`. The first two read a file as bytes, so a file that is

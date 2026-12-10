@@ -9,7 +9,7 @@ BIN="$PLUGIN_ROOT/base/bin"
 . "$HERE/lib/assert.sh"
 
 if ! command -v bun >/dev/null 2>&1; then
-  skipped 9 "no Bun"
+  skipped 15 "no Bun"
   summary
   exit 0
 fi
@@ -37,8 +37,25 @@ for rule in acyclic-deps.sh links-resolve.sh; do
 done
 
 out="$(crashing env SDD_REVIEW_RULES="acyclic-deps.sh links-resolve.sh" bash "$BIN/review.sh" 2>&1)"; code=$?
-eq "the review fails when its rules could not read the links" "$code" 1
-has "and does not report a pass" "$out" "review: FAIL"
-check "and no rule reported the KB as clean" "! printf '%s' \"\$out\" | grep -q 'review: PASS'"
+eq "the review exits 2 when its rules could not read the links" "$code" 2
+has "and says its rules could not run" "$out" "review: FAIL — one or more rules could not run"
+has "and names the rule that gave no verdict" "$out" "review: acyclic-deps.sh stopped without a verdict (exit 2)"
+check "and never reports a pass" "! printf '%s' \"\$out\" | grep -q 'review: PASS'"
+
+# The pre-commit hook runs the review on the staged specs. When the review could not
+# read them, the commit is blocked with the reason, never let through as clean.
+G="$T/g"
+mkdir -p "$G/.inspire" "$G/.claude/inspire"
+cp -R "$BIN" "$G/.inspire/bin"
+cp -R "$PLUGIN_ROOT/base/hooks" "$G/.claude/inspire/hooks"
+cp -R "$T/p/kb" "$G/inspire_kb"
+( cd "$G" && git init -q && git add -A ) >/dev/null 2>&1
+err="$(cd "$G" && PATH="$T/broken:$PATH" bash .claude/inspire/hooks/pre-commit.sh "git commit -m x" 2>&1 >/dev/null)"; code=$?
+eq "when the review could not read the staged specs, pre-commit blocks (exit 2)" "$code" 2
+has "pre-commit says the review could not check them" "$err" "pre-commit: blocked — the review could not check the staged specs (exit 2)"
+has "and shows what the review said" "$err" "the deriver could not read the links of"
+err="$(cd "$G" && bash .claude/inspire/hooks/pre-commit.sh "git commit -m x" 2>&1 >/dev/null)"; code=$?
+eq "with a working deriver, pre-commit blocks on the cycle as a finding" "$code" 2
+has "and names it" "$err" "cycle"
 
 summary

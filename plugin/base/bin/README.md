@@ -163,7 +163,13 @@ its reach.
 **Stdout** is reserved for human-readable summary output (used by skills when
 they want to format findings for conversational presentation).
 
-**Exit code:** `0` if no `error`-severity findings; `1` if any.
+**Exit code:** `0` if no `error`-severity findings; `1` if any; `2` if the rule stopped
+without a verdict, saying why on stderr as text (the deriver failed on a file's links);
+`127` if a tool it needs, Bun among them, is missing. `review.sh` exits `127` when it lacks
+a tool itself, `2` when any rule gave no verdict, else `1` when any rule reported an error,
+else `0`. It reads the links of every Markdown file of the KB once, in one deriver run, before its rules
+start (`SDD_LINKS_CACHE`), and the pre-commit hook blocks a commit whose review exited `2`
+or `127`.
 
 ## Scope
 

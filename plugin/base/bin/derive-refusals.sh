@@ -43,15 +43,19 @@ if ! sdd_deriver refusals "$SCOPE" > "$REFUSALS"; then
 fi
 
 # One jq for every refusal. A unit that could not be derived at all carries no
-# class: its message is the deriver's error.
+# class: its message is the deriver's error. Such a unit, and one whose frontmatter
+# does not parse, is an error whatever its lifecycle, which nobody could read.
 jq -c --arg rule "$RULE" '
-  (if .lifecycle == "accepted" or .lifecycle == "stable" then "error" else "warning" end) as $severity
+  (.frontmatter_error // "") as $unreadable
+  | (if .class == "" or $unreadable != "" or .lifecycle == "accepted" or .lifecycle == "stable" then "error" else "warning" end) as $severity
   | .class as $class
   | (if $class == "" then "the unit could not be derived: " + .message
      elif (.message | startswith($class + ":")) then .message
      else $class + ": " + .message end) as $message
   | {severity: $severity, rule: $rule, target: (if .target == "" then .path else .target end),
-     message: ($message + (if .remedy == "" then "" else " — remedy: " + .remedy end))}' "$REFUSALS" >&2
+     message: ($message
+       + (if $unreadable == "" then "" else " (its frontmatter could not be read, so its lifecycle is unknown: " + $unreadable + ")" end)
+       + (if .remedy == "" then "" else " — remedy: " + .remedy end))}' "$REFUSALS" >&2
 
-grep -q '"lifecycle":"\(accepted\|stable\)"' "$REFUSALS" && exit 1
+grep -q '"lifecycle":"\(accepted\|stable\)"\|"class":""\|"frontmatter_error":"[^"]' "$REFUSALS" && exit 1
 exit 0

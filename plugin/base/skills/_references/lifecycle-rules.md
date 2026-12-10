@@ -98,7 +98,7 @@ The tier-3 rules ramp severity by the *current object's* lifecycle, not by the l
 
 `links-resolve` is outside the ramp: a wikilink, and a Markdown link whose path names no file or directory, are errors at every lifecycle, because a skill creates a link's target before it writes the link ([kb-links.md](kb-links.md)).
 
-`derive-refusals` runs the deriver, the program INSPIRE Factory builds every unit from, so a unit it reports at `accepted` is a unit the Factory refuses before a run. No class is graded apart: the five *presence* classes (`OS-A1`, `OS-A3`, `OS-A4`, `OS-E1`, `OS-E3`) follow the columns above like every other. `keys-present` (the use-case classes `OS-F1`–`OS-F4`) and `constraints-mechanics` (`W-1`) report warnings only. See [`keyed-heads.md`](keyed-heads.md) § "Severity".
+`derive-refusals` runs the deriver, the program INSPIRE Factory builds every unit from, so a unit it reports at `accepted` is a unit the Factory refuses before a run. A unit whose frontmatter does not parse, and one the deriver cannot derive at all, is an error at every lifecycle: its lifecycle could not be read. No class is graded apart: the five *presence* classes (`OS-A1`, `OS-A3`, `OS-A4`, `OS-E1`, `OS-E3`) follow the columns above like every other. `keys-present` (the use-case classes `OS-F1`–`OS-F4`) and `constraints-mechanics` (`W-1`) report warnings only. See [`keyed-heads.md`](keyed-heads.md) § "Severity".
 
 ### Screens — the same columns, read on `*.screen.md`
 

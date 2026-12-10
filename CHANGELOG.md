@@ -70,8 +70,16 @@ reported a warning; each finding names the command that fixes it.
   deriver for the links of a file, and the conversion of `/inspire:migrate` asks it where
   each link starts and ends. No link resolves to another file than before, and a
   conversion writes the same files. `review.sh`, the rules that read a link and
-  `/inspire:migrate` need Bun; a rule that reads no link does not. Converting a large KB
-  takes longer, because the conversion starts the deriver once for each file it changes.
+  `/inspire:migrate` need Bun; a rule that reads no link does not. `review.sh` reads the
+  links of the whole KB in one deriver run before its rules start, so the review is not
+  slower than before. Converting a large KB takes longer, because the conversion starts the
+  deriver once for each file it changes.
+- **`review.sh` exits 2 when a rule could not give a verdict**, and says which: a rule
+  whose deriver failed on a file stops and names the file, and is never read as a pass.
+  The pre-commit hook blocks the commit when the review exits 2 or 127 (Bun missing), and
+  shows why, where it used to let it through.
+- **A refused unit whose frontmatter does not parse is an error at every lifecycle.**
+  Its lifecycle could not be read, so the review no longer takes it for a draft.
 - **`/inspire:update` says when it could not count wikilinks.** Without Bun it warns that
   the wikilinks of `inspire_kb/` were not counted, where before it always counted them.
 - **The section ids are one file**, `.inspire/bin/section-ids.tsv`, which the rules read

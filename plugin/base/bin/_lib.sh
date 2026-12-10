@@ -613,12 +613,26 @@ sdd_catalog_state() {
 #   Text and target are never empty, because `IFS=$'\t' read` collapses empty
 #   fields; the format and its forms are in bin/README.md.
 sdd_links() {
-  local file="$1" wiki="" ln form target text path root="" rows code
+  local file="$1" wiki="" ln form target text path root="" rows code cache=""
   [ "${2:-}" = wiki ] && wiki=wiki
   # The deriver is the one reader of the link syntax. It joins and normalizes each
   # path; one from the repository root comes marked with \035, because only this
   # function knows that root.
-  rows="$(sdd_deriver links "$file" $wiki)"; code=$?
+  #
+  # Under review.sh, SDD_LINKS_CACHE holds every file's rows, wikilinks included,
+  # read in one deriver run (`links --cache`), keyed by the path exactly as given:
+  # a rule reads them from there, and a file not in it is read once and kept.
+  if [ -n "${SDD_LINKS_CACHE:-}" ] && [ -d "$SDD_LINKS_CACHE" ]; then
+    cache="${file//%/%25}"; cache="$SDD_LINKS_CACHE/${cache//\//%2F}"
+  fi
+  if [ -n "$cache" ] && [ -f "$cache" ]; then
+    rows="$(cat "$cache")"; code=0
+  elif [ -n "$cache" ]; then
+    rows="$(sdd_deriver links "$file" wiki)"; code=$?
+    [ "$code" -eq 0 ] && { printf '%s' "$rows" > "$cache"; } 2>/dev/null
+  else
+    rows="$(sdd_deriver links "$file" $wiki)"; code=$?
+  fi
   if [ "$code" -ne 0 ]; then
     # A failed read is never a file with no links. Callers read these rows through
     # pipes and substitutions, where this status is lost, so the rule's own shell is
@@ -630,6 +644,7 @@ sdd_links() {
   [ -n "$rows" ] || return 0
   printf '%s\n' "$rows" \
   | while IFS=$'\t' read -r ln form target text path; do
+      [ -z "$wiki" ] && [ "$form" = wiki ] && continue
       # A path from the repository root costs a git call, so only one that holds one pays it.
       case "$path" in $'\035'*)
         [ -n "$root" ] || root="$(sdd_repo_root)"
