@@ -191,6 +191,10 @@ repo is both its source and its own marketplace.
       `derive.sh` derives it for one unit (`derive.sh <kind> <id>`): it runs `deriver.js`,
       the deriver built into one file, on Bun, and is a **tool, not a review rule**. Bun
       is needed for it alone. INSPIRE Factory bundles the same file from the release.
+      Two files there are not rules but scripts the project's own lint runs from
+      `.inspire/bin/` (`check-schema-names.mjs`, `oxlint-escape-hatches.mjs`): a stack
+      skill gates them by that path, so no project copies them into its source, where its
+      formatter would check them and no update would reach them.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,

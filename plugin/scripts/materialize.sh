@@ -543,21 +543,42 @@ _configs_missing() {
     | sort -u | paste -sd ' ' -
 }
 
+# _bin_path_from <file> — the path from <file>'s directory to the project's .inspire/bin,
+# as a config or a package script in that directory names it. <file> is relative to the
+# project root, as profile-gates-installed.sh reports its targets.
+_bin_path_from() {
+  local dir part up="" parts=()
+  dir="$(dirname "$1")"
+  IFS=/ read -ra parts <<< "$dir"
+  for part in "${parts[@]}"; do
+    case "$part" in ""|.) ;; *) up="../$up" ;; esac
+  done
+  printf '%s.inspire/bin' "$up"
+}
+
+# A gated script ships in .inspire/bin/, and the project runs it from there: a copy in
+# the package is checked by the project's formatter and never updated, so its gate
+# literal names the .inspire/bin path and a config that runs a copy fails it too.
 warn_uninstalled_escape_hatch_rules() {
-  local configs
-  configs="$(_configs_missing "$1" "escape-hatches/")"
+  local configs config bin
+  configs="$({ _configs_missing "$1" "escape-hatches/"; _configs_missing "$1" ".inspire/bin/oxlint-escape-hatches.mjs"; } \
+    | tr ' ' '\n' | sed '/^$/d' | sort -u)"
   [ -n "$configs" ] || return 0
-  WARNINGS+=("$configs lacks the escape-hatch rules its stack skill now gates (escape-hatches/require-reason, escape-hatches/no-restricted-disable, escape-hatches/no-double-cast), so profile-gates-installed.sh fails the pre-PR hook. Copy oxlint-escape-hatches.mjs from .claude/skills/inspire-code-typescript/references/ into the package, list it in jsPlugins and turn on its three rules (quality-gates.md Rule 4).")
-  log "  · $configs lacks the escape-hatch plugin rules — install them, or the pre-PR hook fails"
+  for config in $configs; do
+    bin="$(_bin_path_from "$config")"
+    WARNINGS+=("$config lacks the escape-hatch plugin its stack skill gates, loaded from .inspire/bin/ with its three rules on, so profile-gates-installed.sh fails the pre-PR hook. List \"$bin/oxlint-escape-hatches.mjs\" in jsPlugins (oxlint resolves it from the config) and turn on escape-hatches/require-reason, escape-hatches/no-restricted-disable and escape-hatches/no-double-cast (quality-gates.md Rule 4). If the package holds a copy of oxlint-escape-hatches.mjs, take it out of jsPlugins and delete it: the project's formatter checks the copy, and /inspire:update never updates it.")
+    log "  · $config lacks the escape-hatch plugin from .inspire/bin/ — list $bin/oxlint-escape-hatches.mjs in jsPlugins, or the pre-PR hook fails"
+  done
 }
 
 warn_uninstalled_schema_name_check() {
-  local configs config
-  configs="$(_configs_missing "$1" "check-schema-names.mjs\`")"
+  local configs config bin
+  configs="$(_configs_missing "$1" ".inspire/bin/check-schema-names.mjs\`")"
   [ -n "$configs" ] || return 0
-  WARNINGS+=("$configs does not run check-schema-names.mjs, which the NestJS stack skill now gates, so profile-gates-installed.sh fails the pre-PR hook. Copy it from .claude/skills/inspire-code-nestjs/references/ into the package and run it in the lint script after oxlint: the OpenAPI document shows one shape for two DTO classes of one name.")
-  log "  · $configs does not run check-schema-names.mjs — add it to the lint script, or the pre-PR hook fails"
   for config in $configs; do
+    bin="$(_bin_path_from "$config")"
+    WARNINGS+=("$config does not run .inspire/bin/check-schema-names.mjs, which the NestJS stack skill gates, so profile-gates-installed.sh fails the pre-PR hook. Run it in the lint script after oxlint, by its path from the package: \"oxlint && node $bin/check-schema-names.mjs\". If the package holds a copy of check-schema-names.mjs, delete it: the project's formatter checks the copy, and /inspire:update never updates it. Without the check, the OpenAPI document shows one shape for two DTO classes of one name.")
+    log "  · $config does not run .inspire/bin/check-schema-names.mjs — add node $bin/check-schema-names.mjs to the lint script, or the pre-PR hook fails"
     warn_schema_name_duplicates "$(dirname "$config")/src"
   done
 }
@@ -570,7 +591,7 @@ warn_schema_name_duplicates() {
     _schema_names_unlisted "$dir" "node is not on PATH"
     return 0
   fi
-  out="$(cd "$PROJECT_ROOT" && node "$PLUGIN_ROOT/base/skills/inspire-code-nestjs/references/check-schema-names.mjs" "$dir" 2>&1 >/dev/null)"
+  out="$(cd "$PROJECT_ROOT" && node "$PLUGIN_ROOT/base/bin/check-schema-names.mjs" "$dir" 2>&1 >/dev/null)"
   status=$?
   [ "$status" -ne 0 ] || return 0
   if [ "$status" -ne 1 ] || grep -qvE '^[A-Za-z_$][A-Za-z0-9_$]* is declared in ' <<< "$out"; then

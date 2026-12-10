@@ -55,10 +55,12 @@ loop and fixes them before anything reaches the operator):
   OpenAPI document after its class, and keeps only the first class of a name: a second
   `AddressRequest` in another module is documented with the first one's shape. The
   API still behaves correctly, so no test sees it, and a reviewer that reads one change
-  cannot see a name another change declared. The scaffold, or the operator after
-  `/inspire:update`, copies [`check-schema-names.mjs`](check-schema-names.mjs) into the
-  package once and runs it in the `lint` script after oxlint (`"lint": "oxlint && node
-  check-schema-names.mjs"`): it reads every non-test `.ts` file under `src/` that
+  cannot see a name another change declared. INSPIRE installs the check as
+  `.inspire/bin/check-schema-names.mjs`, and the scaffold, or the operator after
+  `/inspire:update`, runs it from there in the `lint` script after oxlint, by its path from
+  the package (`"lint": "oxlint && node ../.inspire/bin/check-schema-names.mjs"` when the
+  package is `source/`). Never copy it into the package: the project's formatter would
+  check it, and `/inspire:update` would not update the copy. It reads every non-test `.ts` file under `src/` that
   imports `@nestjs/swagger` or that the Swagger CLI plugin documents (`.dto.ts`,
   `.entity.ts`), and fails naming each class name declared in more than one of them.
   Keep the class the base branch already has and rename only the ones the change added,
@@ -132,9 +134,10 @@ is written down, never silently missing):
   `as any` and `x!`. A hatch no rule refuses is allowed; there is no count of them.
 - **The rest is a local JS plugin**, because oxlint has no `eslint-plugin-eslint-comments`
   and no `no-restricted-syntax`, and the ESLint plugin itself crashes under oxlint's JS
-  plugin host. Copy
-  [`oxlint-escape-hatches.mjs`](../../inspire-code-typescript/references/oxlint-escape-hatches.mjs)
-  into the package, list it in `jsPlugins`, and turn on its three rules at `error`:
+  plugin host. INSPIRE installs it as `.inspire/bin/oxlint-escape-hatches.mjs`: list it in
+  `jsPlugins` by its path from `.oxlintrc.json` (`"../.inspire/bin/oxlint-escape-hatches.mjs"`
+  when the package is `source/`; oxlint resolves it from the config file), never a copy in
+  the package, and turn on its three rules at `error`:
   - `escape-hatches/require-reason` — a disable directive names its rules and says why
     after `--` (`require-description` and `no-unlimited-disable`);
   - `escape-hatches/no-restricted-disable`, with the refused rules as its option
