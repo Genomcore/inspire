@@ -198,6 +198,10 @@ repo is both its source and its own marketplace.
       refusal, an error on a unit at `accepted` or `stable`; the deriver is the one
       implementation of the `OS-E*`, `OS-A*`, `OS-X*` and `DR-*` classes, and no other rule
       reports one. INSPIRE Factory bundles the same file from the release.
+      Two files there are not rules but scripts the project's own lint runs from
+      `.inspire/bin/` (`check-schema-names.mjs`, `oxlint-escape-hatches.mjs`): a stack
+      skill gates them by that path, so no project copies them into its source, where its
+      formatter would check them and no update would reach them.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,
