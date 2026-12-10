@@ -14,7 +14,8 @@ the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 Upgrade with `/inspire:update`, and install Bun (https://bun.sh) on every machine that
 runs the review, the INSPIRE hooks or `/inspire:migrate`. The deriver now reads every
 link of the KB, and it runs on Bun: a script that reads a link stops with exit 127 and
-says how to install it when Bun is missing.
+says how to install it when Bun is missing, and stops with exit 2, naming the file, when
+the deriver fails on it. A rule never passes a file whose links it could not read.
 
 After the update, run the review once (`.inspire/bin/review.sh`). An `accepted` or
 `stable` entity or action written before keyed entries now reports an error where it

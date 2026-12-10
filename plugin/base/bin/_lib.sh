@@ -613,12 +613,22 @@ sdd_catalog_state() {
 #   Text and target are never empty, because `IFS=$'\t' read` collapses empty
 #   fields; the format and its forms are in bin/README.md.
 sdd_links() {
-  local file="$1" wiki="" ln form target text path root=""
+  local file="$1" wiki="" ln form target text path root="" rows code
   [ "${2:-}" = wiki ] && wiki=wiki
   # The deriver is the one reader of the link syntax. It joins and normalizes each
   # path; one from the repository root comes marked with \035, because only this
   # function knows that root.
-  sdd_deriver links "$file" $wiki \
+  rows="$(sdd_deriver links "$file" $wiki)"; code=$?
+  if [ "$code" -ne 0 ]; then
+    # A failed read is never a file with no links. Callers read these rows through
+    # pipes and substitutions, where this status is lost, so the rule's own shell is
+    # told, and stops (see the USR1 trap below).
+    echo "error: the deriver could not read the links of $file (exit $code): the rule stops without a verdict" >&2
+    kill -USR1 $$
+    return "$code"
+  fi
+  [ -n "$rows" ] || return 0
+  printf '%s\n' "$rows" \
   | while IFS=$'\t' read -r ln form target text path; do
       # A path from the repository root costs a git call, so only one that holds one pays it.
       case "$path" in $'\035'*)
@@ -635,6 +645,11 @@ sdd_links() {
 sdd_deriver() {
   bun --config=/dev/null --no-env-file "$SDD_BIN_DIR/deriver.js" "$@"
 }
+
+# sdd_links signals the script that sourced this file when the deriver fails, from
+# whatever subshell it runs in, and the script stops with exit 2: a rule that could
+# not read its links gives no verdict, and review.sh counts it as failed.
+trap 'exit 2' USR1
 
 # sdd_repo_root — the directory a link path that starts with `/` resolves from
 # (D2): SDD_REPO_ROOT when set, else the git work tree that holds the KB, else the
