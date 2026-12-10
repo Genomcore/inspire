@@ -60,9 +60,10 @@ loop and fixes them before anything reaches the operator):
   `/inspire:update`, runs it from there in the `lint` script after oxlint, by its path from
   the package (`"lint": "oxlint && node ../.inspire/bin/check-schema-names.mjs"` when the
   package is `source/`). Never copy it into the package: the project's formatter would
-  check it, and `/inspire:update` would not update the copy. It reads every non-test `.ts` file under `src/` that
-  imports `@nestjs/swagger` or that the Swagger CLI plugin documents (`.dto.ts`,
-  `.entity.ts`), and fails naming each class name declared in more than one of them.
+  check it, and `/inspire:update` would not update the copy. It reads every non-test
+  `.ts` file under `src/` that imports `@nestjs/swagger` or that the Swagger CLI plugin
+  documents (`.dto.ts`, `.entity.ts`), and fails naming each class name declared in more
+  than one of them.
   Keep the class the base branch already has and rename only the ones the change added,
   after their module (`BillingAddressRequest`): renaming another module's class edits its
   imports, controllers and tests, and can collide with other changes in flight. A
