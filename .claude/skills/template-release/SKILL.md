@@ -53,9 +53,11 @@ perturb it.
    their PR's merge commit, not at the bump commit inside it.
 2. **Publish a GitHub release** for that tag, titled `v<version>`, whose body
    is that version's `CHANGELOG.md` section with the `## <version> — <date>`
-   heading dropped, and with the deriver as its one asset —
+   heading dropped, and with the deriver as its one asset. The daily release
+   (`.github/workflows/release-daily.yml`) does both, and attaches every path its
+   `RELEASE_ASSETS` names; a release published by hand runs
    `gh release create v<version> --title v<version> --notes-file <notes>
-   plugin/base/bin/deriver.js`, run from a checkout of the tag. The changelog
+   plugin/base/bin/deriver.js` from a checkout of the tag. The changelog
    section *is* the release notes; there is no second place to write them. The
    asset is the file the plugin ships, so INSPIRE Factory bundles the deriver of
    a release without installing the plugin; before attaching it, check that
