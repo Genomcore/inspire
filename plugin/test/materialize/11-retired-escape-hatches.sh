@@ -70,5 +70,13 @@ installed="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root
 check "no warning once the config loads the plugin from .inspire/bin with its three rules" \
   "! printf '%s' \"\$installed\" | jq -r '.warnings[]' | grep >/dev/null 'escape-hatch'"
 
+# At the project root the entry starts with ./: oxlint reads ".inspire/bin/…" as a package
+# name and fails to load it, so a warning without ./ would break the lint it fixes.
+yq --front-matter=process -i '.source_root = "."' "$proj/inspire_kb/00_bootstrap/stack.md"
+printf '%s\n' '{ "rules": {} }' > "$proj/.oxlintrc.json"
+rooted="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$proj" --dry-run 2>/dev/null)"
+check "a config at the project root is told to list the plugin by ./.inspire/bin" \
+  "printf '%s' \"\$rooted\" | jq -r '.warnings[]' | grep '^\(\./\)\{0,1\}\.oxlintrc.json lacks the escape-hatch plugin' | grep -F >/dev/null '\"./.inspire/bin/oxlint-escape-hatches.mjs\" in jsPlugins'"
+
 fixture_cleanup "$work"
 summary

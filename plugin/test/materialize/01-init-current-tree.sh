@@ -139,6 +139,10 @@ check ".gitignore ignores settings.local.json" "grep -qF '.claude/settings.local
 # .claude/worktrees/ is the house convention for every worktree a skill cuts,
 # so each one would otherwise show as untracked in the checkout it came from.
 check ".gitignore ignores .claude/worktrees/" "grep -qxF '.claude/worktrees/' '$proj/.gitignore'"
+# .inspire/ holds files written in INSPIRE's style, so a format check run from the root
+# would fail on them whatever the project's style; Prettier and oxfmt both read this file.
+check ".prettierignore keeps .inspire/ out of the formatter" \
+  "sed -n '/INSPIRE (materialize.sh)/,/end INSPIRE/p' '$proj/.prettierignore' | grep -qxF '.inspire/'"
 
 # Directory shipping is a GIT property, not a working-tree one: git tracks
 # files only, so a base/kb directory whose last tracked file was deleted still
@@ -242,6 +246,10 @@ rm -f "$dc_err"
 # the extension ran.
 check "premise: the v$FIXTURE_VERSION fixture's block has no worktrees line" \
   "grep -qF '.claude/settings.local.json' '$dproj/.gitignore' && ! grep -qF '.claude/worktrees/' '$dproj/.gitignore'"
+# An operator's own .prettierignore, written before INSPIRE added its block there.
+printf 'coverage/\n' > "$dproj/.prettierignore"
+check "premise: the operator's .prettierignore holds only its own line" \
+  "[ \"\$(cat '$dproj/.prettierignore')\" = 'coverage/' ]"
 
 "$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$dproj" \
   --source-root source --prototype-root prototype \
@@ -256,6 +264,15 @@ check "update: the entry landed inside the marked block" \
 check "update: the older entry survives"  "grep -qxF '.claude/settings.local.json' '$dproj/.gitignore'"
 check "update: still exactly one INSPIRE block" \
   "[ \"\$(grep -c 'INSPIRE (materialize.sh)' '$dproj/.gitignore')\" = 1 ]"
+check "update: the operator's .prettierignore gained .inspire/ in an INSPIRE block" \
+  "sed -n '/INSPIRE (materialize.sh)/,/end INSPIRE/p' '$dproj/.prettierignore' | grep -qxF '.inspire/'"
+check "update: the operator's own .prettierignore line survives" \
+  "grep -qxF 'coverage/' '$dproj/.prettierignore'"
+"$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$dproj" \
+  --source-root source --prototype-root prototype \
+  --skip "$drift_rel" >/dev/null 2>&1
+check "update: a second update leaves one .prettierignore block" \
+  "[ \"\$(grep -c 'INSPIRE (materialize.sh)' '$dproj/.prettierignore')\" = 1 ] && [ \"\$(grep -cxF '.inspire/' '$dproj/.prettierignore')\" = 1 ]"
 rm -rf "$(dirname "$dproj")"
 
 # --dry-run writes nothing.

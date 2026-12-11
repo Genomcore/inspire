@@ -448,64 +448,76 @@ GITIGNORE_MARK_END="# --- end INSPIRE ---"
 # plugins' build output from a project's own dist/ rule written above the block.
 GITIGNORE_ENTRIES=(".claude/settings.local.json" ".claude/worktrees/" ".inspire/visor/.quartz/" "!.inspire/visor/plugins/*/dist/")
 
-# Append the INSPIRE block to the project's .gitignore, or extend an existing
-# block with the entries it lacks: /inspire:update is the only chance an older
-# install gets a new entry. The operator's own lines are never touched.
-seed_gitignore() {
-  local gi="$PROJECT_ROOT/.gitignore"
+# .inspire/ is INSPIRE's, written as shipped: a formatter run from the project root
+# would check it against the project's style and fail on files nobody there wrote.
+# Prettier and oxfmt both read .prettierignore at the root, beside .gitignore.
+PRETTIERIGNORE_ENTRIES=(".inspire/")
+
+seed_gitignore() { seed_ignore_block .gitignore "${GITIGNORE_ENTRIES[@]}"; }
+seed_prettierignore() { seed_ignore_block .prettierignore "${PRETTIERIGNORE_ENTRIES[@]}"; }
+
+# seed_ignore_block <file> <entry>... — append the INSPIRE block to the project's
+# <file>, or extend an existing block with the entries it lacks: /inspire:update is
+# the only chance an older install gets a new entry. The operator's own lines are
+# never touched.
+seed_ignore_block() {
+  local name="$1"; shift
+  local gi="$PROJECT_ROOT/$name"
   local block entry
   block="$GITIGNORE_MARK_BEGIN"
-  for entry in "${GITIGNORE_ENTRIES[@]}"; do block="$block
+  for entry in "$@"; do block="$block
 $entry"; done
   block="$block
 $GITIGNORE_MARK_END"
 
   if [ ! -f "$gi" ]; then
-    CREATED+=(".gitignore")
+    CREATED+=("$name")
     if [ "$DRY_RUN" = 1 ]; then
-      log "  · [dry-run] would create .gitignore"
+      log "  · [dry-run] would create $name"
       return 0
     fi
     printf '%s\n' "$block" > "$gi"
-    log "  · created .gitignore"
+    log "  · created $name"
     return 0
   fi
 
   if grep -qF "$GITIGNORE_MARK_BEGIN" "$gi" 2>/dev/null; then
-    gitignore_extend_block "$gi"
+    ignore_extend_block "$name" "$@"
     return 0
   fi
 
   if [ "$DRY_RUN" = 1 ]; then
-    log "  · [dry-run] would append the INSPIRE block to .gitignore"
+    log "  · [dry-run] would append the INSPIRE block to $name"
     return 0
   fi
   printf '\n%s\n' "$block" >> "$gi"
-  log "  · appended the INSPIRE block to .gitignore"
+  log "  · appended the INSPIRE block to $name"
 }
 
 # Membership is tested against the whole file, not the block: an operator's own
 # copy of a rule outside it already does the job.
-gitignore_extend_block() {
-  local gi="$1" entry missing=() added=() still=() tmp
-  for entry in "${GITIGNORE_ENTRIES[@]}"; do
+ignore_extend_block() {
+  local name="$1"; shift
+  local gi="$PROJECT_ROOT/$name" label entry missing=() added=() still=() tmp
+  label="${name#.}"
+  for entry in "$@"; do
     grep -qxF "$entry" "$gi" 2>/dev/null || missing+=("$entry")
   done
 
   if [ ${#missing[@]} -eq 0 ]; then
-    log "  · .gitignore already has the INSPIRE block — left as-is"
+    log "  · $name already has the INSPIRE block — left as-is"
     return 0
   fi
 
   # A reshaped block: guessing where it ends puts a rule in the wrong place.
   if ! grep -qF "$GITIGNORE_MARK_END" "$gi" 2>/dev/null; then
-    WARNINGS+=("gitignore: the INSPIRE block has no end marker, so these entries were not added: ${missing[*]} — add them by hand.")
-    log "  · .gitignore: INSPIRE block has no end marker — not extended"
+    WARNINGS+=("$label: the INSPIRE block has no end marker, so these entries were not added: ${missing[*]} — add them by hand.")
+    log "  · $name: INSPIRE block has no end marker — not extended"
     return 0
   fi
 
   if [ "$DRY_RUN" = 1 ]; then
-    log "  · [dry-run] would add to the INSPIRE .gitignore block: ${missing[*]}"
+    log "  · [dry-run] would add to the INSPIRE $name block: ${missing[*]}"
     return 0
   fi
 
@@ -519,8 +531,8 @@ gitignore_extend_block() {
   for entry in "${missing[@]}"; do
     if grep -qxF "$entry" "$gi" 2>/dev/null; then added+=("$entry"); else still+=("$entry"); fi
   done
-  [ ${#added[@]} -eq 0 ] || log "  · added to the INSPIRE .gitignore block: ${added[*]}"
-  [ ${#still[@]} -eq 0 ] || WARNINGS+=("gitignore: could not add to the INSPIRE block: ${still[*]} — add them by hand.")
+  [ ${#added[@]} -eq 0 ] || log "  · added to the INSPIRE $name block: ${added[*]}"
+  [ ${#still[@]} -eq 0 ] || WARNINGS+=("$label: could not add to the INSPIRE block: ${still[*]} — add them by hand.")
 }
 
 warn_retired_escape_hatches() {
@@ -545,7 +557,9 @@ _configs_missing() {
 
 # _bin_path_from <file> — the path from <file>'s directory to the project's .inspire/bin,
 # as a config or a package script in that directory names it. <file> is relative to the
-# project root, as profile-gates-installed.sh reports its targets.
+# project root, as profile-gates-installed.sh reports its targets. At the root it is
+# ./.inspire/bin, never .inspire/bin: oxlint reads a jsPlugins entry that does not start
+# with ./ or ../ as a package name and fails to load it.
 _bin_path_from() {
   local dir part up="" parts=()
   dir="$(dirname "$1")"
@@ -553,7 +567,7 @@ _bin_path_from() {
   for part in "${parts[@]}"; do
     case "$part" in ""|.) ;; *) up="../$up" ;; esac
   done
-  printf '%s.inspire/bin' "$up"
+  printf '%s.inspire/bin' "${up:-./}"
 }
 
 # A gated script ships in .inspire/bin/, and the project runs it from there: a copy in
@@ -1211,6 +1225,7 @@ run_materialize() {
   seed_design_system
   seed_claude_md
   seed_gitignore
+  seed_prettierignore
   create_product_roots
   warn_shadowed_runtime
   warn_retired_escape_hatches
