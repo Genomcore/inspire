@@ -9,7 +9,7 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
-## 0.30.0 — 2026-12-09
+## 0.30.1 — 2026-12-11
 
 Upgrade with `/inspire:update`, and install Bun (https://bun.sh) on every machine that
 runs the review, the INSPIRE hooks or `/inspire:migrate`. The deriver now reads every
@@ -17,9 +17,10 @@ link of the KB, and it runs on Bun: a script that reads a link stops with exit 1
 says how to install it when Bun is missing, and stops with exit 2, naming the file, when
 the deriver fails on it. A rule never passes a file whose links it could not read.
 
-After the update, run the review once (`.inspire/bin/review.sh`). An `accepted` or
-`stable` entity or action written before keyed entries now reports an error where it
-reported a warning; each finding names the command that fixes it.
+After the update, run the review once (`.inspire/bin/review.sh`). The review now derives
+every unit, as INSPIRE Factory does, so an `accepted` or `stable` unit that the Factory
+refuses reports an error where it reported a warning or nothing; each finding names the
+remedy. INSPIRE Factory requires this release.
 
 ### Breaking for existing vaults
 
@@ -42,16 +43,6 @@ reported a warning; each finding names the command that fixes it.
 
 ### Added
 
-- **A project can derive a unit's contract with no INSPIRE Factory checkout.**
-  `.inspire/bin/derive.sh <kind> <id>` prints the `inspire.derived-contract/1` that INSPIRE
-  Factory builds the unit from, and its refusals with their remedy: exit 0 derived, 4
-  refused. It runs `.inspire/bin/deriver.js`, the deriver that moved here from INSPIRE
-  Factory, built into one file with no dependency to install. It needs Bun, and says so
-  with exit 127 when Bun is missing. It reads `SDD_KB_ROOT` and `SDD_SPEC_ROOT` as every
-  script in `.inspire/bin/` does, and it does not read `.inspire/emanate.yml`: a project
-  that names its KB with `factory.kb_root` sets `SDD_KB_ROOT` to derive here.
-- **Each release carries the deriver as an asset**, `deriver.js`, the same file the plugin
-  ships. INSPIRE Factory bundles it from there.
 - **The deriver answers what INSPIRE Factory asks about a project.** `deriver.js project`
   prints the accepted units (`frontier`), the stack ids of each layer (`layer-profiles`),
   the source root and datastores of `stack.md` (`stack`), the files that hold a wikilink
@@ -92,6 +83,26 @@ reported a warning; each finding names the command that fixes it.
   English text, so a KB written in another language got its header read as a field
   (`DR-T1`) and lost the `Required` column of its inputs. It now recognises a header by
   its place in the table.
+
+## 0.30.0 — 2026-12-09
+
+Upgrade with `/inspire:update`. Nothing else is needed to keep working. To derive a unit's
+contract in the project with the new `.inspire/bin/derive.sh`, install Bun
+(https://bun.sh); the review and every other script work without it.
+
+### Added
+
+- **A project can derive a unit's contract with no INSPIRE Factory checkout.**
+  `.inspire/bin/derive.sh <kind> <id>` prints the `inspire.derived-contract/1` that INSPIRE
+  Factory builds the unit from, and its refusals with their remedy: exit 0 derived, 4
+  refused. It runs `.inspire/bin/deriver.js`, the deriver that moved here from INSPIRE
+  Factory, built into one file with no dependency to install. It needs Bun, and says so
+  with exit 127 when Bun is missing. It reads `SDD_KB_ROOT` and `SDD_SPEC_ROOT` as every
+  script in `.inspire/bin/` does, and it does not read `.inspire/emanate.yml`: a project
+  that names its KB with `factory.kb_root` sets `SDD_KB_ROOT` to derive here. The review
+  does not run it yet, so a spec that passes the review can still be refused at derive.
+- **Each release carries the deriver as an asset**, `deriver.js`, the same file the plugin
+  ships. INSPIRE Factory bundles it from there.
 
 ## 0.29.0 — 2026-12-03
 
