@@ -390,53 +390,27 @@ findings.
 
 The class ids are stable; they are what a reader's own goldens are keyed on.
 
-The strict reader is INSPIRE Factory's deriver, and it refuses on every
-entity, action and cross-artifact class below **whatever severity review
-reported it at** — the grace in the next section is review's alone. Use-case
-files are not one of its kinds, so `OS-F*` stays review's entirely.
+The strict reader is the deriver, `.inspire/bin/deriver.js`, and it is the one
+implementation of every entity, action and cross-artifact class below. Review
+runs it over every unit (`derive-refusals`) and INSPIRE Factory runs the same
+file before a run, so the two cannot disagree. Use-case files are not one of its
+kinds, so `OS-F*` is review's own (`keys-present`, `sections-present`).
 [`derived-contract.md`](derived-contract.md) is its own half of the catalogue:
 the shapes that no rule here numbers (an unresolvable reference, a semantic type
 nothing recognizes, a screen's own old shapes) carry `DR-*` ids there, alongside
 the contract's JSON shape and the fingerprint rule.
 
-### Severity — two tiers
+### Severity
 
-Review's severity splits the catalogue in two, and the split is a design
-decision rather than a tuning knob.
+A refusal is an **error on a unit INSPIRE Factory would build** — lifecycle
+`accepted` or `stable` — and a **warning on any other**: a `draft` is design
+space, and a `superseded` unit is history. `draft → accepted` is the human
+pre-flight gate that declares a unit emanable, so that is where a keyed entry
+that is absent or wrong has to block. Every `OS-E*`, `OS-A*` and `OS-X*` class
+follows this one rule; none is graded apart.
 
-**Content classes ramp with the artifact's own lifecycle** — warning at `draft`,
-error at `accepted` and `stable`, warning again at `superseded`. A draft is
-design space; an `accepted` artifact has been declared emanable, and
-`draft → accepted` is the human pre-flight gate where a keyed entry that is
-*there but wrong* has to block. This covers everything about the content of a
-keyed entry: vocabulary, arity, duplicate keys, referents, the `unique`+`create`
-join, a misplaced `Constraints:` line — `OS-E4`–`OS-E9`, `OS-A2`, `OS-A5`–`OS-A10`,
-`OS-F2`–`OS-F5`, `OS-X1`–`OS-X4`.
-
-**The five presence classes are flat warnings at every lifecycle state in 0.9**
-— `OS-A1`, `OS-A3`, `OS-A4`, `OS-E1`, `OS-E3`, the same posture `W-1` carries.
-Their messages end `— derive refuses old-shape artifacts`, so the operator can
-see what the warning costs.
-
-The reason is that **"new but unkeyed" and "pre-0.9" are the same shape on
-disk.** A presence class fires on exactly the artifacts an upgrade inherits: no
-`B{n}` on the first step, no `## Preconditions`, no `Constraints:` line on `id`,
-prose invariants. Ramping them with the lifecycle would put every `accepted` and
-`stable` artifact of an upgraded vault into error at pre-PR and at `promote` —
-and an upgrade that leaves a vault broken is not an upgrade, whatever the
-version file claims. A grace is the only posture that keeps that promise while
-the format is still arriving.
-
-**And 0.9 is where the keyed shape first ships at all.** 0.8.0 released from
-`main` carrying none of these classes, so there is no older tail to reason about
-separately: every vault on every released version holds artifacts the five fire
-on, and the grace covers the whole installed base rather than its older part.
-
-The strictness has a home regardless: **`derive` refuses an old-shape artifact
-outright** (design D7), so nothing emanates from an unkeyed descriptor no matter
-how quietly review reported it. The five are **scheduled to ramp with the
-lifecycle in the release after 0.9**, by which time a touch pass will have had a
-release to run.
+The use-case classes `OS-F1`–`OS-F5` are warnings always: a use-case file
+carries no `lifecycle:`. So is `W-1`.
 
 ### Entity document
 

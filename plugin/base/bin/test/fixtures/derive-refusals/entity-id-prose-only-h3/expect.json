@@ -1,0 +1,13 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-E1: entity document's `id` field carries no"
+    }
+  ],
+  "forbidden": [
+    "OS-E8"
+  ]
+}

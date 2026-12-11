@@ -1,0 +1,13 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-E3: ## Invariants carries content that is neither a declared-none body"
+    }
+  ],
+  "forbidden": [
+    "OS-E5"
+  ]
+}

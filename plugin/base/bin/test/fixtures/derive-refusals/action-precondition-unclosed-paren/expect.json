@@ -1,0 +1,15 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-A6: ## Preconditions entry `P1` — head `actor(admin` has an unclosed argument list"
+    }
+  ],
+  "forbidden": [
+    "OS-A5",
+    "OS-A3",
+    "OS-A4"
+  ]
+}

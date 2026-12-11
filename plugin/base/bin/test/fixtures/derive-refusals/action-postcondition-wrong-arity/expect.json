@@ -1,0 +1,10 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-A6: ## Postconditions entry `Q1` — head `created` takes 1 argument"
+    }
+  ]
+}

@@ -46,8 +46,42 @@ when the shipped file names another source hash than the one of `src/`.
 
 - **Entry points.** `src/derive.ts` is `<kind> <id>` and `<kind> --file <path>`, with exit
   codes 2 (usage), 3 (not found), 4 (refused) and 5 (missing roots). `src/scan-kb.ts` prints
-  the inventory. `src/deriver.ts` is the entry of the built file and takes either as its
-  first argument: `deriver.js derive …`, `deriver.js scan-kb …`.
+  the inventory. `src/deriver.ts` is the entry of the built file and takes a command as its
+  first argument: `deriver.js derive …`, `deriver.js scan-kb …`, `deriver.js links …`,
+  `deriver.js refusals [SCOPE]`. `refusals` derives every unit under the spec root (or under
+  `SCOPE`) and prints one JSON line for each refusal, with the unit's lifecycle and
+  `frontmatter_error`, the YAML error of a frontmatter that does not parse (empty when it
+  parses); the review rule `plugin/base/bin/derive-refusals.sh` turns each line into a
+  finding.
+- **Links.** `scanMarkdown` is the one reader of the link syntax in INSPIRE. `links <file>
+  [wiki]` prints the rows that `sdd_links` in `plugin/base/bin/_lib.sh` gives the rules.
+  `links --cache DIR --list FILE` writes the `wiki` rows of every file the list names into
+  `DIR`, one file each, named by its path with `%` as `%25` and `/` as `%2F`: `review.sh`
+  reads every link of the KB with it in one run, and `sdd_links` reads from there.
+  `links --positions` prints where each link starts and ends, in bytes, for
+  `plugin/scripts/migrate-links.sh`. `links --record <file>` prints the record of a case of
+  `plugin/test/fixtures/link-syntax/`. The first two read a file as bytes, so a file that is
+  not UTF-8 keeps its bytes.
+- **Project.** `src/run-project.ts` and `src/project/` answer what INSPIRE Factory asks
+  about a project, as JSON, so the Factory parses no Markdown: `project frontier [--all]`
+  (`findFrontier`), `project layer-profiles` (`resolveLayerProfiles`, its maps as
+  objects), `project stack` (`readProjectStack`: `found`, `sourceRoot`, `datastores`,
+  `defaultDatastore`), `project wikilinks` and `project link-problems` over every
+  Markdown file of the KB roots, `project documents FILE…` (`readDocument`: the
+  frontmatter and each `##` section of a file that is no unit, headings matched exactly)
+  and `project stack-skills FILE` (`selectSourceSkills` over `{stack, skills}` sources
+  the Factory read from git). The roots come from `SDD_KB_ROOT` and `SDD_SPEC_ROOT`;
+  `test/project-commands.test.ts` covers each command.
+- **Remap.** `src/remap/` is the half of INSPIRE Factory's remap that reads the KB, and
+  `deriver.js remap` prints it as JSON for the Factory, which keeps the half that scans
+  citations, rewrites code and commits. `remap reading [--before DIR] [--after DIR]` reads
+  the project in the working directory: its renamed screens, its bound actions, the claims
+  of its screens before the rename, and the claims whose fingerprint a link conversion
+  changed between the two trees. `remap bound-actions [--paths FILE]` prints the bound
+  actions alone. `remap binding-candidates --sources FILE [--paths FILE]` takes the versions
+  of the binding profile as a JSON list of texts and prints, for each binding claim, the
+  fingerprint each version gave it under the old rule and under the current one. The
+  Factory finds the trees and the versions in git; nothing here runs git.
 - **Roots.** `readKbRoots` reads `SDD_KB_ROOT` (default `inspire_kb`) and `SDD_SPEC_ROOT`
   (default `$SDD_KB_ROOT/01_spec`), as `plugin/base/bin/_lib.sh` does. The deriver never
   reads `.inspire/emanate.yml`.
@@ -60,9 +94,9 @@ when the shipped file names another source hash than the one of `src/`.
 - **Reading the KB.** No review rule, `jq`, `yq` or digest executable is needed. A section is found by its section id, never its label, as in
   INSPIRE 0.15.0 and later: `## ENT4: Campos` is an entity's Fields section. A KB
   document read through `DerivationContext.read` carries its format (the typed
-  extension), and `sectionName` resolves each heading through `sectionIds`, a copy of
-  `SDD_SECTION_IDS` in `plugin/base/bin/_lib.sh` that `test/section-ids.test.ts` holds equal to
-  `test/fixtures/section-ids/`. The legacy shapes `## Fields` and `## Fields: Campos`
+  extension), and `sectionName` resolves each heading through `sectionIds`, the rows of
+  `plugin/base/bin/section-ids.tsv`. That file is the only home of the table: `_lib.sh` reads
+  it into `SDD_SECTION_IDS`, and the build includes it in `deriver.js`. The legacy shapes `## Fields` and `## Fields: Campos`
   still read as the section; an id from another format, or one not in the table, reads
   as no section; an H3 id resolves only under its parent (`### SCR4: Datos` under
   `## Bindings`). A document read without a format (a stack skill, `stack.md`) matches

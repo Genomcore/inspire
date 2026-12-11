@@ -92,15 +92,13 @@ and an ADR's `### Breaking changes` (an ADR that breaks nothing still says so).
 | `field-coverage` (every entity Fields row touched by ≥1 action) | warning | error | error | warning |
 | `type-cells` (every Type cell names a universal type or a declared project type on a universal base; records and their rows sit only in Inputs and Outputs, each row under a parent of the right type) | warning | error | error | warning |
 | `rationale-link` (≥1 link in Rationale / Purpose / Behavior) | warning | error | error | warning |
-| `keys-present` — what a keyed entry says (`OS-A2` · `OS-A5` · `OS-A6` · `OS-A8` · `OS-A9` · `OS-E5` · `OS-E6`) | warning | error | error | warning |
-| `constraints-mechanics` — vocabulary, arity, placement and a row for every field sub-section (`OS-E2` · `OS-E4` · `OS-E8` · `OS-E9`) | warning | error | error | warning |
-| `head-referents` — every name a head mentions exists (`OS-E7` · `OS-X1`–`OS-X4`) | warning | error | error | warning |
+| `derive-refusals` — every class the deriver refuses a unit on (`OS-E*` · `OS-A*` · `OS-X*` · `DR-*`) | warning | error | error | warning |
 
 The tier-3 rules ramp severity by the *current object's* lifecycle, not by the lifecycle of the targets they reference. A draft entity missing rationale links emits a warning; the same entity at `accepted` emits an error and blocks promotion. `superseded` de-escalates back to warning: the object is history, kept for the pointer to what replaced it, and no longer worth blocking a commit over.
 
 `links-resolve` is outside the ramp: a wikilink, and a Markdown link whose path names no file or directory, are errors at every lifecycle, because a skill creates a link's target before it writes the link ([kb-links.md](kb-links.md)).
 
-Three of the tier-3 rules report a **second, ungraded** class of finding: the five *old-shape presence* classes — `OS-A1`, `OS-A3`, `OS-A4` (`keys-present`), `OS-E1` (`constraints-mechanics`) and `OS-E3` (`keys-present`) — are flat warnings at **every** state in 0.9, columns and all. "New but unkeyed" and "pre-0.9" are the same shape on disk, so ramping them would make every `accepted` and `stable` artifact of an upgraded vault red at pre-PR and at `promote` — and since 0.8.0 shipped none of these classes, that is every vault there is, not an older tail of them. `derive` refuses an old-shape artifact regardless; the five ramp with this table's columns in the release after 0.9. See [`keyed-heads.md`](keyed-heads.md) § "Severity — two tiers".
+`derive-refusals` runs the deriver, the program INSPIRE Factory builds every unit from, so a unit it reports at `accepted` is a unit the Factory refuses before a run. A unit whose frontmatter does not parse, and one the deriver cannot derive at all, is an error at every lifecycle: its lifecycle could not be read. No class is graded apart: the five *presence* classes (`OS-A1`, `OS-A3`, `OS-A4`, `OS-E1`, `OS-E3`) follow the columns above like every other. `keys-present` (the use-case classes `OS-F1`–`OS-F4`) and `constraints-mechanics` (`W-1`) report warnings only. See [`keyed-heads.md`](keyed-heads.md) § "Severity".
 
 ### Screens — the same columns, read on `*.screen.md`
 
