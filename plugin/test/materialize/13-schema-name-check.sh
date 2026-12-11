@@ -102,7 +102,16 @@ premise "0.29.0 ships the schema-name check in the NestJS skill" \
   "[ -f '$moved/.claude/skills/inspire-code-nestjs/references/check-schema-names.mjs' ]"
 premise "0.29.0 ships the escape-hatch plugin in the TypeScript skill" \
   "[ -f '$moved/.claude/skills/inspire-code-typescript/references/oxlint-escape-hatches.mjs' ]"
-"$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$moved" >/dev/null 2>&1
+mkdir -p "$moved/source/src"
+cp "$moved/.claude/skills/inspire-code-nestjs/references/check-schema-names.mjs" "$moved/source/check-schema-names.mjs"
+printf '%s\n' '{ "scripts": { "lint": "oxlint && node check-schema-names.mjs" } }' > "$moved/source/package.json"
+updated="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$moved" 2>/dev/null)"
+check "an update from 0.29.0 offers the migration that points the config at .inspire/bin" \
+  "printf '%s' \"\$updated\" | jq -r '.migrations[]' | grep -x >/dev/null 0.30.0-gate-scripts-in-inspire-bin"
+check "the migration waits in the pending file until it is settled" \
+  "grep -x >/dev/null 0.30.0-gate-scripts-in-inspire-bin '$moved/.inspire/migrations-pending'"
+check "the update leaves the project's copy for the migration to delete" \
+  "[ -f '$moved/source/check-schema-names.mjs' ]"
 check "the update removes the schema-name check from the skill" \
   "[ ! -e '$moved/.claude/skills/inspire-code-nestjs/references/check-schema-names.mjs' ]"
 check "the update removes the escape-hatch plugin from the skill" \
