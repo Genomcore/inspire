@@ -87,12 +87,13 @@ installed="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root
 check "no warning once the lint script runs the check from .inspire/bin" \
   "! warnings \"\$installed\" | grep >/dev/null 'check-schema-names\|DTO class names'"
 
-# A project whose source root is the repository root runs the check from .inspire/bin itself.
+# A project whose source root is the repository root runs the check by ./.inspire/bin, the
+# form oxlint needs for a jsPlugins entry, so the two warnings name one path.
 yq --front-matter=process -i '.source_root = "."' "$proj/inspire_kb/00_bootstrap/stack.md"
 printf '%s\n' '{ "scripts": { "lint": "oxlint" } }' > "$proj/package.json"
 rooted="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$proj" --dry-run 2>/dev/null)"
-check "with the source root at the project root, the path has no parent step" \
-  "warnings \"\$rooted\" | grep 'does not run .inspire/bin/check-schema-names.mjs' | grep -F >/dev/null 'oxlint && node .inspire/bin/check-schema-names.mjs'"
+check "with the source root at the project root, the path starts with ./" \
+  "warnings \"\$rooted\" | grep 'does not run .inspire/bin/check-schema-names.mjs' | grep -F >/dev/null 'oxlint && node ./.inspire/bin/check-schema-names.mjs'"
 
 # A project on a version that shipped both scripts in the skills' references/ gets them
 # in .inspire/bin, and the update takes the old files out of the skills.

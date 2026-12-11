@@ -59,8 +59,10 @@ loop and fixes them before anything reaches the operator):
   `.inspire/bin/check-schema-names.mjs`, and the scaffold, or the operator after
   `/inspire:update`, runs it from there in the `lint` script after oxlint, by its path from
   the package (`"lint": "oxlint && node ../.inspire/bin/check-schema-names.mjs"` when the
-  package is `source/`). Never copy it into the package: the project's formatter would
-  check it, and `/inspire:update` would not update the copy. It reads every non-test
+  package is `source/`, `./.inspire/bin/check-schema-names.mjs` when it is the project
+  root). Never copy it into the package: the project's formatter would check it, and
+  `/inspire:update` would not update the copy. The INSPIRE block of the root
+  `.prettierignore` keeps `.inspire/` out of a format run from the root. It reads every non-test
   `.ts` file under `src/` that imports `@nestjs/swagger` or that the Swagger CLI plugin
   documents (`.dto.ts`, `.entity.ts`), and fails naming each class name declared in more
   than one of them.
@@ -137,8 +139,10 @@ is written down, never silently missing):
   and no `no-restricted-syntax`, and the ESLint plugin itself crashes under oxlint's JS
   plugin host. INSPIRE installs it as `.inspire/bin/oxlint-escape-hatches.mjs`: list it in
   `jsPlugins` by its path from `.oxlintrc.json` (`"../.inspire/bin/oxlint-escape-hatches.mjs"`
-  when the package is `source/`; oxlint resolves it from the config file), never a copy in
-  the package, and turn on its three rules at `error`:
+  when the package is `source/`, `"./.inspire/bin/oxlint-escape-hatches.mjs"` when it is
+  the project root; oxlint resolves it from the config file, and reads a path without
+  `./` or `../` as a package name), never a copy in the package, and turn on its three
+  rules at `error`:
   - `escape-hatches/require-reason` — a disable directive names its rules and says why
     after `--` (`require-description` and `no-unlimited-disable`);
   - `escape-hatches/no-restricted-disable`, with the refused rules as its option
