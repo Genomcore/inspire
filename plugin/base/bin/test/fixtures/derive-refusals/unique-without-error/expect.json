@@ -1,0 +1,13 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-X1: writes `email` on auth.user, which carries `unique`"
+    }
+  ],
+  "forbidden": [
+    "unique(org_id)"
+  ]
+}

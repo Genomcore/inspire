@@ -31,7 +31,9 @@ rebuilding it.
 
 1. The runtime is already on 0.15.0 or later (`/inspire:update` has run). The
    validators and skills of this version read only `01_spec/`.
-2. `jq` and `yq` (Mike Farah v4) are on `PATH`.
+2. `jq`, `yq` (Mike Farah v4) and `bun` (https://bun.sh) are on `PATH`. The link step
+   reads each link with the deriver, which runs on Bun; without it the step stops with
+   exit 127 and says so.
 3. **A clean working tree.** If `git status --porcelain` is non-empty, stop and ask the
    operator to commit or stash first: the moves must be committed on their own, before
    any edit, so git records them as renames and the history of every file survives.

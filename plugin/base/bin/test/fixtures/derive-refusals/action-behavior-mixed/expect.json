@@ -1,0 +1,13 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-A2: ## Behavior mixes keyed and unkeyed steps"
+    }
+  ],
+  "forbidden": [
+    "OS-A1"
+  ]
+}

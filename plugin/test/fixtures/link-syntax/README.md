@@ -1,9 +1,11 @@
 # Link-syntax corpus
 
-The cases on which every tool that finds KB links agrees with the spec reader,
-`sdd_links` in `plugin/base/bin/_lib.sh` (adr-markdown-links D2, D4). The reader is
-the reference: a tool that reads a case differently is wrong on that case.
-`plugin/test/links/01-link-syntax-corpus.sh` holds the spec side to it.
+The cases that say how a KB link is read (adr-markdown-links D2, D4). One program
+reads links: the deriver's scanner, `plugin/deriver-src/src/kb/scan-markdown.ts`. The
+rules call it through `sdd_links` in `plugin/base/bin/_lib.sh`, and the converter,
+`plugin/scripts/migrate-links.sh`, through `deriver.js links --positions`.
+`plugin/test/links/01-link-syntax-corpus.sh` holds the rules and the converter to the
+corpus, and `plugin/deriver-src/test/link-syntax-corpus.test.ts` the scanner.
 
 - `cases/<name>.md` — one input. `cases/<name>.json` — what the reader finds in it.
 - `resolve/repo/` — a repository root holding a KB, `inspire_kb/`.

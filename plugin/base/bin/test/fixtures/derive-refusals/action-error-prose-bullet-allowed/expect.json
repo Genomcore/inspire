@@ -1,0 +1,15 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-X1: writes `org_id` on auth.user"
+    }
+  ],
+  "forbidden": [
+    "OS-A8",
+    "OS-A9",
+    "## Errors entry"
+  ]
+}

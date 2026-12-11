@@ -38,10 +38,12 @@
 # 01_spec/_migration/links.tsv, when it changed anything.
 #
 # Exit: 0 converted (or nothing to do) · 1 refused (a layered KB, or moves git has not
-# committed) · 2 usage.
+# committed) · 2 usage · 127 Bun is missing.
 #
 # It leaves a link inside a code span or a fenced block as written, and no wikilink
-# outside one. It reads git and never writes to it. bash 3.2 compatible.
+# outside one. Which text is a link, and where it starts and ends, is the deriver's
+# answer (base/bin/deriver.js, on Bun): this script parses no link itself. It reads git
+# and never writes to it. bash 3.2 compatible.
 
 set -uo pipefail
 
@@ -50,7 +52,7 @@ DRY=0
 COUNT=0
 SINCE=""
 
-usage() { sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,46p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -63,8 +65,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# The reader's span, fence and frontmatter rules come from the runtime library itself,
-# pointed at this KB. The wikilink index names files by the normalized KB path, so the
+# The runtime library, pointed at this KB. The wikilink index names files by the normalized KB path, so the
 # KB is normalized the same way.
 HERE="$(cd -P "$(dirname "$0")" && pwd -P)"
 { . "$HERE/../base/bin/_lib.sh" && . "$HERE/lib/wikilinks.sh"; } || { printf 'migrate-links: cannot read the plugin library\n' >&2; exit 1; }
@@ -72,6 +73,10 @@ KB="$(sdd_scope_norm "$KB")"
 SPEC="$KB/01_spec"
 SDD_KB_ROOT="$KB"; SDD_SPEC_ROOT="$SPEC"
 [ -d "$KB" ] || { printf 'migrate-links: no knowledge base at %s\n' "$KB" >&2; exit 1; }
+command -v bun >/dev/null 2>&1 || {
+  printf 'migrate-links: Bun is not installed. The deriver reads the links, and it runs on Bun.\n  install via: curl -fsSL https://bun.sh/install | bash   (or: brew install oven-sh/bun/bun)\n' >&2
+  exit 127
+}
 
 WORK="$(mktemp -d -t inspire-links.XXXXXX)"
 trap 'rm -rf "$WORK" "${WIKILINK_INDEX_FILE:-}" "${SDD_ENTITY_INDEX_FILE:-}"' EXIT
@@ -80,6 +85,11 @@ FILES="$WORK/files.txt"
 # rebased or listed (D2).
 find "$KB" -type f -name '*.md' | awk -v p="$KB/" '{ r = substr($0, length(p) + 1) } r !~ /(^|\/)_migration\// { print r }' \
   | LC_ALL=C sort > "$FILES"
+# The links of every file, with the place of each: one deriver process for the KB.
+SCAN="$WORK/scan.tsv"
+sdd_deriver links --positions --root "$KB" --list "$FILES" > "$SCAN" || { printf 'migrate-links: the deriver could not read %s\n' "$KB" >&2; exit 1; }
+# The deriver as a command awk runs for a text that is in no file yet.
+DERIVER="bun --config=/dev/null --no-env-file '$(printf '%s' "$SDD_BIN_DIR/deriver.js" | sed "s/'/'\\\\''/g")'"
 
 # Shared by the count and the conversion. Each file is read whole (RS is set to a byte
 # a Markdown file never holds), so its bytes, the last newline included, survive.
@@ -106,53 +116,57 @@ function relpath(p, start,   na, nb, a, b, i, c, r) {
   return r == "" ? "." : r
 }
 function slurp(f,   t) { t = ""; RS = "\001"; getline t < f; close(f); return t }
-# blocks(t) — t read with the reader's own block model (D4): BL[k] is line k, and
-# MASK[k] the same line with its code spans blanked in place, for each line the reader
-# scans (none in a fence); MFM[k] marks frontmatter.
-function blocks(t,   n, k) {
-  split("", MASK); split("", MFM)
-  n = split(t, BL, "\n")
-  for (k = 1; k <= n; k++) sdd_block(BL[k], k)
-  sdd_block_end(n)
-  return n
+# The deriver's rows for one text (`deriver.js links --positions`): `W line fm column
+# length` for a wikilink it reads, `M line fm column length bracket target path` for a
+# Markdown link to a KB path that is in no other link's text, and `C n`, the wikilinks
+# it takes for code. Columns and lengths count bytes; bracket is where `](` starts in
+# the link.
+function unesc(s,   o, i, c) {
+  o = ""
+  while ((i = index(s, "\\")) > 0) { c = substr(s, i + 1, 1); o = o substr(s, 1, i - 1) (c == "t" ? "\t" : c); s = substr(s, i + 2) }
+  return o s
 }
-function sdd_line(raw, s, ln) { MASK[ln] = s; MFM[ln] = fm }
-function sdd_code(kind, from, to, text) { }
-# wikilinks(t) — the wikilinks in t that the reader reads: NL of them, each at LS
-# (start) to LE (end, exclusive) on line LLN, inner text LIN; LFM marks frontmatter.
-# NCODE counts those the reader takes for code.
-function wikilinks(t,   n, k, base, line) {
-  NL = 0; NCODE = 0; n = blocks(t); base = 0
+function take(l,   a) {
+  split(l, a, "\t")
+  if (a[1] == "W") { NW++; WLN[NW] = a[2] + 0; WFM[NW] = a[3] + 0; WCOL[NW] = a[4] + 0; WLEN[NW] = a[5] + 0 }
+  else if (a[1] == "M") {
+    NM++; MLN[NM] = a[2] + 0; MCOL[NM] = a[4] + 0; MLEN[NM] = a[5] + 0; MMT[NM] = a[6] + 0
+    MDEST[NM] = unesc(a[7]); MPATH[NM] = unesc(a[8])
+  }
+  else if (a[1] == "C") NCODE = a[2] + 0
+}
+# next_scan() — the rows of the next file of SCAN, which lists the KB in LIST order.
+# slurp reads a file as one record, so the two readers of rows set the separator back.
+function next_scan(   l) {
+  NW = 0; NM = 0; NCODE = 0; RS = "\n"
+  while ((getline l < SCAN) > 0) { take(l); if (substr(l, 1, 2) == "C\t") return }
+}
+# scan_text(t) — the rows of a text that is in no file yet.
+function scan_text(t,   cmd, l) {
+  NW = 0; NM = 0; NCODE = 0; RS = "\n"
+  printf "%s", t > TMP; close(TMP)
+  cmd = DERIVER " links --positions \047" TMP "\047"
+  while ((cmd | getline l) > 0) take(l)
+  close(cmd)
+}
+# wikilinks(t) — the wikilinks of t, from the rows read last: NL of them, each at LS
+# (start) to LE (end, exclusive) on line LLN, inner text LIN, the line before it LPRE;
+# LFM marks frontmatter.
+function wikilinks(t,   n, k, base, w, line) {
+  NL = 0; n = split(t, BL, "\n"); base = 0; w = 1
   for (k = 1; k <= n; k++) {
     line = BL[k]
-    if (k in MASK) NCODE += wiki_scan(line) - wiki_scan(MASK[k], line, base, k, MFM[k])
-    else NCODE += wiki_scan(line)
+    for (; w <= NW && WLN[w] == k; w++) {
+      NL++; LS[NL] = base + WCOL[w]; LE[NL] = LS[NL] + WLEN[w]; LLN[NL] = k; LFM[NL] = WFM[w]
+      LIN[NL] = substr(line, WCOL[w] + 2, WLEN[w] - 4); LPRE[NL] = substr(line, 1, WCOL[w] - 1)
+    }
     base += length(line) + 1
   }
 }
-# The reader's wikilink pattern over s; with raw given, each match is recorded
-# from raw, which s masks code in without moving a byte.
-function wiki_scan(s, raw, base, ln, fm,   c, off, m) {
-  c = 0; off = 0
-  while (match(substr(s, off + 1), /\[\[[^][]+\]\]/)) {
-    m = off + RSTART; off = m + RLENGTH - 1; c++
-    if (raw == "") continue
-    NL++; LS[NL] = base + m; LE[NL] = base + off + 1; LLN[NL] = ln; LFM[NL] = fm
-    LIN[NL] = substr(raw, m + 2, RLENGTH - 4); LPRE[NL] = substr(raw, 1, m - 1)
-  }
-  return c
-}
 AWK
-AWK_LIB="$AWK_LIB$SDD_AWK_BLOCKS$SDD_AWK_SPAN_FUNCS$SDD_AWK_FENCE_FUNCS$SDD_AWK_MD_FUNCS"
 
 if [ "$COUNT" -eq 1 ]; then
-  LC_ALL=C awk -v KB="$KB" -v LIST="$FILES" "$AWK_LIB"'
-    BEGIN {
-      while ((getline f < LIST) > 0) files[++nf] = f
-      close(LIST)
-      for (n = 1; n <= nf; n++) { wikilinks(slurp(KB "/" files[n])); c += NL }
-      print c + 0
-    }'
+  awk -F'\t' '$1 == "W" { c++ } END { print c + 0 }' "$SCAN"
   exit 0
 fi
 
@@ -237,24 +251,11 @@ draft_file() {
     entity|action) tpl="$TEMPLATES/inspire-domain/templates/$kind.template.md" ;;
     screen) tpl="$TEMPLATES/inspire-screens/templates/screen.template.md" ;;
   esac
-  LC_ALL=C awk -v kind="$kind" -v a="$a" -v b="$b" -v c="$c" -v dir="$(dirname "$dest")" "$AWK_LIB"'
+  local filled="$WORK/draft.md" places="$WORK/draft.scan"
+  LC_ALL=C awk -v kind="$kind" -v a="$a" -v b="$b" -v c="$c" '
     function fill(s, from, to,   i, o) {
       o = ""; while ((i = index(s, from)) > 0) { o = o substr(s, 1, i - 1) to; s = substr(s, i + length(from)) }
       return o s
-    }
-    function there(p,   q) {
-      q = (substr(p, 1, 1) == "/") ? p : dir "/" p; gsub(/\047/, "\047\\\047\047", q)
-      return system("test -e \047" q "\047") == 0
-    }
-    function unlink(line, masked,   res, off, st, tok, d) {
-      res = ""; off = 0
-      while (sdd_next_md(substr(masked, off + 1))) {
-        st = off + MS; tok = substr(line, st, ML)
-        d = sdd_md_dest(substr(masked, st, ML), MT)
-        if (d != "" && (MDPATH ~ /[{}]/ || !there(MDPATH))) tok = substr(tok, (substr(tok, 1, 1) == "!") + 2, MT - 2 - (substr(tok, 1, 1) == "!"))
-        res = res substr(line, off + 1, st - off - 1) tok; off = st + ML - 1
-      }
-      return res substr(line, off + 1)
     }
     {
       l = $0
@@ -264,9 +265,24 @@ draft_file() {
         l = fill(fill(fill(fill(fill(l, "{Screen Title}", title), "{face}", a), "{slug}", b), "{screen}", b), "{module}", "")
       }
       else l = fill(fill(fill(l, "{{MODULE}}", a), "{{ENTITY}}", b), "{{ACTION}}", c)
-      text = text (NR > 1 ? "\n" : "") l
+      print l
+    }' "$tpl" > "$filled"
+  sdd_deriver links --positions "$filled" > "$places"
+  LC_ALL=C awk -v SCAN="$places" -v dir="$(dirname "$dest")" "$AWK_LIB"'
+    function there(p,   q) {
+      q = (substr(p, 1, 1) == "/") ? p : dir "/" p; gsub(/\047/, "\047\\\047\047", q)
+      return system("test -e \047" q "\047") == 0
     }
-    END { n = blocks(text); for (k = 1; k <= n; k++) print (k in MASK) ? unlink(BL[k], MASK[k]) : BL[k] }' "$tpl" > "$dest"
+    BEGIN { next_scan(); i = 1 }
+    {
+      res = ""; off = 0
+      for (; i <= NM && MLN[i] == NR; i++) {
+        st = MCOL[i]; tok = substr($0, st, MLEN[i]); bang = (substr(tok, 1, 1) == "!")
+        if (MPATH[i] ~ /[{}]/ || !there(MPATH[i])) tok = substr(tok, bang + 2, MMT[i] - 2 - bang)
+        res = res substr($0, off + 1, st - off - 1) tok; off = st + MLEN[i] - 1
+      }
+      print res substr($0, off + 1)
+    }' "$filled" > "$dest"
 }
 
 # ── convert ──────────────────────────────────────────────────────────────────
@@ -281,7 +297,8 @@ DRAFTS="$WORK/drafts.tsv"; : > "$DRAFTS"
 KB_ABS="$(cd "$KB" && pwd -P)"; ROOT_ABS="$(cd "$(sdd_repo_root)" && pwd -P)"
 LC_ALL=C awk -v KB="$KB" -v LIST="$FILES" -v RENAMES="$RENAMES" -v INDEX="$WIKILINK_INDEX_FILE" \
     -v ALLF="$ALLF" -v ALLD="$ALLD" -v KB_ABS="$KB_ABS" -v ROOT_ABS="$ROOT_ABS" \
-    -v OUT="$OUT" -v CHANGED="$CHANGED" -v STATS="$STATS" -v DRAFTS="$DRAFTS" "$AWK_LIB$WIKILINK_AWK_RESOLVE"'
+    -v OUT="$OUT" -v CHANGED="$CHANGED" -v STATS="$STATS" -v DRAFTS="$DRAFTS" \
+    -v SCAN="$SCAN" -v TMP="$WORK/text.md" -v DERIVER="$DERIVER" "$AWK_LIB$WIKILINK_AWK_RESOLVE"'
   function exists(p,   r, x) { r = (getline x < (KB "/" p)); if (r >= 0) close(KB "/" p); return r >= 0 }
   # A path outside the KB, or absolute, is asked of the file system once. A draft this
   # run makes is there.
@@ -294,33 +311,30 @@ LC_ALL=C awk -v KB="$KB" -v LIST="$FILES" -v RENAMES="$RENAMES" -v INDEX="$WIKIL
     }
     return OUTSIDE[p]
   }
-  # rebase(f, t) — t with each Markdown link that names nothing rebased (D7), read
-  # line by line with the reader rules: frontmatter is read, code is not.
-  function rebase(f, t,   n, k, out) {
-    n = blocks(t); out = ""
-    for (k = 1; k <= n; k++) out = out (k > 1 ? "\n" : "") ((k in MASK) ? rebase_line(f, BL[k], k, MASK[k]) : BL[k])
-    return out
-  }
-  # Tokens are found in the masked line and copied from the raw one.
-  function rebase_line(f, line, ln, masked,   res, off, s, tok, d0, nd, rtok, inner, lead, w, ntok) {
-    res = ""; off = 0
-    while (sdd_next_md(substr(masked, off + 1))) {
-      s = off + MS; tok = substr(masked, s, ML); rtok = substr(line, s, ML); ntok = rtok
-      # A token that is no KB link (a URL, an anchor, an image) is never rebased or unlinked.
-      nd = ""; UNLINK = ""
-      if ((d0 = sdd_md_dest(tok, MT)) != "") nd = rebased(f, d0, MDPATH, ln, rtok)
-      if (nd != "") {
-        inner = substr(rtok, MT + 2, ML - MT - 2); lead = match(inner, /[^ ]/) - 1
-        w = (substr(inner, lead + 1, 1) == "<") ? "<" d0 ">" : d0
-        ntok = substr(rtok, 1, MT + 1) substr(inner, 1, lead) nd substr(inner, lead + length(w) + 1) ")"
-        printf "link\t%s/%s\t%d\trebased\t%s\t%s\n", KB, f, ln, flat(rtok), flat(ntok)
-      } else if (UNLINK != "") {
-        ntok = md_text(rtok, MT)
-        printf "unlinked\t%s/%s\t%d\t%s\t%s\t%s\n", KB, f, ln, flat(rtok), flat(ntok), UNLINK
+  # rebase(f, t) — t with each Markdown link that names nothing rebased (D7). The
+  # links are the rows read last for t: frontmatter is read, code is not.
+  function rebase(f, t,   n, k, i, out, line, res, off, s, ml, mt, rtok, ntok, d0, nd, inner, lead, w) {
+    n = split(t, BL, "\n"); out = ""; i = 1
+    for (k = 1; k <= n; k++) {
+      line = BL[k]; res = ""; off = 0
+      for (; i <= NM && MLN[i] == k; i++) {
+        s = MCOL[i]; ml = MLEN[i]; mt = MMT[i]; rtok = substr(line, s, ml); ntok = rtok; d0 = MDEST[i]
+        UNLINK = ""
+        nd = rebased(f, d0, MPATH[i], k, rtok)
+        if (nd != "") {
+          inner = substr(rtok, mt + 2, ml - mt - 2); lead = match(inner, /[^ ]/) - 1
+          w = (substr(inner, lead + 1, 1) == "<") ? "<" d0 ">" : d0
+          ntok = substr(rtok, 1, mt + 1) substr(inner, 1, lead) nd substr(inner, lead + length(w) + 1) ")"
+          printf "link\t%s/%s\t%d\trebased\t%s\t%s\n", KB, f, k, flat(rtok), flat(ntok)
+        } else if (UNLINK != "") {
+          ntok = md_text(rtok, mt)
+          printf "unlinked\t%s/%s\t%d\t%s\t%s\t%s\n", KB, f, k, flat(rtok), flat(ntok), UNLINK
+        }
+        res = res substr(line, off + 1, s - off - 1) ntok; off = s + ml - 1
       }
-      res = res substr(line, off + 1, s - off - 1) ntok; off = s + ML - 1
+      out = out (k > 1 ? "\n" : "") res substr(line, off + 1)
     }
-    return res substr(line, off + 1)
+    return out
   }
   # The text of the link token rtok, whose `](` is at p.
   function md_text(rtok, p) {
@@ -503,7 +517,7 @@ LC_ALL=C awk -v KB="$KB" -v LIST="$FILES" -v RENAMES="$RENAMES" -v INDEX="$WIKIL
     while ((getline f < LIST) > 0) files[++nf] = f
     close(LIST)
     for (n = 1; n <= nf; n++) {
-      f = files[n]; t = slurp(KB "/" f); wikilinks(t); st["code"] += NCODE
+      f = files[n]; t = slurp(KB "/" f); next_scan(); wikilinks(t); st["code"] += NCODE
       out = ""; pos = 1; changed = 0
       for (w = 1; w <= NL; w++) {
         inner = LIN[w]; ln = LLN[w]; target = inner; alias = ""
@@ -537,7 +551,8 @@ LC_ALL=C awk -v KB="$KB" -v LIST="$FILES" -v RENAMES="$RENAMES" -v INDEX="$WIKIL
         printf "%s\t%s/%s\t%d\t%s\t%s\t%s\n", (HOW == "draft" ? "draft" : "link"), KB, f, ln, HOW, flat("[[" inner "]]"), flat(md)
       }
       out = changed ? out substr(t, pos) : t
-      if (changed) nchanged++
+      # A text the conversion changed is read again; one it left alone keeps its rows.
+      if (changed) { nchanged++; scan_text(out) }
       out = rebase(f, out)
       if (out == t) continue
       printf "%s", out > (OUT "/" n); close(OUT "/" n)

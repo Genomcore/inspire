@@ -25,6 +25,7 @@ source "$SCRIPT_DIR/_lib.sh"
 source "$SCRIPT_DIR/_link-reads.sh"
 
 sdd_require_tools || exit 127
+sdd_require_deriver || exit 127
 command -v tsort >/dev/null 2>&1 || {
   echo "error: tsort not found (expected as part of base unix utilities)" >&2
   exit 127

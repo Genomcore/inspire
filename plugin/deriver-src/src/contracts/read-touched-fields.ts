@@ -8,7 +8,8 @@ export function readTouchedFields(context: DerivationContext, doc: MarkdownDocum
   let id = ''
   let asInput = ''
   let effect = ''
-  for (const line of doc.section('Entities')) {
+  const lines = [...doc.section('Entities')]
+  for (const [index, line] of lines.entries()) {
     const heading = /^###\s+/.exec(line)?.[0]
     if (heading !== undefined && context.links(line, path)[0]?.start === heading.length) {
       id = linkId(context, path, line).replaceAll('::', '.')
@@ -24,7 +25,8 @@ export function readTouchedFields(context: DerivationContext, doc: MarkdownDocum
     if (!id || !/^\|\s*`?[A-Za-z_][A-Za-z0-9_]*`?\s*\|/.test(line)) continue
     const cells = line.replace(/^\|\s*|\s*\|$/g, '').split(/\s*\|\s*/)
     const field = cells[0]?.replace(/^`|`$/g, '') ?? ''
-    if (field === 'Field' || cells.length < 3) continue
+    const isHeader = /^\|\s*:?-{3,}/.test(lines[index + 1] ?? '')
+    if (isHeader || cells.length < 3) continue
     fields.push({
       id, field,
       touch: cells[1] ?? '',
