@@ -9,6 +9,38 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.31.0 — 2026-12-11
+
+Upgrade with `/inspire:update`. A NestJS project that copied `check-schema-names.mjs` or
+`oxlint-escape-hatches.mjs` into its package is offered the
+`0.31.0-gate-scripts-in-inspire-bin` migration: it points the `lint` script and
+`jsPlugins` at the scripts INSPIRE now installs in `.inspire/bin/`, and deletes the
+copies. Accept it, or `profile-gates-installed.sh` fails the pre-PR hook until the
+config points there.
+
+### Changed
+
+- **The schema-name check and the escape-hatch plugin run from `.inspire/bin/`, never
+  from a copy in the package.** Both moved out of the skills' `references/` into
+  `.inspire/bin/`, which `/inspire:update` keeps current. A copy in the package was
+  checked by the project's formatter, so a project whose format config differs from
+  INSPIRE's style (single quotes, a line width of 120) failed its format check, and
+  INSPIRE Factory's base check stopped every run before any unit. The copy never got
+  INSPIRE's fixes either. `inspire-code-nestjs` now gates `.inspire/bin/check-schema-names.mjs`
+  in `package.json` and `.inspire/bin/oxlint-escape-hatches.mjs` in `.oxlintrc.json`, so
+  a config that runs a copy fails `profile-gates-installed.sh` as one that runs nothing
+  does. The `0.31.0-gate-scripts-in-inspire-bin` migration repoints a project that had
+  them installed; the update warns a config that has neither, with its own path to
+  `.inspire/bin/`. oxlint resolves a `jsPlugins` entry from the config file, so the
+  plugin loads from outside the package; a package at the project root lists it as
+  `./.inspire/bin/oxlint-escape-hatches.mjs`, since oxlint reads a path without `./` as a
+  package name.
+- **`/inspire:init` and `/inspire:update` keep `.inspire/` out of the project's
+  formatter.** They write an INSPIRE block naming `.inspire/` into the root
+  `.prettierignore`, as they do in `.gitignore`, and keep the operator's own lines.
+  Prettier and oxfmt both read it, so a format check run from the project root no longer
+  checks the files INSPIRE ships, which follow INSPIRE's style and not the project's.
+
 ## 0.30.0 — 2026-12-09
 
 Upgrade with `/inspire:update`. Nothing else is needed to keep working. To derive a unit's
