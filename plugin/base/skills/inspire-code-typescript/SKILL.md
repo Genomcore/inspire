@@ -123,11 +123,16 @@ nothing nameable, `String(param)` reads it.
 
 ## Escape-hatch plugin
 
-[`references/oxlint-escape-hatches.mjs`](references/oxlint-escape-hatches.mjs) is an
-oxlint JS plugin carrying the escape-hatch rules oxlint lacks
-([`quality-gates.md`](../_references/quality-gates.md) Rule 4). A framework profile
-that lints with oxlint gates its rules; the project copies the file into the package,
-lists it in `.oxlintrc.json`'s `jsPlugins` and owns it from then on:
+`.inspire/bin/oxlint-escape-hatches.mjs` is an oxlint JS plugin carrying the
+escape-hatch rules oxlint lacks ([`quality-gates.md`](../_references/quality-gates.md)
+Rule 4). A framework profile that lints with oxlint gates its rules. The project lists
+the file in `.oxlintrc.json`'s `jsPlugins` by its path from that config
+(`"../.inspire/bin/oxlint-escape-hatches.mjs"` when the package is `source/`,
+`"./.inspire/bin/oxlint-escape-hatches.mjs"` at the project root: oxlint reads a path
+without `./` or `../` as a package name), and never copies it into the package: the
+project's formatter would check the copy, and `/inspire:update`, which keeps
+`.inspire/bin/` current, would not update it. The INSPIRE block of the root
+`.prettierignore` keeps `.inspire/` out of a Prettier or oxfmt run from the root.
 
 | rule | refuses |
 |---|---|

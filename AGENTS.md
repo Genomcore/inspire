@@ -65,7 +65,8 @@ repo is both its source and its own marketplace.
     `inspire_kb/` (strictly additive in *both* init and update — a path already on
     disk is never replaced, only missing skeleton files are added, because the KB is
     product content INSPIRE never owns), seeding the design system, seeding a
-    provisional root `CLAUDE.md` + a `.gitignore` block, creating the product roots,
+    provisional root `CLAUDE.md`, a `.gitignore` block and a `.prettierignore` block
+    (`.inspire/`, kept out of a format run from the root), creating the product roots,
     warning when `.gitignore` excludes a payload class root or a shipped file, the marker-based
     `settings.json` merge (which also retires the unmarked pre-0.3 hook entries),
     and writing `.inspire.lock`. The lock is **provenance only** —
@@ -191,6 +192,10 @@ repo is both its source and its own marketplace.
       `derive.sh` derives it for one unit (`derive.sh <kind> <id>`): it runs `deriver.js`,
       the deriver built into one file, on Bun, and is a **tool, not a review rule**. Bun
       is needed for it alone. INSPIRE Factory bundles the same file from the release.
+      Two files there are not rules but scripts the project's own lint runs from
+      `.inspire/bin/` (`check-schema-names.mjs`, `oxlint-escape-hatches.mjs`): a stack
+      skill gates them by that path, so no project copies them into its source, where its
+      formatter would check them and no update would reach them.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,
@@ -303,8 +308,8 @@ plugin installed:
 It materializes `plugin/base/{skills,agents,bin,hooks,visor,kb,templates}` into the
 project (`.claude/skills/`, `.claude/agents/`, `.inspire/bin/`,
 `.claude/inspire/hooks/`, `.inspire/visor/`, `inspire_kb/`, plus
-the seeded `CLAUDE.md`/`.gitignore`/product roots), makes the scripts executable,
-marker-merges the hooks into `.claude/settings.json`, seeds
+the seeded `CLAUDE.md`/`.gitignore`/`.prettierignore`/product roots), makes the
+scripts executable, marker-merges the hooks into `.claude/settings.json`, seeds
 `01_spec/_design-system/design-system.md` from `theme.md` beside it (and
 `design-system.tokens.json` from `theme.tokens.json`), and writes
 `.inspire.lock`. It never deletes or rewrites unrelated content, and it is safe to

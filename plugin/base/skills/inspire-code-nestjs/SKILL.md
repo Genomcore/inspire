@@ -55,7 +55,9 @@ gates:
   # Off unless named: oxlint reports a stale suppression only when this option is set.
   - literal: reportUnusedDisableDirectives
     config: .oxlintrc.json
-  # The local escape-hatch plugin: `references/oxlint-escape-hatches.mjs` in inspire-code-typescript.
+  # The local escape-hatch plugin, loaded from `.inspire/bin/` (inspire-code-typescript § Escape-hatch plugin).
+  - literal: .inspire/bin/oxlint-escape-hatches.mjs
+    config: .oxlintrc.json
   - literal: escape-hatches/require-reason
     config: .oxlintrc.json
   - literal: escape-hatches/no-restricted-disable
@@ -64,8 +66,8 @@ gates:
     config: .oxlintrc.json
   - literal: thresholds
     config: vitest.config.ts
-  # The `lint` script runs the schema-name check (see references/quality-gates.md): no two DTO classes share a name.
-  - literal: check-schema-names.mjs
+  # The `lint` script runs the schema-name check from `.inspire/bin/` (see references/quality-gates.md): no two DTO classes share a name.
+  - literal: .inspire/bin/check-schema-names.mjs
     config: package.json
   # Rejected on measured evidence — see [references/quality-gates.md](references/quality-gates.md). Re-adopting it is a decision,
   # so it must come with an edit here rather than arrive quietly. oxlint accepts the rule
@@ -526,6 +528,7 @@ Deep material, read on demand — never load one whose topic the task does not t
 - [`references/commands.md`](references/commands.md) — the command-line seed:
   the `src/cli.ts` entry point, command classes, options, output, exit codes and
   tests. Read only for the unit of a `cli` bundle.
-- [`references/check-schema-names.mjs`](references/check-schema-names.mjs) — the
-  schema-name check the `lint` script runs ([`references/quality-gates.md`](references/quality-gates.md)). The scaffold,
-  or the operator after `/inspire:update`, installs it once per package; a unit never adds it.
+- `.inspire/bin/check-schema-names.mjs` — the schema-name check the `lint` script runs
+  from where INSPIRE installs it ([`references/quality-gates.md`](references/quality-gates.md)). The scaffold,
+  or the operator after `/inspire:update`, adds it to the `lint` script once per package;
+  a unit never adds it, and nothing copies it into the package.

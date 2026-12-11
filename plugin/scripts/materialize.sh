@@ -448,64 +448,76 @@ GITIGNORE_MARK_END="# --- end INSPIRE ---"
 # plugins' build output from a project's own dist/ rule written above the block.
 GITIGNORE_ENTRIES=(".claude/settings.local.json" ".claude/worktrees/" ".inspire/visor/.quartz/" "!.inspire/visor/plugins/*/dist/")
 
-# Append the INSPIRE block to the project's .gitignore, or extend an existing
-# block with the entries it lacks: /inspire:update is the only chance an older
-# install gets a new entry. The operator's own lines are never touched.
-seed_gitignore() {
-  local gi="$PROJECT_ROOT/.gitignore"
+# .inspire/ is INSPIRE's, written as shipped: a formatter run from the project root
+# would check it against the project's style and fail on files nobody there wrote.
+# Prettier and oxfmt both read .prettierignore at the root, beside .gitignore.
+PRETTIERIGNORE_ENTRIES=(".inspire/")
+
+seed_gitignore() { seed_ignore_block .gitignore "${GITIGNORE_ENTRIES[@]}"; }
+seed_prettierignore() { seed_ignore_block .prettierignore "${PRETTIERIGNORE_ENTRIES[@]}"; }
+
+# seed_ignore_block <file> <entry>... — append the INSPIRE block to the project's
+# <file>, or extend an existing block with the entries it lacks: /inspire:update is
+# the only chance an older install gets a new entry. The operator's own lines are
+# never touched.
+seed_ignore_block() {
+  local name="$1"; shift
+  local gi="$PROJECT_ROOT/$name"
   local block entry
   block="$GITIGNORE_MARK_BEGIN"
-  for entry in "${GITIGNORE_ENTRIES[@]}"; do block="$block
+  for entry in "$@"; do block="$block
 $entry"; done
   block="$block
 $GITIGNORE_MARK_END"
 
   if [ ! -f "$gi" ]; then
-    CREATED+=(".gitignore")
+    CREATED+=("$name")
     if [ "$DRY_RUN" = 1 ]; then
-      log "  · [dry-run] would create .gitignore"
+      log "  · [dry-run] would create $name"
       return 0
     fi
     printf '%s\n' "$block" > "$gi"
-    log "  · created .gitignore"
+    log "  · created $name"
     return 0
   fi
 
   if grep -qF "$GITIGNORE_MARK_BEGIN" "$gi" 2>/dev/null; then
-    gitignore_extend_block "$gi"
+    ignore_extend_block "$name" "$@"
     return 0
   fi
 
   if [ "$DRY_RUN" = 1 ]; then
-    log "  · [dry-run] would append the INSPIRE block to .gitignore"
+    log "  · [dry-run] would append the INSPIRE block to $name"
     return 0
   fi
   printf '\n%s\n' "$block" >> "$gi"
-  log "  · appended the INSPIRE block to .gitignore"
+  log "  · appended the INSPIRE block to $name"
 }
 
 # Membership is tested against the whole file, not the block: an operator's own
 # copy of a rule outside it already does the job.
-gitignore_extend_block() {
-  local gi="$1" entry missing=() added=() still=() tmp
-  for entry in "${GITIGNORE_ENTRIES[@]}"; do
+ignore_extend_block() {
+  local name="$1"; shift
+  local gi="$PROJECT_ROOT/$name" label entry missing=() added=() still=() tmp
+  label="${name#.}"
+  for entry in "$@"; do
     grep -qxF "$entry" "$gi" 2>/dev/null || missing+=("$entry")
   done
 
   if [ ${#missing[@]} -eq 0 ]; then
-    log "  · .gitignore already has the INSPIRE block — left as-is"
+    log "  · $name already has the INSPIRE block — left as-is"
     return 0
   fi
 
   # A reshaped block: guessing where it ends puts a rule in the wrong place.
   if ! grep -qF "$GITIGNORE_MARK_END" "$gi" 2>/dev/null; then
-    WARNINGS+=("gitignore: the INSPIRE block has no end marker, so these entries were not added: ${missing[*]} — add them by hand.")
-    log "  · .gitignore: INSPIRE block has no end marker — not extended"
+    WARNINGS+=("$label: the INSPIRE block has no end marker, so these entries were not added: ${missing[*]} — add them by hand.")
+    log "  · $name: INSPIRE block has no end marker — not extended"
     return 0
   fi
 
   if [ "$DRY_RUN" = 1 ]; then
-    log "  · [dry-run] would add to the INSPIRE .gitignore block: ${missing[*]}"
+    log "  · [dry-run] would add to the INSPIRE $name block: ${missing[*]}"
     return 0
   fi
 
@@ -519,8 +531,8 @@ gitignore_extend_block() {
   for entry in "${missing[@]}"; do
     if grep -qxF "$entry" "$gi" 2>/dev/null; then added+=("$entry"); else still+=("$entry"); fi
   done
-  [ ${#added[@]} -eq 0 ] || log "  · added to the INSPIRE .gitignore block: ${added[*]}"
-  [ ${#still[@]} -eq 0 ] || WARNINGS+=("gitignore: could not add to the INSPIRE block: ${still[*]} — add them by hand.")
+  [ ${#added[@]} -eq 0 ] || log "  · added to the INSPIRE $name block: ${added[*]}"
+  [ ${#still[@]} -eq 0 ] || WARNINGS+=("$label: could not add to the INSPIRE block: ${still[*]} — add them by hand.")
 }
 
 warn_retired_escape_hatches() {
@@ -543,21 +555,44 @@ _configs_missing() {
     | sort -u | paste -sd ' ' -
 }
 
+# _bin_path_from <file> — the path from <file>'s directory to the project's .inspire/bin,
+# as a config or a package script in that directory names it. <file> is relative to the
+# project root, as profile-gates-installed.sh reports its targets. At the root it is
+# ./.inspire/bin, never .inspire/bin: oxlint reads a jsPlugins entry that does not start
+# with ./ or ../ as a package name and fails to load it.
+_bin_path_from() {
+  local dir part up="" parts=()
+  dir="$(dirname "$1")"
+  IFS=/ read -ra parts <<< "$dir"
+  for part in "${parts[@]}"; do
+    case "$part" in ""|.) ;; *) up="../$up" ;; esac
+  done
+  printf '%s.inspire/bin' "${up:-./}"
+}
+
+# A gated script ships in .inspire/bin/, and the project runs it from there: a copy in
+# the package is checked by the project's formatter and never updated, so its gate
+# literal names the .inspire/bin path and a config that runs a copy fails it too.
 warn_uninstalled_escape_hatch_rules() {
-  local configs
-  configs="$(_configs_missing "$1" "escape-hatches/")"
+  local configs config bin
+  configs="$({ _configs_missing "$1" "escape-hatches/"; _configs_missing "$1" ".inspire/bin/oxlint-escape-hatches.mjs"; } \
+    | tr ' ' '\n' | sed '/^$/d' | sort -u)"
   [ -n "$configs" ] || return 0
-  WARNINGS+=("$configs lacks the escape-hatch rules its stack skill now gates (escape-hatches/require-reason, escape-hatches/no-restricted-disable, escape-hatches/no-double-cast), so profile-gates-installed.sh fails the pre-PR hook. Copy oxlint-escape-hatches.mjs from .claude/skills/inspire-code-typescript/references/ into the package, list it in jsPlugins and turn on its three rules (quality-gates.md Rule 4).")
-  log "  · $configs lacks the escape-hatch plugin rules — install them, or the pre-PR hook fails"
+  for config in $configs; do
+    bin="$(_bin_path_from "$config")"
+    WARNINGS+=("$config lacks the escape-hatch plugin its stack skill gates, loaded from .inspire/bin/ with its three rules on, so profile-gates-installed.sh fails the pre-PR hook. List \"$bin/oxlint-escape-hatches.mjs\" in jsPlugins (oxlint resolves it from the config) and turn on escape-hatches/require-reason, escape-hatches/no-restricted-disable and escape-hatches/no-double-cast (quality-gates.md Rule 4). If the package holds a copy of oxlint-escape-hatches.mjs, take it out of jsPlugins and delete it: the project's formatter checks the copy, and /inspire:update never updates it.")
+    log "  · $config lacks the escape-hatch plugin from .inspire/bin/ — list $bin/oxlint-escape-hatches.mjs in jsPlugins, or the pre-PR hook fails"
+  done
 }
 
 warn_uninstalled_schema_name_check() {
-  local configs config
-  configs="$(_configs_missing "$1" "check-schema-names.mjs\`")"
+  local configs config bin
+  configs="$(_configs_missing "$1" ".inspire/bin/check-schema-names.mjs\`")"
   [ -n "$configs" ] || return 0
-  WARNINGS+=("$configs does not run check-schema-names.mjs, which the NestJS stack skill now gates, so profile-gates-installed.sh fails the pre-PR hook. Copy it from .claude/skills/inspire-code-nestjs/references/ into the package and run it in the lint script after oxlint: the OpenAPI document shows one shape for two DTO classes of one name.")
-  log "  · $configs does not run check-schema-names.mjs — add it to the lint script, or the pre-PR hook fails"
   for config in $configs; do
+    bin="$(_bin_path_from "$config")"
+    WARNINGS+=("$config does not run .inspire/bin/check-schema-names.mjs, which the NestJS stack skill gates, so profile-gates-installed.sh fails the pre-PR hook. Run it in the lint script after oxlint, by its path from the package: \"oxlint && node $bin/check-schema-names.mjs\". If the package holds a copy of check-schema-names.mjs, delete it: the project's formatter checks the copy, and /inspire:update never updates it. Without the check, the OpenAPI document shows one shape for two DTO classes of one name.")
+    log "  · $config does not run .inspire/bin/check-schema-names.mjs — add node $bin/check-schema-names.mjs to the lint script, or the pre-PR hook fails"
     warn_schema_name_duplicates "$(dirname "$config")/src"
   done
 }
@@ -570,7 +605,7 @@ warn_schema_name_duplicates() {
     _schema_names_unlisted "$dir" "node is not on PATH"
     return 0
   fi
-  out="$(cd "$PROJECT_ROOT" && node "$PLUGIN_ROOT/base/skills/inspire-code-nestjs/references/check-schema-names.mjs" "$dir" 2>&1 >/dev/null)"
+  out="$(cd "$PROJECT_ROOT" && node "$PLUGIN_ROOT/base/bin/check-schema-names.mjs" "$dir" 2>&1 >/dev/null)"
   status=$?
   [ "$status" -ne 0 ] || return 0
   if [ "$status" -ne 1 ] || grep -qvE '^[A-Za-z_$][A-Za-z0-9_$]* is declared in ' <<< "$out"; then
@@ -1190,6 +1225,7 @@ run_materialize() {
   seed_design_system
   seed_claude_md
   seed_gitignore
+  seed_prettierignore
   create_product_roots
   warn_shadowed_runtime
   warn_retired_escape_hatches
