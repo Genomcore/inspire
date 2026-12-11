@@ -17,10 +17,13 @@ link of the KB, and it runs on Bun: a script that reads a link stops with exit 1
 says how to install it when Bun is missing, and stops with exit 2, naming the file, when
 the deriver fails on it. A rule never passes a file whose links it could not read.
 
-After the update, run the review once (`.inspire/bin/review.sh`). The review now derives
-every unit, as INSPIRE Factory does, so an `accepted` or `stable` unit that the Factory
-refuses reports an error where it reported a warning or nothing; each finding names the
-remedy. INSPIRE Factory requires this release.
+The review now derives every unit, as INSPIRE Factory does, so an `accepted` or `stable`
+unit that the Factory refuses reports an error where it reported a warning or nothing, and
+the pre-PR hook blocks until it is fixed. The update finds those units and offers to fix
+them (the `0.30.1-review-derives` migration): it keys unkeyed `## Behavior` steps by
+itself, and runs the skill that writes each other file, which asks for what only the
+author knows. Without Bun it says so and offers the migration again at the next update.
+INSPIRE Factory requires this release.
 
 ### Breaking for existing vaults
 
