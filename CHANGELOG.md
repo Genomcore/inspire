@@ -9,6 +9,26 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.30.0 — 2026-12-09
+
+Upgrade with `/inspire:update`. Nothing else is needed to keep working. To derive a unit's
+contract in the project with the new `.inspire/bin/derive.sh`, install Bun
+(https://bun.sh); the review and every other script work without it.
+
+### Added
+
+- **A project can derive a unit's contract with no INSPIRE Factory checkout.**
+  `.inspire/bin/derive.sh <kind> <id>` prints the `inspire.derived-contract/1` that INSPIRE
+  Factory builds the unit from, and its refusals with their remedy: exit 0 derived, 4
+  refused. It runs `.inspire/bin/deriver.js`, the deriver that moved here from INSPIRE
+  Factory, built into one file with no dependency to install. It needs Bun, and says so
+  with exit 127 when Bun is missing. It reads `SDD_KB_ROOT` and `SDD_SPEC_ROOT` as every
+  script in `.inspire/bin/` does, and it does not read `.inspire/emanate.yml`: a project
+  that names its KB with `factory.kb_root` sets `SDD_KB_ROOT` to derive here. The review
+  does not run it yet, so a spec that passes the review can still be refused at derive.
+- **Each release carries the deriver as an asset**, `deriver.js`, the same file the plugin
+  ships. INSPIRE Factory bundles it from there.
+
 ## 0.29.0 — 2026-12-03
 
 Upgrade with `/inspire:update` before you upgrade INSPIRE Factory to a version that builds

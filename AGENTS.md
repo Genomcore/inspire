@@ -87,6 +87,11 @@ repo is both its source and its own marketplace.
   - `plugin/visor-src/inspire-graph/` — source of the visor's graph plugin; never
     materialized. `plugin/scripts/build-visor-graph.sh` (maintainer tool, needs Node 22 or later with npm)
     rebuilds its shipped copy under `plugin/base/visor/plugins/inspire-graph/`.
+  - `plugin/deriver-src/` — source of the deriver, in TypeScript on Bun, with its tests
+    and fixtures; never materialized. `plugin/scripts/build-deriver.sh` (maintainer tool,
+    needs Bun) rebuilds its shipped copy, `plugin/base/bin/deriver.js`, which names the
+    hash of the source it was built from. Rebuild after every change under its `src/`. Its
+    guide is `plugin/deriver-src/AGENTS.md`.
   - `plugin/scripts/gen-manifest.sh` — maintainer tool: emit a version's manifest.
     Past releases are read from their tag, since that is the only place they exist;
     the release being *prepared* is read from the commit carrying its version bump,
@@ -182,8 +187,10 @@ repo is both its source and its own marketplace.
       stamp blocks, the report), outside `review.sh`'s rule list, never a gate; see
       [docs/adr/adr-artifact-trust.md](docs/adr/adr-artifact-trust.md).
       The derived contract INSPIRE Factory builds every unit from is specified in
-      [base/skills/_references/derived-contract.md](plugin/base/skills/_references/derived-contract.md);
-      the Factory implements it, and nothing under `base/bin/` derives one.
+      [base/skills/_references/derived-contract.md](plugin/base/skills/_references/derived-contract.md).
+      `derive.sh` derives it for one unit (`derive.sh <kind> <id>`): it runs `deriver.js`,
+      the deriver built into one file, on Bun, and is a **tool, not a review rule**. Bun
+      is needed for it alone. INSPIRE Factory bundles the same file from the release.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,
