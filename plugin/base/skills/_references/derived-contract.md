@@ -157,7 +157,7 @@ the grouped human report.
   no screen names it; a pattern's own `**Components:**` line; a component's
   `**Components:**` and `**Deferred components:**` lines, except a link to the
   component itself, which adds no edge; a layout's
-  `**Pattern:**` line; a bundle's member actions, a whole-module entry expanded
+  `**Pattern:**` and `**Components:**` lines; a bundle's member actions, a whole-module entry expanded
   to every action of that module; a process's `## Requires` actions and every
   action its `## Before` and `## After` entries link; for a face process, its
   face's store when its trigger or a step names a store key, every screen a step
@@ -183,7 +183,8 @@ the grouped human report.
   whether the target must be finished first. It is `true` everywhere except on a
   **deferred reference** — or on a **deferred component**, a link on a
   component's `**Deferred components:**` line; a component on both lines is an
-  ordering edge. A deferred reference is a `references(…)` on an entity **field** whose
+  ordering edge. A layout's `**Components:**` line is always `true`: a layout has no
+  deferred line, because no component requires a layout. A deferred reference is a `references(…)` on an entity **field** whose
   `Constraints:` line does not carry `nonnull`. `nonnull` is what makes a
   reference structural — a row carrying one cannot exist before its target, so
   the target must be built first. Drop it and the column is populated once both

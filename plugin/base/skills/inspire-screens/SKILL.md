@@ -36,9 +36,10 @@ screen as `[list](../../../_design-system/patterns/list.pattern.md)`.
 
 Patterns, components and layouts are **siblings**: none depends on another by
 construction. A pattern's regions accept injected content, so it never imports leaf
-components, and a leaf component never references a pattern. Where a pattern or a
-component does render a shared component, it declares it on a `**Components:**`
-line like any other dependency — an actual declared edge, never an assumed tier. A
+components, and a leaf component never references a pattern. Where a pattern, a
+component or a layout does render a shared component, it declares it on a
+`**Components:**` line like any other dependency — an actual declared edge, never an
+assumed tier. The shell names there the components its persistent controls use. A
 component that renders a catalog component in `## CMP1: Structure` must list it
 there, and two components that render each other break the circle with a
 `**Deferred components:**` line

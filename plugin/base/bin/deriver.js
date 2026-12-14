@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 5f5d5baaa4719dedcac8bbb1615efce359540267b032cb579139505fa0947901
+// source-sha256: bada1d57376c771e9486b551ef2d1165abb57f7fcfef13c669ca3a2d7d11eae6
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -2504,6 +2504,8 @@ function deriveLayout(context) {
   refuseCatalogState(context);
   for (const link of linkIds(context, unit.path, doc.header("**Pattern:**")))
     context.require("pattern", catalogName(link));
+  for (const link of linkIds(context, unit.path, doc.header("**Components:**")))
+    context.require("component", catalogName(link));
   const geometry = layoutRows(context, "Geometry", "geometry", true).map(([element = "", property = "", value = "", source = "", key = ""]) => {
     context.claim(`${unit.id}/geometry/${key}`, "test", value);
     return { element: normalizeText(element.replaceAll("`", "")), property: normalizeText(property), value: normalizeText(value), source: normalizeText(source) };

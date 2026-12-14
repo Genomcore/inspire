@@ -12,6 +12,7 @@ export function deriveLayout(context: DerivationContext): Record<string, unknown
   const { document: doc, unit } = context
   refuseCatalogState(context)
   for (const link of linkIds(context, unit.path, doc.header('**Pattern:**'))) context.require('pattern', catalogName(link))
+  for (const link of linkIds(context, unit.path, doc.header('**Components:**'))) context.require('component', catalogName(link))
   const geometry = layoutRows(context, 'Geometry', 'geometry', true).map(([element = '', property = '', value = '', source = '', key = '']) => {
     context.claim(`${unit.id}/geometry/${key}`, 'test', value)
     return { element: normalizeText(element.replaceAll('`', '')), property: normalizeText(property), value: normalizeText(value), source: normalizeText(source) }

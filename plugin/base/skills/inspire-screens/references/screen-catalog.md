@@ -79,7 +79,14 @@ it and adds itself into that place. Two entries that defer each other are still 
 circle. A component that renders itself, such as a tree node that renders its
 children, names nothing for it: it never waits for itself.
 
-Review checks the lines with `component-deps.sh`:
+**A layout draws components too.** A layout that renders a catalog component itself —
+the shell's avatar, its sign-out confirm dialog — names it on a `**Components:**` line
+under `**Pattern:**`, in the same link form, `[avatar](../components/avatar.component.md)`.
+INSPIRE Factory builds every component the line names before the layout. A layout has no
+`**Deferred components:**` line: no component waits for a layout, so there is no circle to
+break.
+
+Review checks the component lines with `component-deps.sh`:
 
 | Finding | Severity |
 |---|---|
