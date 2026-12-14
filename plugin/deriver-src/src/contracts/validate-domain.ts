@@ -3,7 +3,7 @@ import { headError } from '@/contracts/head-error'
 import type { MarkdownDocument } from '@/contracts/markdown-document'
 import { parseHead } from '@/contracts/parse-head'
 import { readTouchedFields } from '@/contracts/read-touched-fields'
-import { touchedEntityWords } from '@/contracts/require-named-entities'
+import { touchedEntityWords } from '@/contracts/touched-entity-words'
 import { splitArguments } from '@/contracts/split-arguments'
 import type { UnitKind } from '@/types/unit-kind'
 

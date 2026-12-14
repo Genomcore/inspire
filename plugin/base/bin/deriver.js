@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 15eb53a4597f57938a1bd4c68f6fe4cf31d94ba25d3bc1addc4bbb6e65e01160
+// source-sha256: 7674749f0a0cbbd73ed01b69c5870c20195d7e2b0e84c249cab9226d3d8e3f57
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -1843,14 +1843,18 @@ function readTouchedFields(context, doc, path) {
   return fields;
 }
 
-// src/contracts/require-named-entities.ts
-var touchedEntityWords = ["exists", "absent", "state", "created", "updated", "deleted"];
-var entityWords = [...touchedEntityWords, "unchanged", "references"];
+// src/contracts/required-ids.ts
 function requiredIds(context, path, requires) {
   if (!Array.isArray(requires))
     return [];
   return requires.filter((dependency) => typeof dependency === "string" && dependency !== "").map((dependency) => linkId(context, path, dependency).replaceAll("::", "."));
 }
+
+// src/contracts/touched-entity-words.ts
+var touchedEntityWords = ["exists", "absent", "state", "created", "updated", "deleted"];
+
+// src/contracts/require-named-entities.ts
+var entityWords = [...touchedEntityWords, "unchanged", "references"];
 function requireNamedEntities(context, entries) {
   const ids = new Set(entries.flatMap(({ head }) => head !== null && entityWords.includes(head.word) && head.args[0] ? [head.args[0].replaceAll("::", ".")] : []));
   for (const id of ids) {
