@@ -194,7 +194,8 @@ repo is both its source and its own marketplace.
       `conventions.sh`, a **tool, not a review rule**, prints the project's
       effective wire conventions: each `stack.md` `## Wire conventions` answer, or the
       catalogue default, then the catalogue's `## Wire shape` (`--json`; `--check`
-      fails on a missing or unmatched decision); its test is `plugin/test/conventions/`.
+      fails on a missing or unmatched decision, and `review.sh` runs it as the warning rule
+      `wire-conventions.sh`); its test is `plugin/test/conventions/`.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,

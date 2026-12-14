@@ -7,8 +7,8 @@
 # catalogue default when the answer is missing or "not decided yet", then the
 # catalogue file's `## Wire shape` section as written.
 #
-# This tool is not a review rule: `review.sh` does not run it and no hook does.
-# It reads and writes nothing else.
+# This tool is not a review rule; `review.sh` runs `--check` through the rule
+# `wire-conventions.sh`. It writes nothing.
 #
 # Usage:
 #   .inspire/bin/conventions.sh            markdown, one block per convention

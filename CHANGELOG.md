@@ -12,10 +12,9 @@ the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 ## 0.31.0 — 2026-12-14
 
 Upgrade with `/inspire:update`. Nothing else is needed: every new wire rule has a
-default that applies until the project records another answer. Run
-`.inspire/bin/conventions.sh --check` to list the three new *Project policy* decisions
-your `stack.md` does not record yet, and add a row to its `## Wire conventions` table
-for any answer you want to differ from the default. If you edited
+default that applies until the project records another answer. The review now warns
+on the three new *Project policy* decisions your `stack.md` does not record yet: add
+each to its `## Wire conventions` table, with your answer or "not decided yet". If you edited
 `inspire-code-nestjs` or `inspire-code-react`, the update asks about each edited file:
 keep your project lines, such as `**Guard owner:**`, when you merge.
 
@@ -30,8 +29,12 @@ keep your project lines, such as `**Guard owner:**`, when you merge.
 - **`.inspire/bin/conventions.sh` prints the project's effective wire conventions**:
   each decision of the catalogue with the answer `stack.md` records, or the default,
   then the wire shape. `--json` gives the same as JSON; `--check` exits 1 and lists a
-  decision `stack.md` leaves out or a row no decision matches. It is a tool, not a
-  review rule: it writes nothing, and no hook runs it.
+  decision `stack.md` leaves out or a row no decision matches. It writes nothing.
+- **The review checks `stack.md`'s `## Wire conventions` table**, with the new rule
+  `wire-conventions`: a decision of a named convention the table leaves out, a row no
+  decision matches, and a convention with no catalogue file are warnings. It runs when
+  the review's scope holds `stack.md` — the pre-PR review, and the post-commit review
+  of a commit that changes it.
 - **`inspire-code-nestjs` fills in what it left to the project**: the default audit
   sink, `AuditLogger` in `src/common/audit/`, and its event (the action id, the entity
   id and the names of the written fields, never a value); a write to another module's
