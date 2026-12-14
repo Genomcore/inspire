@@ -124,7 +124,9 @@ per failing input, ordered by `field`.
 - answers `{ "items": [...], "next_cursor": <string | null> }`, with `next_cursor`
   `null` on the last page, an empty page included;
 - orders by the action's own order, then `id` ascending, so the order is total;
-- treats a malformed `cursor` or `limit` as a validation failure on that input.
+- treats a malformed `cursor` or `limit` as a validation failure on that input: rule
+  `type` for a cursor the list did not issue or cannot decode, or a `limit` that is not
+  an integer, and `min` or `max` for a `limit` outside 1–100.
 
 A test never decodes or builds a cursor; it only passes back one a page returned.
 Under offset+limit: `offset` (integer ≥ 0, default 0) and `limit` as above, and the
