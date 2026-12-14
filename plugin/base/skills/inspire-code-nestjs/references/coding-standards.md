@@ -5,42 +5,49 @@ Two conventions the toolchain cannot fully enforce, referenced from
 (never silence the toolchain, never swallow errors, no anonymous TODOs, no
 commented-out code) apply too and are not repeated here.
 
-## Audit every meaningful domain mutation
+## Audit every domain mutation
 
-The requirement is not optional and does not depend on the mechanism: **a backend
-must be observable — every meaningful action a caller can trigger leaves a trace in
-the logs.** An action that happened and shows up nowhere is undebuggable and
-unauditable. Which emitter realizes this is the project's choice; the shape below is
-this profile's.
+The requirement is not optional: **a backend must be observable — every action a
+caller or a process triggers that writes leaves a trace.** An action that happened and
+shows up nowhere is undebuggable and unauditable.
 
 Operational logging (`this.logger.error/warn/log`) and **audit logging are a
-different concern**: the audit emitter writes a *typed* event to the project's audit
-sink for traceability.
+different concern**: the audit emitter writes one structured event per action to the
+audit sink, for traceability.
 
-**Rule:** every meaningful domain mutation (create, update, delete) emits a typed
-audit event in the **service (application) layer**, on **success**:
+**The default sink**, used when `stack.md` § Conventions names no other: `AuditLogger`,
+an injectable in `src/common/audit/`, exported by `AuditModule`. Its one method,
+`emit(event: string, payload: { id: string; fields: string[] }): void`, writes one
+JSON line through Nest's `Logger` with the context `audit`: `{ event, id, fields }`.
+The scaffold builds it once per package, or the operator after `/inspire:update`; a
+unit never builds or changes it, and a unit that finds it missing reports that
+instead of writing one.
 
-- **Success only, by default.** If the write throws, the action did not happen — do
-  not emit a success audit for it.
+**Rule:** every action that writes emits one audit event from its **service
+(application) layer**, on **success**:
+
+- **Event name** — the action id (`samples::sample::edit`).
+- **Payload** — `id`, the id of the entity the action id names, and `fields`, the
+  names of the fields the action wrote (`[]` for a delete). **Never a value**: no
+  personal data, no secret, no hash. An action that writes several rows of its entity emits
+  one event per row.
+- **When** — after the write succeeds, in the same service method; after the commit
+  when the action opens a transaction. If the write throws, the action did not happen
+  — emit nothing.
 - **Audit the failed attempt too only when the attempt itself is the fact of
-  record** — e.g. sending an email/notification: emit success on delivery and error
-  on failure under the same event name, so the intent stays traceable. This is the
-  exception, not the rule.
-- **Meaningful mutations only.** Derived/bookkeeping writes (updating a cache field
-  like `lastMessageAt`) and incidental find-or-create side writes are deliberately
-  NOT audited. Audit domain-meaningful events, not every DB round-trip.
-- **Layer:** the service that owns the mutation — never the controller or the
-  repository. (A guard may emit one for a security-relevant rejection, e.g. a failed
-  signature check.)
-- **Shape:** a stable UPPERCASE event name plus a payload keyed by the domain entity,
-  type-checked against a per-API payload union so a new event extends the type.
-- **Wrapping:** inline the call for a single event; extract a small private
-  `log<Event>()` helper when the emit is conditional, reused, or the method produces
-  several outcomes.
+  record** — e.g. sending an email/notification: emit on delivery and on failure
+  under the same event name, so the intent stays traceable. This is the exception,
+  not the rule.
+- **Layer:** the service of the action — never the controller or the repository. (A
+  guard may emit one for a security-relevant rejection, e.g. a failed signature
+  check.)
+- **A KB entity that records changes is domain data, not this sink.** A table such as
+  a `status_change` trail is written because its spec says so, and the audit event is
+  emitted besides it — unless `stack.md` § Conventions names that entity as the sink.
 
 This is independent of error handling: a write can emit both an operational error log
-and an audit event in the same flow. The test-side half — audit events asserted in
-every write test, operational logging never asserted — is in
+and an audit event in the same flow. The test-side half — the audit event asserted in
+the service's unit spec, operational logging never asserted — is in
 [`testing.md`](testing.md).
 
 Changing the emitted shape of an audit event already in production is a **consumer

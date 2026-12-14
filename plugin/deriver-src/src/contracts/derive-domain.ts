@@ -6,6 +6,7 @@ import { deriveEntries } from '@/contracts/derive-entries'
 import type { DerivationContext } from '@/contracts/derivation-context'
 import { linkId } from '@/contracts/link-id'
 import { readTouchedFields } from '@/contracts/read-touched-fields'
+import { requireNamedEntities } from '@/contracts/require-named-entities'
 import { resolveEntityDatastore } from '@/contracts/resolve-entity-datastore'
 import { resolveEntityEmbedding } from '@/contracts/resolve-entity-embedding'
 import { validateDomain } from '@/contracts/validate-domain'
@@ -95,6 +96,7 @@ export function deriveDomain(context: DerivationContext): Record<string, unknown
   const behavior = deriveEntries(context, doc, 'Behavior', `${unit.id}/step`)
   const postconditions = deriveEntries(context, doc, 'Postconditions', `${unit.id}/post`)
   const errors = deriveEntries(context, doc, 'Errors', `${unit.id}/error`)
+  requireNamedEntities(context, [...preconditions, ...postconditions, ...errors])
   const exposure = deriveBindings(context, inputs.map(({ name }) => name), preconditions)
   const content: Record<string, unknown> = {
     purpose: doc.prose('Purpose'),

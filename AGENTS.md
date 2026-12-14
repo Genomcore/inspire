@@ -191,6 +191,10 @@ repo is both its source and its own marketplace.
       `derive.sh` derives it for one unit (`derive.sh <kind> <id>`): it runs `deriver.js`,
       the deriver built into one file, on Bun, and is a **tool, not a review rule**. Bun
       is needed for it alone. INSPIRE Factory bundles the same file from the release.
+      `conventions.sh`, a **tool, not a review rule**, prints the project's
+      effective wire conventions: each `stack.md` `## Wire conventions` answer, or the
+      catalogue default, then the catalogue's `## Wire shape` (`--json`; `--check`
+      fails on a missing or unmatched decision); its test is `plugin/test/conventions/`.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,

@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 9f335cdcabd8bfc64424bfe511e0a0e416a2d3813ca7218efaae44135eec407e
+// source-sha256: 9137cf83de0ee7f4e359ddb8071db6c22aa35cfd74471f13ddde256b51ef3ab5
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -1661,8 +1661,12 @@ function bindingAction(context, inputNames, preconditions) {
 }
 
 // src/contracts/claim-oracle.ts
-function claimOracle(word) {
-  return ["unique", "nonnull", "default", "references", "immutable"].includes(word) ? "store" : "test";
+var storeWords = ["unique", "nonnull", "default", "references", "immutable"];
+var fieldStoreWords = ["enum", "min", "max", "len", "pattern"];
+function claimOracle(word, section) {
+  if (storeWords.includes(word))
+    return "store";
+  return section === "Fields" && fieldStoreWords.includes(word) ? "store" : "test";
 }
 
 // src/contracts/derive-constraints.ts
@@ -1670,7 +1674,7 @@ function deriveConstraints(context, doc, section, name, prefix) {
   const list = doc.constraints(section, name).list;
   const tokens = splitArguments(list ?? "").filter(Boolean);
   const heads = tokens.map(parseHead);
-  const constraints = heads.map((head) => ({ ...head, oracle: claimOracle(head.word) }));
+  const constraints = heads.map((head) => ({ ...head, oracle: claimOracle(head.word, section) }));
   if (prefix !== undefined) {
     for (const [index, constraint] of constraints.entries()) {
       const raw = tokens[index] ?? "";
@@ -1791,7 +1795,7 @@ function deriveEntityEmbedding(context) {
 // src/contracts/derive-entries.ts
 function deriveEntries(context, doc, section, prefix) {
   return doc.entries(section, section === "Behavior").filter((entry) => entry.key !== "").map(({ key, head, prose, rawHead }) => {
-    const oracle = claimOracle(head?.word ?? "");
+    const oracle = claimOracle(head?.word ?? "", section);
     const canonical = head === null ? "" : rawHead.includes("(") ? `${head.word}(${head.args.join(",")})` : head.word;
     context.claim(`${prefix}/${key}`, oracle, canonical, prose);
     return { key, head, prose, oracle };
@@ -1837,6 +1841,23 @@ function readTouchedFields(context, doc, path) {
     });
   }
   return fields;
+}
+
+// src/contracts/require-named-entities.ts
+var entityWords = ["exists", "absent", "state", "created", "updated", "deleted", "unchanged", "references"];
+function requireNamedEntities(context, entries) {
+  for (const { head } of entries) {
+    const id = head !== null && entityWords.includes(head.word) ? head.args[0]?.replaceAll("::", ".") ?? "" : "";
+    const path = id ? context.entityPath(id) : undefined;
+    if (path !== undefined)
+      context.require("entity", id, !requiresThisUnit(context, path));
+  }
+}
+function requiresThisUnit(context, path) {
+  const requires = context.read(path).metadata.requires;
+  if (!Array.isArray(requires))
+    return false;
+  return requires.some((dependency) => typeof dependency === "string" && linkId(context, path, dependency).replaceAll("::", ".") === context.unit.id);
 }
 
 // src/contracts/head-error.ts
@@ -2133,6 +2154,7 @@ function deriveDomain(context) {
   const behavior = deriveEntries(context, doc, "Behavior", `${unit.id}/step`);
   const postconditions = deriveEntries(context, doc, "Postconditions", `${unit.id}/post`);
   const errors = deriveEntries(context, doc, "Errors", `${unit.id}/error`);
+  requireNamedEntities(context, [...preconditions, ...postconditions, ...errors]);
   const exposure = deriveBindings(context, inputs.map(({ name }) => name), preconditions);
   const content = {
     purpose: doc.prose("Purpose"),

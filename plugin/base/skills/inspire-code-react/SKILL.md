@@ -137,7 +137,8 @@ How a screen's `## Bindings` keys reach an action. There MUST be one client func
 action, named from the dotted id in camelCase — `auth.user.list` → `authUserList()` —
 living in the face's `api/` layer (the repository layer of `## Layering`). Its
 transport is the backend profile's binding table; the two sections are the two ends
-of one wire.
+of one wire. Its input and output types come from the package of the bundle that
+exposes the action, imported with `import type`; the face never redeclares a wire type.
 
 - **Query or mutation** is decided by the action's postconditions, not by naming: a
   `created` / `updated` / `deleted` head (vocabulary V4 of
@@ -251,6 +252,32 @@ the face's root component mounts once, above the router.
   `vi.useFakeTimers()` and `vi.setSystemTime()` for a relative time and inactivity,
   and a centralized mock of the action's client function that rejects with the class
   or code for a refused call. Each `B{n}` step claim is one test, GIVEN/WHEN/THEN.
+
+## Design system
+
+> **Seed**, as above.
+
+The design-system catalog (`01_spec/_design-system/` patterns, layouts and components)
+is built in one workspace package, `{source_root}/packages/ui`, unless `stack.md` names
+another. Every face package depends on it, it imports from no face, and a face never
+holds catalog code.
+
+- A pattern `{name}` MUST be exported from `src/patterns/{name}.tsx` as `{Name}Pattern`
+  (`detail` → `DetailPattern`), and re-exported from the package root.
+- It takes one `ReactNode` prop per row of its `## PAT2: Regions` table, named the
+  region in camelCase (`header-actions` → `headerActions`): required when the region's
+  Fill is `required`, optional when it is `optional`.
+- It renders each region it receives in one element carrying
+  `data-region="{region}"`, and nothing at all for an optional region it does not
+  receive. It holds no state, fetches nothing and applies no geometry.
+- A `{pattern}/region/{region}` claim's test renders content in that region and finds
+  it inside `[data-region="{region}"]`; for an optional region it also finds no such
+  element when the region is left empty.
+- Layouts and components follow the same rule: a layout is `{Name}Layout` in
+  `src/layouts/{name}.tsx`, taking the regions of the pattern it frames, rendering that
+  pattern with them and placing each region by its `data-region`; a component is
+  `{Name}` in `src/components/{name}.tsx`, with one prop per row of its
+  `## CMP2: API / Slots`.
 
 ## Persistence
 

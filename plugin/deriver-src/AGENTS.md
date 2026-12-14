@@ -223,6 +223,11 @@ when the shipped file names another source hash than the one of `src/`.
   action whose entity cannot be resolved carries no `datastore` for it: the entity's own
   refusal blocks the plan. `test/fixtures/entity-datastore/` is INSPIRE's validator
   corpus, copied unchanged.
+  A constraint's oracle depends on its section (`claimOracle`): `enum`, `min`, `max`,
+  `len` and `pattern` are `store` on an entity field and `test` on an action input. An
+  action also requires every entity a precondition, postcondition or error head names
+  (`requireNamedEntities`), so a `unchanged(…)` test runs after the table it reads
+  exists; the edge does not order when that entity's `requires:` lists the action.
   An entity whose rows live inside another entity's row follows INSPIRE's
   `adr-embedded-entity`: its `embedded_in:` names the parent, carried as
   `unit.embedded_in` and on each of an action's `entities` as `embedded_in`. Its

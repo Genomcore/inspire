@@ -77,6 +77,10 @@ transport: <rest | graphql | cli | …>
 <!-- What a test asserts in full: success envelope, error envelope, which fields are
      non-deterministic and may use loose matchers. -->
 
+## Wire shape — defaults
+<!-- The exact bodies behind Response shape while the policy defaults hold: error
+     body, validation errors, pagination, field encoding, where inputs travel. -->
+
 ## Always-present cases
 <!-- The tests that exist for every action of this transport whether or not a
      criterion mentions them — the ones a feature author forgets and a reviewer

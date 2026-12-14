@@ -148,7 +148,9 @@ the grouped human report.
   which has no such section. It is what the unit's agent would otherwise have to
   reconstruct from links.
 - **`requires`** is the dependency edge set, deduplicated and sorted: an
-  action's frontmatter `requires:` plus every entity it touches and, when it is
+  action's frontmatter `requires:` plus every entity it touches, every entity a
+  precondition, postcondition or error head names (`unchanged(…)` names one outside
+  `## Entities`, and its test reads that entity's table) and, when it is
   guarded, the guard owner its binding profile names (§ Binding claims); an entity's
   `references(…)` targets and, for an embedded entity, its parent; a screen's data and dispatch actions, its navigation
   targets (including a dispatch outcome that navigates), its pattern, every
@@ -190,7 +192,9 @@ the grouped human report.
   sides exist, so build order is free. An action **input**'s `references(…)` is
   always `true`: `nonnull` is barred from an input's line (the `Required` column
   owns required-ness), so its absence there says nothing, and the entity an
-  argument keys into must exist to be keyed into. An embedded entity's edge to its
+  argument keys into must exist to be keyed into. An action's edge to an entity that
+  only a head names is `false` when that entity's own `requires:` lists the action, so
+  the pair is no cycle; otherwise it is `true`. An embedded entity's edge to its
   parent is always `true`: its columns are added to the parent's table, which must
   exist first.
   Whether an ordering edge actually *orders a wave* is still the planner's

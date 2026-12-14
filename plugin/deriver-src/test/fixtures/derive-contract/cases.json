@@ -208,7 +208,7 @@
                   "args": [
                     "/^[a-z]{3,8}@.+$/"
                   ],
-                  "oracle": "test"
+                  "oracle": "store"
                 }
               ]
             },
@@ -499,6 +499,11 @@
       },
       "purpose": "Read one account by its identifier, for the roster described in auth-user-management.",
       "requires": [
+        {
+          "kind": "entity",
+          "id": "auth.org",
+          "ordering": true
+        },
         {
           "kind": "entity",
           "id": "auth.user",
@@ -805,7 +810,7 @@
                   "args": [
                     "/.+@.+/"
                   ],
-                  "oracle": "test"
+                  "oracle": "store"
                 }
               ]
             },
@@ -1076,7 +1081,7 @@
               "args": [
                 "/.+@.+/"
               ],
-              "oracle": "test"
+              "oracle": "store"
             }
           ]
         },
@@ -1181,7 +1186,7 @@
         },
         {
           "id": "auth.user/field/email/pattern",
-          "oracle": "test",
+          "oracle": "store",
           "fingerprint": "sha256:2dab2ea970281a5e0ec47cf6d583ea0503601ad205eed53f620024067cf432a9"
         },
         {
@@ -1601,7 +1606,7 @@
                   "args": [
                     "/^[a-z]{3,8}@.+$/"
                   ],
-                  "oracle": "test"
+                  "oracle": "store"
                 }
               ]
             },
@@ -1844,6 +1849,11 @@
       },
       "purpose": "Read one account by its identifier, for the roster described in auth-user-management.",
       "requires": [
+        {
+          "kind": "entity",
+          "id": "auth.org",
+          "ordering": true
+        },
         {
           "kind": "entity",
           "id": "auth.user",
@@ -2163,7 +2173,7 @@
               "args": [
                 "/^[a-z]{3,8}@.+$/"
               ],
-              "oracle": "test"
+              "oracle": "store"
             }
           ]
         },
@@ -2275,7 +2285,7 @@
         },
         {
           "id": "auth.user/field/email/pattern",
-          "oracle": "test",
+          "oracle": "store",
           "fingerprint": "sha256:a5c79eafb8e59c8c78c5bece27fad8f93ec352bf86762c0da908f1ea8be71d44"
         },
         {
@@ -2421,7 +2431,7 @@
               "args": [
                 "/^[a-z]{3,8}@.+$/"
               ],
-              "oracle": "test"
+              "oracle": "store"
             }
           ]
         },
@@ -2533,7 +2543,7 @@
         },
         {
           "id": "auth.user/field/email/pattern",
-          "oracle": "test",
+          "oracle": "store",
           "fingerprint": "sha256:a5c79eafb8e59c8c78c5bece27fad8f93ec352bf86762c0da908f1ea8be71d44"
         },
         {
@@ -4426,7 +4436,7 @@
                   "args": [
                     "/^[a-z]{3,8}@.+$/"
                   ],
-                  "oracle": "test"
+                  "oracle": "store"
                 }
               ]
             },
@@ -4843,7 +4853,7 @@
                   "args": [
                     "/^[a-z]{3,8}@.+$/"
                   ],
-                  "oracle": "test"
+                  "oracle": "store"
                 }
               ]
             },
@@ -6179,7 +6189,7 @@
               "args": [
                 "/^[a-z]{3,8}@.+$/"
               ],
-              "oracle": "test"
+              "oracle": "store"
             }
           ]
         },
@@ -6291,7 +6301,7 @@
         },
         {
           "id": "auth.user/field/email/pattern",
-          "oracle": "test",
+          "oracle": "store",
           "fingerprint": "sha256:a5c79eafb8e59c8c78c5bece27fad8f93ec352bf86762c0da908f1ea8be71d44"
         },
         {
