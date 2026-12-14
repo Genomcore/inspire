@@ -83,7 +83,8 @@ answer that differs replaces the line it touches, and nothing else.
 | `code` | the descriptor's error code as written. An error no descriptor declares carries its class's code: `malformed_request`, `validation_failed`, `unauthenticated`, `credential_expired`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `dependency_unavailable`, `not_ready`, `internal_error` |
 | `detail` | the descriptor's operator-facing message; omitted when it gives none |
 
-No other member, except `errors` where this section gives one; a malformed request has none.
+No other member, except `errors` where this section gives one and the `dependency` a
+readiness `503` names; a malformed request has none.
 
 **A declared error's status** — read from its head when the descriptor writes no
 `**Wire deviation:**`:
@@ -92,23 +93,24 @@ No other member, except `errors` where this section gives one; a malformed reque
 |---|---|
 | `actor(…)` | `403` |
 | `exists(…)` on the path `{id}` | `404` |
-| `exists(…)` on any other input | the policy answer to *Body reference to a missing entity* |
+| `exists(…)` or `references(…)` on any other input | the policy answer to *Body reference to a missing entity* |
 | `unique(…)` · `absent(…)` · `state(…)` | `409` |
 | any other constraint word (`enum`, `min`, `max`, `len`, `pattern`, …) | validation status |
 | none | `409` when the refusal reads stored data; validation status when it reads only the request and the clock |
 
-A declared error with the validation status keeps its own `code`, and its one `errors`
-entry names the input with the head's word as `rule`, or the error's code when it has
-no head.
+A declared error with the validation status keeps its own `code`. Its one `errors`
+entry names the input its head names, with the head's word as `rule`; an error whose
+head names no input, or that has no head, carries no `errors`.
 
 **Validation failure** — `code` `validation_failed`, and `errors`: one `{ "field", "rule" }`
 per failing input, ordered by `field`.
 
 - `field` is the input's name as the descriptor writes it, path, query and body
   alike. A nested input is a path: dots for record members, brackets for list
-  indexes (`results[0].sample_id`).
-- `rule` is the KB constraint word the value broke — `required`, `type`, `enum`,
-  `len`, `min`, `max`, `pattern`, … — never a validation library's message text.
+  indexes (`lines[0].product_id`).
+- `rule` is the KB constraint word the value broke (`enum`, `len`, `min`, `max`,
+  `pattern`, …), `required` for a missing input or `type` for a value of the wrong
+  type — never a validation library's message text.
 - A path `{id}` that does not parse as its type takes the *Malformed path id* answer;
   under the validation status it fails on that input with rule `type`. The store is
   never queried with it.
@@ -142,7 +144,7 @@ body is `{ "items": [...], "total": <integer> }`.
 
 **Routes** — the method and path are the stack skill's binding table. The entity's identifier travels in the path as `{id}`. Every
 other input travels in the body, or in the query string on a `GET` — a reference to
-another entity (`sample_id`) included.
+another entity (`owner_id`) included.
 
 ## Always-present cases
 

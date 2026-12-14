@@ -193,7 +193,9 @@ owns the entity, never to the shared client's config.
   because it is small.
 - **A rule is asserted where it is held**, by its claim's `oracle`. A `store` claim is
   held by the schema: the repository's e2e suite writes a row past the DTO and expects
-  the store to reject it (§ Persistence). A prose invariant is held in the service and
+  the store to reject it (§ Persistence); on an embedded entity, which no column
+  reaches, it is held where the parent writes the array, and asserted through that
+  write ([`references/persistence.md`](references/persistence.md)). A prose invariant is held in the service and
   asserted through the actions that could break it. A process step that only logs is
   asserted by its side effects, or by their absence; a log line is never asserted.
 - GIVEN/WHEN/THEN; use test-data builders so each test sets only the significant
@@ -265,9 +267,9 @@ own `## Test infrastructure`; the compose file realizes them:
 - Class names MUST NOT carry an ORM/DB technology (`EmailTemplateRepository`, not
   `…MongooseRepository`).
 - **No silent domain mutations** — every action that writes MUST emit an audit event
-  from its service on success (never the controller or repository), through the
-  common `AuditLogger` unless `stack.md` § Conventions names another sink; operational
-  logging is not a substitute. Shape and payload:
+  from its service on success (never the controller or repository), through Nest's
+  `Logger` with the context `audit` unless `stack.md` § Conventions names another sink;
+  operational logging is not a substitute. Shape and payload:
   [`references/coding-standards.md`](references/coding-standards.md).
 
 ## Review focus
@@ -482,7 +484,7 @@ Deep material, read on demand — never load one whose topic the task does not t
   static helper-class template for mocking external HTTP in e2e. Read when a test
   touches an external API.
 - [`references/coding-standards.md`](references/coding-standards.md) —
-  the audit-event rule and the `AuditLogger` default, and typed invariants (`NonEmptyArray` + assertion
+  the audit-event rule and its default sink, and typed invariants (`NonEmptyArray` + assertion
   functions). Read when writing a service mutation or a validated boundary.
 - [`references/quality-gates.md`](references/quality-gates.md) — the lint,
   coverage and escape-hatch rules with their reasons. Read when creating or changing

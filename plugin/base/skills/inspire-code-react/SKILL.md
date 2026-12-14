@@ -278,6 +278,9 @@ holds catalog code.
   pattern with them and placing each region by its `data-region`; a component is
   `{Name}` in `src/components/{name}.tsx`, with one prop per row of its
   `## CMP2: API / Slots`.
+- A face's shell (`**Pattern:** —`, with data, dispatch or store bindings) is not
+  catalog code: it is built in its face package, beside the store and the `api/` layer
+  it reads, and composes catalog components there.
 
 ## Persistence
 

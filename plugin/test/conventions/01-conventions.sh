@@ -72,7 +72,7 @@ eq "one left out: exit 0 without --check" "$rc" "0"
 has "the default is shown and marked" "$out" "| Pagination contract | cursor — stable. (default — not decided yet) |"
 out="$(run --check)"; rc=$?
 eq "one left out: --check exits 1" "$rc" "1"
-has "and names the missing decision" "$out" 'decision "Pagination contract" of `demo` is not in the Wire conventions table'
+has "and names the missing decision" "$out" 'decision "Pagination contract" of `demo` has no answer in the Wire conventions table'
 
 # Recorded as not decided yet.
 stack demo '| Validation failure status | _Not decided yet_ |' '| Pagination contract | **not decided yet** |'
@@ -87,12 +87,11 @@ out="$(run --check)"; rc=$?
 eq "an empty answer: --check exits 1" "$rc" "1"
 has "and names it" "$out" '"Pagination contract"'
 
-# An id with no catalogue file, and a row no catalogue decision matches.
-stack 'demo, nosuch' '| Validation failure status | `422` |' '| Pagination contract | cursor |' '| Retry policy | none |'
+# An id with no catalogue file.
+stack 'demo, nosuch' '| Validation failure status | `422` |' '| Pagination contract | cursor |'
 out="$(run --check)"; rc=$?
-eq "unknown id and stray row: --check exits 1" "$rc" "1"
+eq "unknown id: --check exits 1" "$rc" "1"
 has "the unknown id is named" "$out" 'wire convention `nosuch` has no catalogue file'
-has "the stray row is named" "$out" 'decision "Retry policy" in the Wire conventions table matches no decision'
 out="$(run)"; rc=$?
 eq "without --check the known convention still prints: exit 0" "$rc" "0"
 has "and its block is there" "$out" '# Wire convention `demo`'
@@ -112,13 +111,30 @@ has "--check names both" "$out" "every decision of: demo, other"
 out="$(run)"
 has "a pipe in an answer stays escaped in the table" "$out" '| Validation failure status | `a \| b` |'
 has "the second convention prints its own block" "$out" '| Retry policy | backoff |'
+hasnt "a row of either convention is not the project's own" "$out" '# Project wire decisions'
 rm "$work/skills/_references/conventions/other.md"
 
-# No convention named, and a row: nothing can match it.
+# A row no catalogue decision matches is the project's own decision, shown and never a problem.
+stack demo '| Validation failure status | `422` |' '| Pagination contract | cursor |' '| List filter | query string |'
+out="$(run --check)"; rc=$?
+eq "a project-only row: --check exits 0" "$rc" "0"
+out="$(run)"
+has "it is listed as the project's own" "$out" '# Project wire decisions'
+has "with its answer" "$out" '| List filter | query string |'
+eq "--json lists it under project" "$(quiet "$work/skills" --json | jq -r '.project[0] | [.decision, .answer] | join("|")')" 'List filter|query string'
+
+# CRLF and a bold decision name read as plain.
+stack demo '| **Validation failure status** | `422` |' '| Pagination contract | cursor |'
+sed -i.bak 's/$/\r/' "$work/p/inspire_kb/00_bootstrap/stack.md" && rm "$work/p/inspire_kb/00_bootstrap/stack.md.bak"
+out="$(run --check)"; rc=$?
+eq "CRLF and a bold name: --check exits 0" "$rc" "0"
+eq "CRLF: no row is read as the project's own" "$(quiet "$work/skills" --json | jq '.project | length')" "0"
+eq "a bold name matches its decision" "$(quiet "$work/skills" --json | jq -r '.conventions[0].decisions[0].source')" "project"
+
+# No convention named.
 stack '' '| Pagination contract | cursor |'
 out="$(run --check)"; rc=$?
-eq "no convention named, one row: --check exits 1" "$rc" "1"
-has "and names the row" "$out" 'decision "Pagination contract" in the Wire conventions table matches no decision'
+eq "no convention named, one row: --check exits 0" "$rc" "0"
 has "and says no convention is named" "$out" "declares no wire_conventions:"
 stack ''
 out="$(run --check)"; rc=$?

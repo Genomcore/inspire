@@ -12,12 +12,14 @@
 #
 # Usage:
 #   .inspire/bin/conventions.sh            markdown, one block per convention
-#   .inspire/bin/conventions.sh --json     {conventions:[{id, decisions:[{decision, answer, source}], wire_shape}]}
+#   .inspire/bin/conventions.sh --json     {conventions:[{id, decisions:[{decision, answer, source}], wire_shape}], project:[{decision, answer}]}
 #   .inspire/bin/conventions.sh --check    exit 1 and list each problem, exit 0 when there is none
 #
-# A problem is an id with no catalogue file, a stack.md decision no catalogue
-# decision matches, or a catalogue decision stack.md leaves out. Decisions match
-# case-insensitively, ignoring surrounding whitespace and backticks.
+# A problem is an id with no catalogue file, or a catalogue decision stack.md
+# leaves out or answers with nothing. A stack.md row no catalogue decision matches
+# is the project's own wire decision: listed under `project`, never a problem.
+# Decisions match case-insensitively, ignoring surrounding whitespace, backticks
+# and asterisks. A CRLF file reads as LF.
 #
 # Run from the project root. Reads `$SDD_BOOTSTRAP_ROOT/stack.md` and
 # `$SDD_SKILLS_ROOT/_references/conventions/{id}.md`. Exit 2 on a usage error or
@@ -57,7 +59,7 @@ SHAPE="Wire shape — defaults"
 # conv_rows <file> <heading> — the body rows of the first table in `## <heading>`, one
 # line each, cells trimmed and joined by tabs. `\|` stays a pipe.
 conv_rows() {
-  sdd_body_section "$1" "$2" | awk '
+  sdd_body_section <(tr -d '\r' < "$1") "$2" | awk '
     /^[ \t]*\|/ {
       if (++n == 1 || $0 ~ /^[ \t]*\|[ \t:|-]+$/) next
       line = $0
@@ -78,11 +80,11 @@ conv_rows() {
 # conv_shape <file> — the `## Wire shape — defaults` body, without the blank lines
 # around it.
 conv_shape() {
-  sdd_body_section "$1" "$SHAPE" | awk '/[^ \t]/ { for (; blank > 0; blank--) print ""; on = 1; print; next } on { blank++ }'
+  sdd_body_section <(tr -d '\r' < "$1") "$SHAPE" | awk '/[^ \t]/ { for (; blank > 0; blank--) print ""; on = 1; print; next } on { blank++ }'
 }
 
 # The key two decisions match on.
-NORM='function norm(s) { gsub(/`/, "", s); gsub(/^[ \t]+|[ \t]+$/, "", s); return tolower(s) }'
+NORM='function norm(s) { gsub(/[`*]/, "", s); gsub(/^[ \t]+|[ \t]+$/, "", s); return tolower(s) }'
 
 IDS="$(sdd_fm_list "$STACK" '.wire_conventions')"
 conv_rows "$STACK" "Wire conventions" > "$T/stack.tsv"
@@ -98,14 +100,14 @@ for id in $IDS; do
   fi
   conv_rows "$file" "$POLICY" | tee -a "$T/policy.tsv" > "$T/$id.policy"
   conv_shape "$file" > "$T/$id.shape"
-  # decision · answer · source; a decision stack.md has no answer for is a problem.
+  # decision · answer · source; a decision stack.md does not answer is a problem.
   awk -F'\t' -v s="$STACK" -v id="$id" -v prob="$T/problems" "$NORM"'
     FILENAME == ARGV[1] { if ($2 != "" && !(norm($1) in ans)) ans[norm($1)] = $2; next }
     {
       k = norm($1)
       if (!(k in ans)) {
         print $1 "\t" $3 "\tdefault"
-        print s ": decision \"" $1 "\" of `" id "` is not in the Wire conventions table — record it, as \"not decided yet\" if it is open" >> prob
+        print s ": decision \"" $1 "\" of `" id "` has no answer in the Wire conventions table — record it, as \"not decided yet\" if it is open" >> prob
         next
       }
       a = ans[k]; u = a; gsub(/[`*_]/, "", u); gsub(/^[ \t]+/, "", u)
@@ -116,10 +118,11 @@ for id in $IDS; do
   echo "$id" >> "$T/found"
 done
 
-awk -F'\t' -v s="$STACK" "$NORM"'
+# The project's own rows: answered, and matching no catalogue decision.
+awk -F'\t' "$NORM"'
   FILENAME == ARGV[1] { known[norm($1)] = 1; next }
-  !(norm($1) in known) { print s ": decision \"" $1 "\" in the Wire conventions table matches no decision of the named conventions" }
-' "$T/policy.tsv" "$T/stack.tsv" >> "$T/problems"
+  $2 != "" && !(norm($1) in known) { print $1 "\t" $2 }
+' "$T/policy.tsv" "$T/stack.tsv" > "$T/project.tsv"
 
 FOUND="$(cat "$T/found" 2>/dev/null)"
 
@@ -141,7 +144,8 @@ case "$MODE" in
                     | {decision: .[0], answer: .[1], source: .[2]}],
         wire_shape: ($shape | sub("\n+$"; "") | if . == "" then null else . end)
       }'
-    done | jq -s '{conventions: .}'
+    done | jq -s --rawfile project "$T/project.tsv" '{conventions: ., project: [$project | split("\n")[]
+      | select(length > 0) | split("\t") | {decision: .[0], answer: .[1]}]}'
     ;;
   md)
     for id in $FOUND; do
@@ -154,6 +158,11 @@ case "$MODE" in
       if [ -s "$T/$id.shape" ]; then printf '\n## %s\n\n' "$SHAPE"; cat "$T/$id.shape"; fi
       echo
     done
+    if [ -s "$T/project.tsv" ]; then
+      printf '# Project wire decisions\n\n| Decision | Answer |\n|---|---|\n'
+      awk -F'\t' '{ d = $1; a = $2; gsub(/\|/, "\\|", d); gsub(/\|/, "\\|", a); print "| " d " | " a " |" }' "$T/project.tsv"
+      echo
+    fi
     [ -s "$T/problems" ] && sed 's/^/conventions.sh: /' "$T/problems" >&2
     ;;
 esac

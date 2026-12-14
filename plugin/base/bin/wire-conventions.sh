@@ -2,13 +2,15 @@
 # .inspire/bin/wire-conventions.sh
 #
 # Rule: `00_bootstrap/stack.md`'s `## Wire conventions` table records every
-# decision of each convention its `wire_conventions:` names, and nothing else.
-# It reports what `conventions.sh --check` lists:
+# decision of each convention its `wire_conventions:` names. It reports what
+# `conventions.sh --check` lists:
 #
 #   a decision of the catalogue the table leaves out, or answers with nothing
 #   ("not decided yet" counts as recorded);
-#   a table row no catalogue decision matches, whose answer reaches no unit;
 #   a convention id with no catalogue file.
+#
+# A row no catalogue decision matches is the project's own wire decision, and is
+# never reported.
 #
 # Scope: only when the scope holds `stack.md`.
 #

@@ -15,18 +15,17 @@ Operational logging (`this.logger.error/warn/log`) and **audit logging are a
 different concern**: the audit emitter writes one structured event per action to the
 audit sink, for traceability.
 
-**The default sink**, used when `stack.md` § Conventions names no other: `AuditLogger`,
-an injectable in `src/common/audit/`, exported by `AuditModule`. Its one method,
-`emit(event: string, payload: { id: string; fields: string[] }): void`, writes one
-JSON line through Nest's `Logger` with the context `audit`: `{ event, id, fields }`.
-The scaffold builds it once per package, or the operator after `/inspire:update`; a
-unit never builds or changes it, and a unit that finds it missing reports that
-instead of writing one.
+**The default sink**, used when `stack.md` § Conventions names no other, is Nest's own
+`Logger` with the context `audit`: the service holds
+`private readonly audit = new Logger('audit')` and writes
+`this.audit.log({ event, id, fields })`. Nothing shared is built for it, so no unit
+waits on another. A project that already emits audit events through its own emitter
+names it in `stack.md` § Conventions, and every unit keeps using it.
 
 **Rule:** every action that writes emits one audit event from its **service
 (application) layer**, on **success**:
 
-- **Event name** — the action id (`samples::sample::edit`).
+- **Event name** — the action id (`{module}::{entity}::edit`).
 - **Payload** — `id`, the id of the entity the action id names, and `fields`, the
   names of the fields the action wrote (`[]` for a delete). **Never a value**: no
   personal data, no secret, no hash. An action that writes several rows of its entity emits
@@ -40,8 +39,8 @@ instead of writing one.
   not the rule.
 - **A guard** may also emit one for a security-relevant rejection, e.g. a failed
   signature check.
-- **A KB entity that records changes is domain data, not this sink.** A table such as
-  a `status_change` trail is written because its spec says so, and the audit event is
+- **A KB entity that records changes is domain data, not this sink.** A change-history
+  entity is written because its spec says so, and the audit event is
   emitted besides it — unless `stack.md` § Conventions names that entity as the sink.
 
 This is independent of error handling: a write can emit both an operational error log

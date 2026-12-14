@@ -132,9 +132,9 @@ beforeEach(() => {
   reach is asserted too, with `not.toHaveBeenCalled()` — silence is not an assertion,
   and it is what lets a later change start calling it unnoticed.
 - **Audit events are asserted in the service's unit spec — operational logging never
-  is.** The spec mocks the audit emitter (see the audit rule in
-  [`coding-standards.md`](coding-standards.md)) and every write test asserts
-  `emit` called once with the action id and `{ id, fields }`; a refused write asserts
+  is.** The spec spies on the service's audit sink (see the audit rule in
+  [`coding-standards.md`](coding-standards.md)) and every write test asserts one call
+  per event, with the action id and `{ id, fields }`; a refused write asserts
   `not.toHaveBeenCalled()`, and attempt-audited flows (e.g. sending an email) assert
   the failure event too. Operational logging (`error`/`warn`/`log`) is a debugging
   aid, not a contract — do not assert it.

@@ -5,8 +5,8 @@
 
 - **Embedded entity → one column of its parent's table.** An entity with
   `embedded_in:` gets no table: its rows are one `jsonb` column on the parent's table,
-  named with the embedded entity's plural (`findings::finding_call` →
-  `finding_calls`), holding an array of objects keyed by its field names, `[]` by
+  named with the embedded entity's plural (`orders::order_line` →
+  `order_lines`), holding an array of objects keyed by its field names, `[]` by
   default. Its unit adds that column in its own migration and never touches the
   parent's other columns. Each element carries its own `id`, generated when it is
   appended; `nonnull`, `default(v)`, `enum`, `min`, `max`, `len` and `pattern` hold

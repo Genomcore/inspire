@@ -1,1 +1,0 @@
-{"exit": 0, "finding_count": 1, "findings": [{"rule": "wire-conventions", "severity": "warning", "message_substring": "Retry policy.* in the Wire conventions table matches no decision"}]}
