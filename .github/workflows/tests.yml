@@ -68,6 +68,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # the upgrade tests build fixtures from every release tag
+      # The deriver reads every link and runs the review's derive step on Bun: without
+      # it the tests that need Bun skip, and the link and derive rules go untested.
+      # The version is the one deriver.js is built with.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      # Its dev dependencies let 01-built-copy.sh typecheck the deriver's source.
+      - name: Install the deriver's dev dependencies
+        run: bun install --frozen-lockfile
+        working-directory: plugin/deriver-src
       - name: Git identity for the tests that commit
         run: |
           git config --global user.name "CI"

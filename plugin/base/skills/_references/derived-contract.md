@@ -671,44 +671,27 @@ catalog entry, `/inspire-face` for a bundle, `/inspire-process` for a process,
 `/inspire-store update {face}` for a store. Nothing machine-edits the knowledge base: naming an invariant is
 judgment, and judgment happens inside the touch interview.
 
-**Derive refuses on every `OS-E*`, `OS-A*` and `OS-X*` class regardless of the
-severity review reported it at.** The 0.9 grace that keeps the five presence
-classes at warning exists so an upgraded vault is not red everywhere — 0.8.0
-shipped without those classes, so that is every vault there is; the strictness
-lives here instead. `W-1` is never a refusal — recognising a
-constraint word inside prose is a heuristic, and a heuristic does not get to
-block anything.
+**Derive refuses on every `OS-E*`, `OS-A*` and `OS-X*` class**, and review
+reports each refusal: an error on a unit at `accepted` or `stable`, a warning on
+any other. `W-1` is never a refusal — recognising a constraint word inside prose
+is a heuristic, and a heuristic does not get to block anything.
 
 ### How the classes are checked
 
-Each `OS-*` class has exactly one implementation: the review rule that owns it.
-Derive **runs those rules** over the unit's own directory and reads their JSON
-findings back, filtered to the artifacts this derivation must read. There is no
-second copy of a check to drift. The rules consulted, and nothing else:
+Each `OS-E*`, `OS-A*`, `OS-X*` and `DR-*` class has exactly one implementation:
+the deriver, `.inspire/bin/deriver.js`. `derive.sh` runs it for one unit, the
+review rule `derive-refusals.sh` runs it for every unit in scope, and INSPIRE
+Factory runs the same file before it plans a run. No review rule holds a second
+copy of a check, so review and the Factory cannot disagree about a unit.
 
-| kind | rules |
-|---|---|
-| `entity` · `action` | `keys-present` · `constraints-mechanics` · `head-referents` · `sections-present` |
-| `screen` | `screen-coherence` · `sections-present` · `store-coherence` |
-| `bundle` | `spec-identity` |
-| `process` | `process-shape` |
-| `store` | `store-coherence` · `spec-identity` |
-| `layout` carrying `## LAY8: Bindings` | `screen-coherence` · `store-coherence` |
-| `component` · `pattern` · any other `layout` | none |
+The deriver runs no review rule and reads no finding. Review's screen, bundle,
+process and store rules (`screen-coherence`, `store-coherence`, `spec-identity`,
+`process-shape`, `sections-present`) keep checks of their own that are no class
+of this document; where one of them and the deriver report the same defect of a
+unit, review shows both findings.
 
-Nothing a consulted rule reports against the unit is ignored. A message carrying
-an `OS-*` prefix is filed under that class; the rest map to the `DR-*` ids below;
-anything neither is filed under `DR-U1` rather than dropped.
-
-**The catalog kinds consult none, and that is a fact about the rules rather than
-a relaxation.** No review rule owns a catalog entry's own shape:
-`screen-coherence` reaches a pattern only through an adopting screen, so a
-pattern-scoped run finds no screen to reach it from and a consulted rule would
-report nothing at all — silence that would read as a clean entry. The `DR-C*`
-classes below are therefore the whole of the strictness for these three kinds,
-not half of it. A shell is the exception, and only for its `## LAY8: Bindings`:
-both rules read a layout that carries one, so its bindings are checked like a
-screen's while its geometry stays `DR-C*`'s.
+No review rule checks a catalog entry's own shape, so the `DR-C*` classes below
+are the whole of the strictness for a component, a pattern and a layout.
 
 ### `DR-*` — the classes derive names itself
 
@@ -769,11 +752,6 @@ this table name the same thing.
 | `DR-D3` | an entity's datastore cannot be resolved: `stack.md` declares two or more `datastores:` and no `default_datastore:` and the entity names none; its `datastore:` names one `datastores:` does not declare, or `stack.md` declares no `datastores:`; the `default_datastore:` it falls to is not declared; or the stack id its datastore maps to is not in `profiles:`, or no stack skill with that `stack:` has a `## Persistence` section | `/inspire-domain update {id}` for the entity's field; `/inspire-bootstrap` for `stack.md` |
 | `DR-D4` | an embedded entity's placement contradicts itself: `embedded_in:` names no entity document, or the entity itself; the parent is itself embedded; its `datastore:` names a datastore other than its parent's; or a field other than `id` carries `unique` or `immutable` | `/inspire-domain update {id}` |
 | `DR-D2` | an entity document's sections sit outside the canonical order (the action shape carries `OS-A10`; the entity one carries no class id of its own) | touch the artifact |
-| `DR-U1` | a consulted rule reported a shape this table has no id for | read the message; then give the shape an id here |
-
-`DR-U1` is the catch-all, and it refuses like every other class. A finding derive
-cannot name is still a finding: a strict parser that dropped what it did not
-recognise would be exactly the silent-green trap the strictness exists to close.
 
 ## Consumers
 

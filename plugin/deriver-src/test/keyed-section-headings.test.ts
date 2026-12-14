@@ -61,6 +61,13 @@ test.each(cases)('%s derives the same contract with legacy labelled headings', a
   expect(labelled).toEqual(english)
 })
 
+test.each(cases)('%s derives the same contract with translated table headers', async (name) => {
+  const fixture = findFixture(name)
+  const english = await derive(fixture, (text) => text)
+  const translated = await derive(fixture, (text) => rewriteTableHeaders(text))
+  expect(translated).toEqual(english)
+})
+
 test('a section id from another format does not read as the section', async () => {
   const fixture = findFixture('canonical-entity')
   const contract = await derive(fixture, (text, format) => rewriteHeadings(text, format, (row) => row.id === 'ENT4' ? 'ACT4: Campos' : `${row.id}: ${spanish[row.name] ?? ''}`))
@@ -107,5 +114,15 @@ function rewriteHeadings(text: string, format: string, heading: (row: { id: stri
     if (level === '##') parent = name
     const row = sectionIds.find((candidate) => candidate.format === format && candidate.parent === rowParent && candidate.name === name)
     return row === undefined ? line : `${level} ${heading(row)}`
+  }).join('\n')
+}
+
+function rewriteTableHeaders(text: string): string {
+  const lines = text.split('\n')
+  return lines.map((line, index) => {
+    const isHeader = line.startsWith('|') && /^\|\s*:?-{3,}/.test(lines[index + 1] ?? '')
+    if (!isHeader) return line
+    const cells = line.replace(/^\|\s*|\s*\|$/g, '').split(/\s*\|\s*/)
+    return `| ${cells.map((_, column) => `Columna ${String(column + 1)}`).join(' | ')} |`
   }).join('\n')
 }

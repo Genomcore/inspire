@@ -12,17 +12,10 @@
 #     ## Behavior · ## Postconditions · ## Errors
 #     in that fixed order (inspire-domain/references/format-action.md).
 #
-#     Six of those eight are checked for PRESENCE here, at flat error severity:
-#     the pre-0.9 core. `## Preconditions` and `## Postconditions` are 0.9
-#     additions, and their presence is checked by `keys-present.sh` instead,
-#     where in 0.9 it is a FLAT WARNING at every lifecycle state (`OS-A3` /
-#     `OS-A4` are two of the five graced presence classes) — a vault upgraded to
-#     0.9 must not go red at pre-PR and at `promote` on every descriptor it
-#     already had, and since 0.8.0 shipped neither section that is every vault
-#     there is. Both names are still in the ORDER list, because an order
-#     check is a subsequence match: a descriptor that has not gained them yet
-#     skips them cleanly, and one that has gained them in the wrong place is
-#     genuinely out of canonical order.
+#     Six of those eight are checked for PRESENCE here, at flat error severity.
+#     `## Preconditions` and `## Postconditions`, and the order of all eight
+#     (`OS-A3`, `OS-A4`, `OS-A10`), are the deriver's: `derive-refusals.sh`
+#     reports them.
 #
 #   Entity document — `*.entity.md` (severity: error)
 #     ## Purpose · ## Rationale · ## Invariants · ## Fields · ## Touched by
@@ -329,7 +322,6 @@ check_action() {
   local file="$1"
   sections_report "$file" "$file" "action descriptor" "error" "" \
     "${ACTION_CORE_SECTIONS[@]}"
-  check_order "$file" "action descriptor" "OS-A10" "${ACTION_SECTIONS[@]}"
   check_foreign_ids "$file" "$file" "action descriptor" action
 }
 

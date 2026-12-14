@@ -127,18 +127,15 @@ it fails: a `P`/`Q` head naming an entity absent from `## Entities`;
 
 **What review blocks on.** The split is stated once, for both object kinds, in
 [`keyed-heads.md`](../../_references/keyed-heads.md) § "Severity — two tiers".
-What a keyed entry *says* — a head outside its vocabulary, a wrong arity, a
-duplicate key, an unresolvable referent, a misplaced `Constraints:` line — ramps
-with the descriptor's lifecycle: warning at `draft`, **error at `accepted` and
-`stable`**, at pre-commit, at pre-PR and at `promote` alike. Whether the keyed
-shape *is there at all* — no `B{n}` on the first step (`OS-A1`), no
-`## Preconditions` (`OS-A3`), no `## Postconditions` (`OS-A4`) — is a **flat
-warning at every lifecycle in 0.9**: those are precisely the shapes an upgrade
-inherits — 0.8.0 shipped without these classes, so that is every existing
-descriptor rather than an older subset — and a vault that upgrades cleanly may
-not go red on every descriptor it already had. `derive` refuses an old-shape
-descriptor regardless, and the presence classes ramp with the lifecycle in the
-release after 0.9.
+The deriver checks every keyed entry, and the review reports what it refuses
+(`derive-refusals`). What an entry *says* — a head outside its vocabulary, a
+wrong arity, a duplicate key, an unresolvable referent, a misplaced
+`Constraints:` line — and whether the keyed shape *is there at all* — no `B{n}`
+on the first step (`OS-A1`), no `## Preconditions` (`OS-A3`), no
+`## Postconditions` (`OS-A4`) — are graded alike: warning at `draft`, **error at
+`accepted` and `stable`**, at pre-commit, at pre-PR and at `promote` alike. An
+`accepted` descriptor is one INSPIRE Factory builds, and it refuses each of
+these before a run.
 
 ## Pure-contract scope
 

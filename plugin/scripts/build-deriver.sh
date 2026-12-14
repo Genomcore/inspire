@@ -19,13 +19,15 @@ OUT="$HERE/../base/bin/deriver.js"
 
 die() { echo "build-deriver.sh: $2" >&2; exit "$1"; }
 
-# One hash over every file under src/, by path and content, in a fixed order.
+# One hash over every file under src/ and the section-id table the source includes,
+# by path and content, in a fixed order.
 source_hash() {
   local all f
   all="$(mktemp)"
   ( cd "$SRC" && find src -type f | LC_ALL=C sort | while IFS= read -r f; do
       printf '%s\n' "$f"; cat "$f"
-    done ) > "$all"
+    done
+    printf '%s\n' "base/bin/section-ids.tsv"; cat "$HERE/../base/bin/section-ids.tsv" ) > "$all"
   sha256_of "$all"
   rm -f "$all"
 }

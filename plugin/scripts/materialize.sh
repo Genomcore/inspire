@@ -284,7 +284,15 @@ warn_wikilinks() {
   [ "$MODE" = "update" ] && [ -d "$PROJECT_ROOT/inspire_kb" ] || return 0
   [ -f "$PLUGIN_ROOT/scripts/migrate-links.sh" ] || return 0
   kb_is_layered && return 0
-  n="$(bash "$PLUGIN_ROOT/scripts/migrate-links.sh" --count --kb "$PROJECT_ROOT/inspire_kb" 2>/dev/null)" || return 0
+  n="$(bash "$PLUGIN_ROOT/scripts/migrate-links.sh" --count --kb "$PROJECT_ROOT/inspire_kb" 2>/dev/null)"
+  case $? in
+    0) ;;
+    127)
+      WARNINGS+=("The wikilinks of inspire_kb/ were not counted, because Bun is not installed (https://bun.sh). The review and /inspire:migrate need it.")
+      log "  · inspire_kb/ wikilinks not counted — Bun is not installed"
+      return 0 ;;
+    *) return 0 ;;
+  esac
   [ "${n:-0}" -gt 0 ] || return 0
   WARNINGS+=("inspire_kb/ holds $n wikilink(s). This version links KB files with relative Markdown links: run /inspire:migrate to convert them — /inspire:update changes no link.")
   log "  · inspire_kb/ holds $n wikilink(s) — none changed; run /inspire:migrate"

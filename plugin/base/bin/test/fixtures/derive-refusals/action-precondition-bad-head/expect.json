@@ -1,0 +1,10 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-A6: ## Preconditions entry `P1` — unknown head `administrator`"
+    }
+  ]
+}

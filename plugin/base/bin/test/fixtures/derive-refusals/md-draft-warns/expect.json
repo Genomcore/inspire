@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "warning",
+      "message_substring": "OS-X1: writes `email` on auth.user"
+    }
+  ],
+  "forbidden": [
+    "\"severity\":\"error\""
+  ]
+}

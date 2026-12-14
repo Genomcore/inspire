@@ -50,7 +50,20 @@ find inspire_kb/01_spec -type f \( -name '*.entity.md' -o -name '*.action.md' \)
 # whole-tree check left to pre-PR; per-commit only enforces the rules that
 # don't depend on cross-resource field aggregation.
 SDD_REVIEW_RULES="acyclic-deps.sh stable-blockers.sh" \
-  "$PROJECT_ROOT/.inspire/bin/review.sh" inspire_kb/01_spec 2>"$findings_file" >/dev/null || true
+  "$PROJECT_ROOT/.inspire/bin/review.sh" inspire_kb/01_spec 2>"$findings_file" >/dev/null
+review_code=$?
+
+# A review that could not run (127: a tool such as Bun is missing) or whose rules
+# stopped without a verdict (2) checked nothing: the commit is blocked with what it
+# said, never let through as clean.
+if [ "$review_code" -eq 127 ] || [ "$review_code" -eq 2 ]; then
+  {
+    echo ""
+    echo "pre-commit: blocked — the review could not check the staged specs (exit $review_code):"
+    jq -R -r '. as $line | try (fromjson | empty) catch ("  " + $line)' "$findings_file"
+  } >&2
+  exit 2
+fi
 
 # Filter to error findings whose target is an entity or action of a staged module.
 jq -c --rawfile reach "$in_reach" '

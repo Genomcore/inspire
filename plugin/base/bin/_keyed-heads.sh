@@ -4,8 +4,7 @@
 # Library — not a review rule, and deliberately absent from `review.sh`'s
 # DEFAULT_RULES. It carries the readers for the keyed-entry grammar that the
 # domain and feature formats share, so that the rules built on it
-# (`keys-present.sh`, `constraints-mechanics.sh`, `head-referents.sh`,
-# `entity-datastore.sh`)
+# (`keys-present.sh`, `constraints-mechanics.sh`, `entity-datastore.sh`)
 # cannot drift on what a key, a head or a Constraints line is.
 #
 # The grammar this file reads is specified once, in
@@ -70,57 +69,6 @@ KH_V4="created:1 updated:1 deleted:1 unchanged:1 returns:1"
 # field-shaped word takes one or more field names, and the V3 words keep their
 # own arity. `default` is absent on purpose: a default cannot fail.
 KH_V5="unique:+ nonnull:+ immutable:+ enum:+ min:+ max:+ len:+ pattern:+ references:+ actor:1 exists:1 absent:1 state:2"
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Severity — the 0.9 grace on the presence classes
-# ─────────────────────────────────────────────────────────────────────────────
-
-# The five OLD-SHAPE PRESENCE classes: no `B{n}` on the first `## Behavior`
-# step (`OS-A1`), no `## Preconditions` (`OS-A3`) or `## Postconditions`
-# (`OS-A4`), no `Constraints:` line on `id` (`OS-E1`), unkeyed or prose
-# `## Invariants` (`OS-E3`).
-#
-# They are FLAT WARNINGS at every lifecycle state in 0.9, the way `W-1` is, and
-# the reason is that "new but unkeyed" and "pre-0.9" are the same shape on disk.
-# 0.8.0 shipped none of these classes, so that is every vault there is rather
-# than an older tail of them. Ramping them with the artifact's own lifecycle
-# would turn every `accepted` or `stable` artifact in an upgraded vault red at
-# pre-PR and at `promote` — an upgrade that leaves the vault broken, which
-# `/inspire:update` may never do.
-# The strict refusal has a home already: `derive` refuses an old-shape artifact
-# outright (design D7), which is what the appended note tells the operator the
-# warning costs. These five are scheduled to ramp with the lifecycle in the
-# release after 0.9, once a touch pass has had a release to run.
-#
-# Every OTHER old-shape class — the CONTENT of a keyed entry: vocabulary,
-# arity, duplicate keys, referents, `unique`+`create`, a misplaced
-# `Constraints:` line — is lifecycle-progressive, because that content is
-# something the current format's own author got wrong, not something an older
-# format left behind.
-KH_GRACE_CLASSES="OS-A1 OS-A3 OS-A4 OS-E1 OS-E3"
-KH_GRACE_NOTE="— derive refuses old-shape artifacts"
-
-# kh_class_severity <class> <progressive-severity>
-#   The severity to report this class at: `warning` for a presence class under
-#   the grace, the lifecycle-progressive answer for every other class.
-kh_class_severity() {
-  local c
-  for c in $KH_GRACE_CLASSES; do
-    [ "$1" = "$c" ] && { printf 'warning\n'; return 0; }
-  done
-  printf '%s\n' "$2"
-}
-
-# kh_class_note <class>
-#   The trailing note a graced class's message ends with (leading space
-#   included), or nothing at all for a class that is not under the grace.
-kh_class_note() {
-  local c
-  for c in $KH_GRACE_CLASSES; do
-    [ "$1" = "$c" ] && { printf ' %s\n' "$KH_GRACE_NOTE"; return 0; }
-  done
-  printf '\n'
-}
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Entry readers

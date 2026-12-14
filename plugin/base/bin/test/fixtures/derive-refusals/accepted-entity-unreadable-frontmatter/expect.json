@@ -1,0 +1,13 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "its frontmatter could not be read, so its lifecycle is unknown"
+    }
+  ],
+  "forbidden": [
+    "\"severity\":\"warning\",\"rule\":\"derive-refusals\""
+  ]
+}

@@ -9,6 +9,84 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.30.1 — 2026-12-11
+
+Upgrade with `/inspire:update`, and install Bun (https://bun.sh) on every machine that
+runs the review, the INSPIRE hooks or `/inspire:migrate`. The deriver now reads every
+link of the KB, and it runs on Bun: a script that reads a link stops with exit 127 and
+says how to install it when Bun is missing, and stops with exit 2, naming the file, when
+the deriver fails on it. A rule never passes a file whose links it could not read.
+
+The review now derives every unit, as INSPIRE Factory does, so an `accepted` or `stable`
+unit that the Factory refuses reports an error where it reported a warning or nothing, and
+the pre-PR hook blocks until it is fixed. The update finds those units and offers to fix
+them (the `0.30.1-review-derives` migration): it keys unkeyed `## Behavior` steps by
+itself, and runs the skill that writes each other file, which asks for what only the
+author knows. Without Bun it says so and offers the migration again at the next update.
+INSPIRE Factory requires this release.
+
+### Breaking for existing vaults
+
+- **The review reports as an error what INSPIRE Factory refuses.** The review now
+  derives the contract of every unit with the deriver (`derive-refusals`) and reports
+  each refusal with its class and its remedy: an error on a unit at `accepted` or
+  `stable`, a warning on any other. Five classes that were warnings at every lifecycle
+  follow the same rule now: no `B{n}` key on the first `## Behavior` step (`OS-A1`), no
+  `## Preconditions` or `## Postconditions` (`OS-A3`, `OS-A4`), no `Constraints:` line
+  on `id` (`OS-E1`) and prose or unkeyed `## Invariants` (`OS-E3`). INSPIRE Factory
+  already refused a unit in any of them before a run; the review said so only in a
+  note. A unit at `draft` still gets a warning.
+- **The rule `head-referents` is removed**, and `keys-present` and
+  `constraints-mechanics` report less. The deriver is the one implementation of the
+  entity, action and cross-artifact classes (`OS-E*`, `OS-A*`, `OS-X*`), so their
+  findings now carry `"rule":"derive-refusals"` and end with `— remedy: …`.
+  `keys-present` keeps the use-case classes (`OS-F1`–`OS-F4`) and
+  `constraints-mechanics` keeps `W-1`. A script that filters findings by rule name
+  needs the new name.
+
+### Added
+
+- **The deriver answers what INSPIRE Factory asks about a project.** `deriver.js project`
+  prints the accepted units (`frontier`), the stack ids of each layer (`layer-profiles`),
+  the source root and datastores of `stack.md` (`stack`), the files that hold a wikilink
+  (`wikilinks`) or a broken link (`link-problems`), the frontmatter and sections of any
+  Markdown file (`documents FILE…`) and the stack skills among a set of sources
+  (`stack-skills FILE`). INSPIRE Factory reads no Markdown of its own: every answer comes
+  from the deriver the review runs.
+- **The deriver reads a KB for INSPIRE Factory's remap.** `deriver.js remap` prints what
+  the remap needs to know about a KB before and after `/inspire:migrate`, so INSPIRE
+  Factory no longer reads the KB with code of its own. A project does not call it.
+
+### Changed
+
+- **One program reads the links of the KB.** The review rules and `/inspire:migrate` each
+  parsed links with their own code, and the deriver with a third. Now the rules ask the
+  deriver for the links of a file, and the conversion of `/inspire:migrate` asks it where
+  each link starts and ends. No link resolves to another file than before, and a
+  conversion writes the same files. `review.sh`, the rules that read a link and
+  `/inspire:migrate` need Bun; a rule that reads no link does not. `review.sh` reads the
+  links of the whole KB in one deriver run before its rules start, so the review is not
+  slower than before. Converting a large KB takes longer, because the conversion starts the
+  deriver once for each file it changes.
+- **`review.sh` exits 2 when a rule could not give a verdict**, and says which: a rule
+  whose deriver failed on a file stops and names the file, and is never read as a pass.
+  The pre-commit hook blocks the commit when the review exits 2 or 127 (Bun missing), and
+  shows why, where it used to let it through.
+- **A refused unit whose frontmatter does not parse is an error at every lifecycle.**
+  Its lifecycle could not be read, so the review no longer takes it for a draft.
+- **`/inspire:update` says when it could not count wikilinks.** Without Bun it warns that
+  the wikilinks of `inspire_kb/` were not counted, where before it always counted them.
+- **The section ids are one file**, `.inspire/bin/section-ids.tsv`, which the rules read
+  and the deriver includes when it is built. Nothing changes for a project.
+
+### Fixed
+
+- **A unit with translated table headers derives like its English twin.** The deriver
+  recognised the header row of an action's `## Entities` and `## Inputs` tables by its
+  English text, so a KB written in another language got its header read as a field
+  (`DR-T1`) and lost the `Required` column of its inputs. It now recognises a header by
+  its place in the table.
+
 ## 0.30.0 — 2026-12-09
 
 Upgrade with `/inspire:update`. Nothing else is needed to keep working. To derive a unit's

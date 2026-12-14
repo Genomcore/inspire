@@ -1,0 +1,13 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-A4: action descriptor is missing or has an empty ## Postconditions — an action with non"
+    }
+  ],
+  "forbidden": [
+    "OS-A3"
+  ]
+}

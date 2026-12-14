@@ -1,0 +1,13 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-E2: entity document declares no `id` row in ## Fields"
+    }
+  ],
+  "forbidden": [
+    "OS-E1"
+  ]
+}

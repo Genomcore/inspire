@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 9f335cdcabd8bfc64424bfe511e0a0e416a2d3813ca7218efaae44135eec407e
+// source-sha256: 5f5d5baaa4719dedcac8bbb1615efce359540267b032cb579139505fa0947901
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -84,6 +84,7 @@ function decodeLinkPath(written) {
 
 // src/kb/scan-markdown.ts
 var wikiPattern = /\[\[[^\][]+\]\]/;
+var everyWiki = /\[\[[^\][]+\]\]/g;
 var blankLine = /^[ \t]*\r?$/;
 var emptyQuote = /^ {0,3}>[ \t>]*\r?$/;
 var heading = /^ {0,3}#{1,6}([ \t]|\r?$)/;
@@ -97,12 +98,15 @@ var external = /^([A-Za-z][A-Za-z0-9+.-]*:\/\/|(mailto|tel|data):)/;
 function scanMarkdown(source) {
   const scanner = new MarkdownScanner;
   scanner.scan(source);
-  return { links: scanner.links, code: scanner.code };
+  const read = scanner.links.filter((link) => link.form === "wiki").length;
+  return { links: scanner.links, code: scanner.code, frontmatterEnd: scanner.frontmatterEnd, wikilinksInCode: scanner.wikilinks - read };
 }
 
 class MarkdownScanner {
   links = [];
   code = [];
+  frontmatterEnd = 0;
+  wikilinks = 0;
   paragraph = [];
   listOpened = false;
   quoteOpened = false;
@@ -120,12 +124,14 @@ class MarkdownScanner {
     for (const [index, text] of texts.entries()) {
       const line = { text, number: index + 1, offset };
       offset += text.length + 1;
+      this.wikilinks += text.match(everyWiki)?.length ?? 0;
       if (index === 0 && isDelimiter(text)) {
         frontmatter = true;
       } else if (frontmatter) {
-        if (isDelimiter(text))
+        if (isDelimiter(text)) {
           frontmatter = false;
-        else
+          this.frontmatterEnd = line.number;
+        } else
           this.scanText([line]);
       } else if (this.fence(text)) {
         this.flush();
@@ -137,6 +143,8 @@ class MarkdownScanner {
         this.addLine(line);
     }
     this.flush();
+    if (frontmatter)
+      this.frontmatterEnd = texts.length + 1;
     if (this.fenceChar !== "")
       this.code.push({ kind: "fence", from: this.fenceAt, to: texts.length, text: "" });
   }
@@ -224,9 +232,9 @@ class MarkdownScanner {
     const maskedLines = masked.split(`
 `);
     for (const [index, line] of lines.entries())
-      this.scanLine(line.text, maskedLines[index] ?? "", line.number, line.offset);
+      this.scanLine(line.text, maskedLines[index] ?? "", line.number, line.offset, false);
   }
-  scanLine(raw, masked, number, offset) {
+  scanLine(raw, masked, number, offset, nested) {
     let text = raw;
     let visible = masked;
     let at = offset;
@@ -238,14 +246,14 @@ class MarkdownScanner {
       let consumed;
       if (wiki !== null && (markdown === null || wiki.index <= markdown.start)) {
         const inner = text.slice(wiki.index + 2, wiki.index + wiki[0].length - 2);
-        this.links.push(wikiLink(inner, number, at + wiki.index, at + wiki.index + wiki[0].length));
+        this.links.push(wikiLink(inner, number, at + wiki.index, at + wiki.index + wiki[0].length, nested));
         consumed = wiki.index + wiki[0].length;
       } else if (markdown !== null) {
         const { start, length, close } = markdown;
-        const link = markdownLink(visible.slice(start, start + length), close, text.slice(start, start + length), number, at + start);
+        const link = markdownLink(visible.slice(start, start + length), close, text.slice(start, start + length), number, at + start, nested);
         if (link !== null)
           this.links.push(link);
-        this.scanLine(text.slice(start, start + close), visible.slice(start, start + close), number, at + start);
+        this.scanLine(text.slice(start, start + close), visible.slice(start, start + close), number, at + start, true);
         consumed = start + length;
       } else
         return;
@@ -390,7 +398,7 @@ function validTail(written) {
   rest = rest.replace(/^[ \t]+/, "");
   return /^"[^"]*"$/.test(rest) || /^'[^']*'$/.test(rest) || /^\([^()]*\)$/.test(rest);
 }
-function markdownLink(token, close, raw, line, start) {
+function markdownLink(token, close, raw, line, start, nested) {
   const embed = token.startsWith("!");
   const body = embed ? token.slice(1) : token;
   const bracket = embed ? close - 1 : close;
@@ -406,9 +414,9 @@ function markdownLink(token, close, raw, line, start) {
     return null;
   const written = (embed ? raw.slice(1) : raw).slice(1, bracket - 1);
   const text = written.replaceAll("\\|", "|");
-  return { form: embed ? "embed" : "md", target, text: text === "" ? target : text, written, path, inner: "", line, start, end: start + token.length };
+  return { form: embed ? "embed" : "md", target, text: text === "" ? target : text, written, path, inner: "", nested, line, start, end: start + token.length };
 }
-function wikiLink(inner, line, start, end) {
+function wikiLink(inner, line, start, end, nested) {
   const pipe = inner.indexOf("|");
   let target = inner;
   let text = inner;
@@ -418,7 +426,7 @@ function wikiLink(inner, line, start, end) {
   }
   if (target === "")
     target = inner;
-  return { form: "wiki", target, text: text === "" ? target : text, written: inner, path: "", inner, line, start, end };
+  return { form: "wiki", target, text: text === "" ? target : text, written: inner, path: "", inner, nested, line, start, end };
 }
 
 // src/kb/parse-links.ts
@@ -519,81 +527,96 @@ function parseHead(source) {
   return { word, args };
 }
 
+// ../base/bin/section-ids.tsv
+var section_ids_default = `entity	ENT1	Purpose	
+entity	ENT2	Rationale	
+entity	ENT3	Invariants	
+entity	ENT4	Fields	
+entity	ENT5	Touched by	
+action	ACT1	Purpose	
+action	ACT2	Inputs	
+action	ACT3	Outputs	
+action	ACT4	Entities	
+action	ACT5	Preconditions	
+action	ACT6	Behavior	
+action	ACT7	Postconditions	
+action	ACT8	Errors	
+feature	UC1	Actor	
+feature	UC2	Preconditions	
+feature	UC3	Main flow	
+feature	UC4	Alternative flows	
+feature	UC5	Error flows	
+feature	UC6	Postconditions	
+feature	UC7	Acceptance criteria	
+adr	ADR1	Context	
+adr	ADR2	Decision	
+adr	ADR3	Consequences	
+adr	ADR4	Breaking changes	Consequences
+adr	ADR5	Alternatives considered	
+adr	ADR6	Related ADRs	
+screen	SCR1	Purpose	
+screen	SCR2	Bindings	
+screen	SCR3	Parameters	Bindings
+screen	SCR4	Data	Bindings
+screen	SCR5	Dispatches	Bindings
+screen	SCR6	Navigation	Bindings
+screen	SCR7	States	Bindings
+screen	SCR8	Render	
+screen	SCR9	Module-specific deviations	
+screen	SCR10	Current prototype	
+screen	SCR11	Notes	
+pattern	PAT1	Structure	
+pattern	PAT2	Regions	
+pattern	PAT3	Variants	
+pattern	PAT4	Notes	
+component	CMP1	Structure	
+component	CMP2	API / Slots	
+component	CMP3	States	
+component	CMP4	Variants	
+component	CMP5	Instances	
+layout	LAY1	Frame	
+layout	LAY2	Geometry	
+layout	LAY3	Breakpoints	
+layout	LAY4	Composition	
+layout	LAY5	Variants	
+layout	LAY6	Adopters	
+layout	LAY7	Notes	
+layout	LAY8	Bindings	
+layout	LAY9	Data	Bindings
+layout	LAY10	Dispatches	Bindings
+layout	LAY11	Navigation	Bindings
+layout	LAY12	States	Bindings
+store	STO1	Purpose	
+store	STO2	Server keys	
+store	STO3	Client keys	
+store	STO4	On error	
+module	MOD1	Overview	
+module	MOD2	Relationships	
+module	MOD3	Use cases	
+module	MOD4	Screens	
+module	MOD5	Domain	
+module	MOD6	Module ADRs	
+spike	SPK1	Question	
+spike	SPK2	Scope	
+spike	SPK3	Learnings	
+spike	SPK4	Outcome	
+`;
+
+// src/contracts/parse-section-ids.ts
+function parseSectionIds(table) {
+  const rows = [];
+  for (const line of table.split(`
+`)) {
+    if (line === "")
+      continue;
+    const [format = "", id = "", name = "", parent = ""] = line.split("\t");
+    rows.push({ format, id, name, parent });
+  }
+  return rows;
+}
+
 // src/contracts/section-ids.ts
-var sectionIds = [
-  { format: "entity", id: "ENT1", name: "Purpose", parent: "" },
-  { format: "entity", id: "ENT2", name: "Rationale", parent: "" },
-  { format: "entity", id: "ENT3", name: "Invariants", parent: "" },
-  { format: "entity", id: "ENT4", name: "Fields", parent: "" },
-  { format: "entity", id: "ENT5", name: "Touched by", parent: "" },
-  { format: "action", id: "ACT1", name: "Purpose", parent: "" },
-  { format: "action", id: "ACT2", name: "Inputs", parent: "" },
-  { format: "action", id: "ACT3", name: "Outputs", parent: "" },
-  { format: "action", id: "ACT4", name: "Entities", parent: "" },
-  { format: "action", id: "ACT5", name: "Preconditions", parent: "" },
-  { format: "action", id: "ACT6", name: "Behavior", parent: "" },
-  { format: "action", id: "ACT7", name: "Postconditions", parent: "" },
-  { format: "action", id: "ACT8", name: "Errors", parent: "" },
-  { format: "feature", id: "UC1", name: "Actor", parent: "" },
-  { format: "feature", id: "UC2", name: "Preconditions", parent: "" },
-  { format: "feature", id: "UC3", name: "Main flow", parent: "" },
-  { format: "feature", id: "UC4", name: "Alternative flows", parent: "" },
-  { format: "feature", id: "UC5", name: "Error flows", parent: "" },
-  { format: "feature", id: "UC6", name: "Postconditions", parent: "" },
-  { format: "feature", id: "UC7", name: "Acceptance criteria", parent: "" },
-  { format: "adr", id: "ADR1", name: "Context", parent: "" },
-  { format: "adr", id: "ADR2", name: "Decision", parent: "" },
-  { format: "adr", id: "ADR3", name: "Consequences", parent: "" },
-  { format: "adr", id: "ADR4", name: "Breaking changes", parent: "Consequences" },
-  { format: "adr", id: "ADR5", name: "Alternatives considered", parent: "" },
-  { format: "adr", id: "ADR6", name: "Related ADRs", parent: "" },
-  { format: "screen", id: "SCR1", name: "Purpose", parent: "" },
-  { format: "screen", id: "SCR2", name: "Bindings", parent: "" },
-  { format: "screen", id: "SCR3", name: "Parameters", parent: "Bindings" },
-  { format: "screen", id: "SCR4", name: "Data", parent: "Bindings" },
-  { format: "screen", id: "SCR5", name: "Dispatches", parent: "Bindings" },
-  { format: "screen", id: "SCR6", name: "Navigation", parent: "Bindings" },
-  { format: "screen", id: "SCR7", name: "States", parent: "Bindings" },
-  { format: "screen", id: "SCR8", name: "Render", parent: "" },
-  { format: "screen", id: "SCR9", name: "Module-specific deviations", parent: "" },
-  { format: "screen", id: "SCR10", name: "Current prototype", parent: "" },
-  { format: "screen", id: "SCR11", name: "Notes", parent: "" },
-  { format: "pattern", id: "PAT1", name: "Structure", parent: "" },
-  { format: "pattern", id: "PAT2", name: "Regions", parent: "" },
-  { format: "pattern", id: "PAT3", name: "Variants", parent: "" },
-  { format: "pattern", id: "PAT4", name: "Notes", parent: "" },
-  { format: "component", id: "CMP1", name: "Structure", parent: "" },
-  { format: "component", id: "CMP2", name: "API / Slots", parent: "" },
-  { format: "component", id: "CMP3", name: "States", parent: "" },
-  { format: "component", id: "CMP4", name: "Variants", parent: "" },
-  { format: "component", id: "CMP5", name: "Instances", parent: "" },
-  { format: "layout", id: "LAY1", name: "Frame", parent: "" },
-  { format: "layout", id: "LAY2", name: "Geometry", parent: "" },
-  { format: "layout", id: "LAY3", name: "Breakpoints", parent: "" },
-  { format: "layout", id: "LAY4", name: "Composition", parent: "" },
-  { format: "layout", id: "LAY5", name: "Variants", parent: "" },
-  { format: "layout", id: "LAY6", name: "Adopters", parent: "" },
-  { format: "layout", id: "LAY7", name: "Notes", parent: "" },
-  { format: "layout", id: "LAY8", name: "Bindings", parent: "" },
-  { format: "layout", id: "LAY9", name: "Data", parent: "Bindings" },
-  { format: "layout", id: "LAY10", name: "Dispatches", parent: "Bindings" },
-  { format: "layout", id: "LAY11", name: "Navigation", parent: "Bindings" },
-  { format: "layout", id: "LAY12", name: "States", parent: "Bindings" },
-  { format: "store", id: "STO1", name: "Purpose", parent: "" },
-  { format: "store", id: "STO2", name: "Server keys", parent: "" },
-  { format: "store", id: "STO3", name: "Client keys", parent: "" },
-  { format: "store", id: "STO4", name: "On error", parent: "" },
-  { format: "module", id: "MOD1", name: "Overview", parent: "" },
-  { format: "module", id: "MOD2", name: "Relationships", parent: "" },
-  { format: "module", id: "MOD3", name: "Use cases", parent: "" },
-  { format: "module", id: "MOD4", name: "Screens", parent: "" },
-  { format: "module", id: "MOD5", name: "Domain", parent: "" },
-  { format: "module", id: "MOD6", name: "Module ADRs", parent: "" },
-  { format: "spike", id: "SPK1", name: "Question", parent: "" },
-  { format: "spike", id: "SPK2", name: "Scope", parent: "" },
-  { format: "spike", id: "SPK3", name: "Learnings", parent: "" },
-  { format: "spike", id: "SPK4", name: "Outcome", parent: "" }
-];
+var sectionIds = parseSectionIds(section_ids_default);
 
 // src/contracts/section-name.ts
 function sectionName(heading, format, parent = "") {
@@ -1804,7 +1827,8 @@ function readTouchedFields(context, doc, path) {
   let id = "";
   let asInput = "";
   let effect = "";
-  for (const line of doc.section("Entities")) {
+  const lines = [...doc.section("Entities")];
+  for (const [index, line] of lines.entries()) {
     const heading = /^###\s+/.exec(line)?.[0];
     if (heading !== undefined && context.links(line, path)[0]?.start === heading.length) {
       id = linkId(context, path, line).replaceAll("::", ".");
@@ -1823,7 +1847,8 @@ function readTouchedFields(context, doc, path) {
       continue;
     const cells = line.replace(/^\|\s*|\s*\|$/g, "").split(/\s*\|\s*/);
     const field = cells[0]?.replace(/^`|`$/g, "") ?? "";
-    if (field === "Field" || cells.length < 3)
+    const isHeader = /^\|\s*:?-{3,}/.test(lines[index + 1] ?? "");
+    if (isHeader || cells.length < 3)
       continue;
     fields.push({
       id,
@@ -2075,7 +2100,7 @@ function deriveDomain(context) {
   }
   const inputs = doc.tables("Inputs").filter(({ cells }) => cells[0]).map(({ header, cells }) => {
     const name = cells[0]?.replaceAll("`", "") ?? "";
-    const hasRequiredColumn = header[2] === "Required";
+    const hasRequiredColumn = header.length >= 4;
     const required = hasRequiredColumn ? cells[2] ?? "" : "";
     const description = hasRequiredColumn ? cells.slice(3).join("\x1F") : cells[2] ?? "";
     return {
@@ -3028,10 +3053,65 @@ function deriveContract(repoRoot, kind, target, byFile = false, env = process.en
   return contract;
 }
 
+// src/kb/find-wikilinks.ts
+function findWikilinks(text) {
+  return scanMarkdown(text).links.filter((link) => link.form === "wiki");
+}
+
+// src/remap/parse-conversion-links.ts
+function parseConversionLinks(text, from) {
+  const wikilinks = findWikilinks(text).map(({ inner, start, end }) => {
+    const pipe = inner.indexOf("|");
+    const target = (pipe === -1 ? inner : inner.slice(0, pipe)).replace(/\\$/, "");
+    const alias = pipe === -1 ? null : inner.slice(pipe + 1);
+    const written = writtenParts(target);
+    const named = alias !== null && alias !== "";
+    const text = named ? alias : convertedText(written);
+    const unlinked = named ? alias : `${written.file}${written.anchor}`;
+    return { form: "wiki", target, alias, text, written: inner, embed: false, unlinked, path: "", start, end };
+  });
+  const markdown = parseLinks(text, from).filter((link) => !wikilinks.some((wiki) => link.start < wiki.end && wiki.start < link.end)).map((link) => ({ ...link, start: link.embed ? link.start - 1 : link.start, form: "md", alias: null, unlinked: link.written }));
+  return [...wikilinks, ...markdown].sort((left, right) => left.start - right.start);
+}
+function writtenParts(target) {
+  const written = target.trim();
+  const hash = written.indexOf("#");
+  if (hash === -1)
+    return { file: written, anchor: "" };
+  return { file: written.slice(0, hash).trim(), anchor: written.slice(hash) };
+}
+function convertedText({ file, anchor }) {
+  if (file === "" && anchor !== "")
+    return anchor.slice(1);
+  return file.slice(file.lastIndexOf("/") + 1);
+}
+
+// src/remap/pre-conversion-reading.ts
+var preConversionReading = {
+  links: (text, from, linkedId) => parseConversionLinks(text, from).map((link) => readLink(link, linkedId)),
+  plainText: (text) => reduceSpecLinks(text).replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, "$2").replace(/\[\[([^\]]*)\]\]/g, "$1")
+};
+function readLink(link, linkedId) {
+  if (link.form === "md") {
+    const id = linkedId(link.path);
+    return { id, target: id, start: link.start };
+  }
+  const written = link.alias ?? link.target;
+  return { id: written.split("#")[0]?.trim() ?? "", target: targetId(link.target, written), start: link.start };
+}
+function targetId(target, written) {
+  const alias = written.split("|")[0] ?? "";
+  const named = (alias.includes("::") ? alias : target).split("#")[0]?.trim() ?? "";
+  const segment = named.slice(named.lastIndexOf("/") + 1).replace(/\.md$/, "");
+  return typedName(`${segment}.md`).replaceAll("::", ".");
+}
+
 // src/run-derive.ts
 var kinds = ["entity", "action", "screen", "component", "pattern", "layout", "bundle", "process", "store"];
-var usage = `Usage: derive <${kinds.join("|")}> <id> | --file <path>`;
-function derive(args) {
+var usage = `Usage: derive <${kinds.join("|")}> <id> | --file <path> [--reading pre-conversion]`;
+function derive(given) {
+  const isPreConversion = given.at(-2) === "--reading" && given.at(-1) === "pre-conversion";
+  const args = isPreConversion ? given.slice(0, -2) : given;
   const kind = args[0];
   if (kind === undefined || !kinds.includes(kind))
     throw new DerivationError(2, usage);
@@ -3043,7 +3123,7 @@ function derive(args) {
     target = args[1]?.slice("--file=".length);
   if (!target || target.startsWith("-") || args.length !== (args[1] === "--file" ? 3 : 2))
     throw new DerivationError(2, usage);
-  const contract = deriveContract(process.cwd(), kind, target, byFile);
+  const contract = deriveContract(process.cwd(), kind, target, byFile, process.env, isPreConversion ? preConversionReading : markdownReading);
   console.log(JSON.stringify(contract, null, 2));
   if (contract.refused) {
     for (const refusal of contract.refused)
@@ -3061,12 +3141,772 @@ function runDerive(args) {
   }
 }
 
+// src/run-links.ts
+import { readFileSync as readFileSync7, writeFileSync } from "fs";
+import { join } from "path";
+
+// src/kb/link-cache-name.ts
+function linkCacheName(file) {
+  return file.replaceAll("%", "%25").replaceAll("/", "%2F");
+}
+
+// src/kb/link-positions.ts
+import { readFileSync as readFileSync4 } from "fs";
+
+// src/kb/byte-link-path.ts
+function byteLinkPath(target) {
+  const written = Buffer.from(target.replace(/[#?].*$/s, ""), "latin1").toString("utf8");
+  return Buffer.from(decodeLinkPath(written), "utf8").toString("latin1");
+}
+
+// src/kb/escape-field.ts
+function escapeField(value) {
+  return value.replaceAll("\\", "\\\\").replaceAll("\t", "\\t");
+}
+
+// src/kb/link-positions.ts
+function linkPositions(file, name) {
+  const source = readFileSync4(file, "latin1");
+  const scan = scanMarkdown(source);
+  const starts = [0];
+  for (let at = source.indexOf(`
+`);at !== -1; at = source.indexOf(`
+`, at + 1))
+    starts.push(at + 1);
+  const rows = [`F	${escapeField(name)}
+`];
+  for (const link of scan.links) {
+    const column = link.start - (starts[link.line - 1] ?? 0) + 1;
+    const length = link.end - link.start;
+    const frontmatter = link.line > 1 && link.line < scan.frontmatterEnd ? 1 : 0;
+    if (link.form === "wiki")
+      rows.push(`W	${link.line}	${frontmatter}	${column}	${length}
+`);
+    else if (!link.nested) {
+      const bracket = (link.form === "embed" ? 1 : 0) + link.written.length + 2;
+      rows.push(`M	${link.line}	${frontmatter}	${column}	${length}	${bracket}	${escapeField(link.target)}	${escapeField(byteLinkPath(link.target))}
+`);
+    }
+  }
+  rows.push(`C	${scan.wikilinksInCode}
+`);
+  return rows.join("");
+}
+
+// src/kb/link-record.ts
+import { readFileSync as readFileSync5 } from "fs";
+function linkRecord(file) {
+  const scan = scanMarkdown(readFileSync5(file, "utf8"));
+  const links = scan.links.map(({ line, form, target, text }) => ({ line, form, target, text }));
+  const code = scan.code.map(({ kind, from, to, text }) => {
+    if (kind === "span")
+      return { kind, from, to, text };
+    return { kind, from, to };
+  });
+  return `${JSON.stringify({ links, code })}
+`;
+}
+
+// src/kb/link-rows.ts
+import { readFileSync as readFileSync6 } from "fs";
+
+// src/kb/join-link-path.ts
+function joinLinkPath(directory, path) {
+  const fromRoot = path.startsWith("/");
+  const absolute = fromRoot || directory.startsWith("/");
+  const written = fromRoot ? path : `${directory}/${path}`;
+  const kept = [];
+  for (const segment of written.split("/")) {
+    if (segment === "" || segment === ".")
+      continue;
+    const last = kept[kept.length - 1];
+    if (segment === ".." && last !== undefined && last !== "..")
+      kept.pop();
+    else if (segment !== ".." || !absolute)
+      kept.push(segment);
+  }
+  const joined = kept.join("/");
+  return absolute ? `/${joined}` : joined;
+}
+
+// src/kb/link-rows.ts
+var fromRepositoryRoot = "\x1D";
+function linkRows(file, wikilinks) {
+  const slash = file.lastIndexOf("/");
+  const directory = slash === -1 ? "." : file.slice(0, slash);
+  const rows = [];
+  for (const link of scanMarkdown(readFileSync6(file, "latin1")).links) {
+    if (link.form === "wiki" && !wikilinks)
+      continue;
+    let path = "";
+    if (link.form !== "wiki") {
+      const written = byteLinkPath(link.target);
+      path = joinLinkPath(directory, written);
+      if (written.startsWith("/"))
+        path = `${fromRepositoryRoot}${path}`;
+    }
+    const target = link.target.replaceAll("\t", " ");
+    const text = link.text.replaceAll("\t", " ");
+    rows.push(`${link.line}	${link.form}	${target}	${text === "" ? target : text}	${path}
+`);
+  }
+  return rows.join("");
+}
+
+// src/run-links.ts
+var usage2 = "Usage: links <file> [wiki] | links --positions [--root DIR] (--list FILE | <file>...) | links --record <file> | links --cache DIR --list FILE";
+function runLinks(args) {
+  const [first, ...rest] = args;
+  if (first === undefined) {
+    console.error(usage2);
+    process.exitCode = 2;
+    return;
+  }
+  if (first === "--cache") {
+    writeCache(rest);
+    return;
+  }
+  let output;
+  if (first === "--record")
+    output = recordOutput(rest);
+  else if (first === "--positions")
+    output = positionsOutput(rest);
+  else
+    output = linkRows(first, rest[0] === "wiki");
+  process.stdout.write(Buffer.from(output, first === "--record" ? "utf8" : "latin1"));
+}
+function recordOutput(args) {
+  const file = args[0];
+  if (file === undefined)
+    throw new Error(usage2);
+  return linkRecord(file);
+}
+function positionsOutput(args) {
+  let root = "";
+  const names = [];
+  for (let index = 0;index < args.length; index++) {
+    const arg = args[index] ?? "";
+    if (arg === "--root")
+      root = args[++index] ?? "";
+    else if (arg === "--list")
+      names.push(...readFileSync7(args[++index] ?? "", "latin1").split(`
+`).filter((line) => line !== ""));
+    else
+      names.push(arg);
+  }
+  return names.map((name) => linkPositions(root === "" ? name : join(root, name), name)).join("");
+}
+function writeCache(args) {
+  const [directory, flag, list] = args;
+  if (directory === undefined || flag !== "--list" || list === undefined || args.length !== 3)
+    throw new Error(usage2);
+  for (const name of readFileSync7(list, "latin1").split(`
+`).filter((line) => line !== "")) {
+    let rows;
+    try {
+      rows = linkRows(name, true);
+    } catch {
+      continue;
+    }
+    writeFileSync(`${directory}/${linkCacheName(name)}`, Buffer.from(rows, "latin1"));
+  }
+}
+
+// src/run-project.ts
+import { readFileSync as readFileSync12 } from "fs";
+
+// src/kb/list-kb-link-problems.ts
+import { existsSync, readFileSync as readFileSync8 } from "fs";
+import { resolve as resolve6 } from "path";
+
+// src/kb/list-kb-markdown.ts
+function listKbMarkdown(repoRoot, roots) {
+  const files = new Set(roots.flatMap((root) => listMarkdownFiles(repoRoot, root)));
+  return [...files].filter((path) => !path.endsWith(".template.md") && !path.split("/").includes("_migration")).sort((left, right) => Buffer.compare(Buffer.from(left), Buffer.from(right)));
+}
+
+// src/kb/list-kb-link-problems.ts
+function listKbLinkProblems(repoRoot, kbRoot, specRoot) {
+  const problems = new Set;
+  for (const path of listKbMarkdown(repoRoot, [kbRoot, specRoot])) {
+    const text = readFileSync8(resolve6(repoRoot, path), "utf8");
+    if (findWikilinks(text).length > 0)
+      problems.add(`${path} holds a wikilink`);
+    for (const link of parseLinks(text, path)) {
+      if (!existsSync(resolve6(repoRoot, link.path)))
+        problems.add(`${path} links to ${link.path}, which does not exist`);
+    }
+  }
+  return problems;
+}
+
+// src/planner/resolve-layer-profiles.ts
+import { readFileSync as readFileSync9, statSync as statSync2 } from "fs";
+import { resolve as resolve7 } from "path";
+function resolveLayerProfiles(repoRoot, env) {
+  const { kbRoot, specRoot } = readKbRoots(env);
+  const reader = createReader(repoRoot);
+  const stackPath = `${kbRoot}/00_bootstrap/stack.md`;
+  const stack = reader.exists(stackPath) ? reader.read(stackPath) : undefined;
+  const skills = new Map(listProjectSkills(repoRoot, reader).map((path) => [path, reader.read(path)]));
+  const frontend = [];
+  const backend = [];
+  const frameworks = new Set;
+  for (const path of selectStackSkills(stack, skills)) {
+    const skill = reader.read(path);
+    const id = skill.scalar("stack");
+    const layer = skill.scalar("layer");
+    if (layer !== "backend")
+      frontend.push(id);
+    if (layer !== "frontend")
+      backend.push(id);
+    if (isFramework(skill))
+      frameworks.add(id);
+  }
+  const specFiles = listMarkdownFiles(repoRoot, specRoot);
+  return {
+    frontend: [...new Set(frontend)],
+    backend: [...new Set(backend)],
+    faces: declaredProfiles(specFiles.filter((path) => path.endsWith(".face.md")), reader, skills),
+    bundles: declaredProfiles(specFiles.filter((path) => path.endsWith(".bundle.md")), reader, skills),
+    databaseStacks: databaseStacks(stack, frameworks)
+  };
+}
+function isFramework(skill) {
+  return skill.scalar("layer") === "backend" && normalizeText(skill.section("Bindings").join(`
+`)) !== "";
+}
+function databaseStacks(stack, frameworks) {
+  const databases = new Map;
+  for (const [datastore, stackId] of readDatastores(stack).stacks) {
+    if (!frameworks.has(stackId))
+      databases.set(datastore, stackId);
+  }
+  return databases;
+}
+function declaredProfiles(paths, reader, skills) {
+  const declared = new Map;
+  for (const path of paths) {
+    const document = reader.read(path);
+    const profiles = document.metadata.profiles;
+    if (!Array.isArray(profiles) || profiles.length === 0)
+      continue;
+    const ids = selectProfileSkills(profiles.map(String), skills).map((skill) => reader.read(skill).scalar("stack"));
+    declared.set(document.scalar("id") || declaredFallbackId(path), [...new Set(ids)]);
+  }
+  return declared;
+}
+function createReader(repoRoot) {
+  return {
+    exists: (path) => statSync2(resolve7(repoRoot, path), { throwIfNoEntry: false })?.isFile() === true,
+    read: (path) => new MarkdownDocument(readFileSync9(resolve7(repoRoot, path), "utf8"))
+  };
+}
+function declaredFallbackId(path) {
+  if (path.endsWith(".bundle.md"))
+    return bundleNameId(path);
+  return typedName(path);
+}
+
+// src/project/list-wikilink-files.ts
+import { readFileSync as readFileSync10 } from "fs";
+import { resolve as resolve8 } from "path";
+function listWikilinkFiles(repoRoot, kbRoot, specRoot) {
+  return listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync10(resolve8(repoRoot, path), "utf8")).length > 0);
+}
+
+// src/project/read-document.ts
+function readDocument(source) {
+  const document = new MarkdownDocument(source);
+  const sections = document.sectionNames().map((name) => ({ name, text: document.section(name).join(`
+`) }));
+  return { metadata: document.metadata, sections };
+}
+
+// src/project/read-project-stack.ts
+import { readFileSync as readFileSync11, statSync as statSync3 } from "fs";
+import { resolve as resolve9 } from "path";
+function readProjectStack(repoRoot, kbRoot) {
+  const path = resolve9(repoRoot, kbRoot, "00_bootstrap/stack.md");
+  if (statSync3(path, { throwIfNoEntry: false })?.isFile() !== true)
+    return { found: false, sourceRoot: null, datastores: {}, defaultDatastore: "" };
+  const stack = new MarkdownDocument(readFileSync11(path, "utf8"));
+  const { stacks, defaultDatastore } = readDatastores(stack);
+  return { found: true, sourceRoot: stack.metadata.source_root ?? null, datastores: Object.fromEntries(stacks), defaultDatastore };
+}
+
+// src/project/select-source-skills.ts
+function selectSourceSkills(stack, skills) {
+  const documents = new Map(Object.entries(skills).map(([path, source]) => [path, new MarkdownDocument(source)]));
+  return selectStackSkills(stack === null ? undefined : new MarkdownDocument(stack), documents);
+}
+
+// src/project/serialize-layer-profiles.ts
+function serializeLayerProfiles(profiles) {
+  return {
+    frontend: profiles.frontend,
+    backend: profiles.backend,
+    faces: Object.fromEntries(profiles.faces),
+    bundles: Object.fromEntries(profiles.bundles),
+    databaseStacks: Object.fromEntries(profiles.databaseStacks)
+  };
+}
+
+// src/run-project.ts
+var usage3 = "Usage: project frontier [--all] | project layer-profiles | project stack | project wikilinks | project link-problems | project documents FILE\u2026 | project stack-skills FILE";
+function project(args) {
+  const [mode, argument] = args;
+  const repoRoot = process.cwd();
+  if (mode === "documents") {
+    if (args.length < 2)
+      throw new DerivationError(2, usage3);
+    return args.slice(1).map((file) => readDocument(readFileSync12(file, "utf8")));
+  }
+  if (mode === "stack-skills") {
+    if (argument === undefined || args.length !== 2)
+      throw new DerivationError(2, usage3);
+    const sources = JSON.parse(readFileSync12(argument, "utf8"));
+    return selectSourceSkills(sources.stack, sources.skills);
+  }
+  const { kbRoot, specRoot } = readKbRoots();
+  if (mode === "frontier" && (argument === undefined || argument === "--all"))
+    return findFrontier(repoRoot, specRoot, argument === undefined);
+  if (args.length !== 1)
+    throw new DerivationError(2, usage3);
+  if (mode === "layer-profiles")
+    return serializeLayerProfiles(resolveLayerProfiles(repoRoot, { ...process.env, SDD_KB_ROOT: kbRoot, SDD_SPEC_ROOT: specRoot }));
+  if (mode === "stack")
+    return readProjectStack(repoRoot, kbRoot);
+  if (mode === "wikilinks")
+    return listWikilinkFiles(repoRoot, kbRoot, specRoot);
+  if (mode === "link-problems")
+    return [...listKbLinkProblems(repoRoot, kbRoot, specRoot)];
+  throw new DerivationError(2, usage3);
+}
+function runProject(args) {
+  try {
+    console.log(JSON.stringify(project(args)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = error instanceof DerivationError ? error.exitCode : 1;
+  }
+}
+
+// src/contracts/frontmatter-error.ts
+import { readFileSync as readFileSync13 } from "fs";
+import { resolve as resolve10 } from "path";
+var {YAML: YAML2 } = globalThis.Bun;
+function frontmatterError(repoRoot, path) {
+  const lines = readFileSync13(resolve10(repoRoot, path), "utf8").split(`
+`);
+  if (lines[0] !== "---")
+    return "";
+  const end = lines.indexOf("---", 1);
+  if (end === -1)
+    return "the frontmatter has no closing ---";
+  try {
+    YAML2.parse(lines.slice(1, end).join(`
+`));
+    return "";
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
+// src/contracts/list-refusals.ts
+function listRefusals(repoRoot, scope, env = process.env) {
+  const { specRoot } = readKbRoots(env);
+  const within = scope.replace(/\/+$/, "");
+  const refusals = [];
+  for (const { kind, path } of findFrontier(repoRoot, specRoot, false)) {
+    if (within !== "" && path !== within && !path.startsWith(`${within}/`))
+      continue;
+    try {
+      const contract = deriveContract(repoRoot, kind, path, true, env);
+      const { id, lifecycle } = contract.unit;
+      const refused = contract.refused ?? [];
+      const unreadable = refused.length === 0 ? "" : frontmatterError(repoRoot, path);
+      for (const refusal of refused) {
+        refusals.push({ path, kind, id, lifecycle, frontmatter_error: unreadable, class: refusal.class, target: refusal.target, message: refusal.message, remedy: refusal.remedy });
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      refusals.push({ path, kind, id: "", lifecycle: "", frontmatter_error: "", class: "", target: path, message, remedy: "" });
+    }
+  }
+  return refusals;
+}
+
+// src/run-refusals.ts
+function runRefusals(args) {
+  const lines = listRefusals(process.cwd(), args[0] ?? "").map((refusal) => `${JSON.stringify(refusal)}
+`);
+  process.stdout.write(lines.join(""));
+}
+
+// src/run-remap.ts
+import { readFileSync as readFileSync15 } from "fs";
+import { resolve as resolve12 } from "path";
+
+// src/remap/derive-bound-actions.ts
+function deriveBoundActions(repoRoot, specRoot, env, paths) {
+  const actions = [];
+  for (const candidate of findFrontier(repoRoot, specRoot, false)) {
+    if (candidate.kind !== "action")
+      continue;
+    if (paths !== undefined && !paths.has(candidate.path))
+      continue;
+    const context = new DerivationContext(repoRoot, candidate.kind, candidate.path, true, env);
+    deriveContent(context);
+    if (context.binding === undefined)
+      continue;
+    const fingerprints = new Map;
+    for (const claim of context.claims) {
+      if (claim.id.startsWith(`${context.unit.id}/binding/`))
+        fingerprints.set(claim.id, claim.fingerprint);
+    }
+    actions.push({ id: context.unit.id, action: context.binding.action, profile: context.binding.profile, fingerprints });
+  }
+  return actions;
+}
+
+// src/contracts/legacy-binding-claim-parts.ts
+function legacyBindingClaimParts(action, text) {
+  return [
+    { suffix: "binding/route", parts: ["route", action.inputs, text] },
+    { suffix: "binding/dispatch", parts: ["dispatch", text] },
+    { suffix: "binding/guard", parts: ["guard", action.roles, text] }
+  ];
+}
+
+// src/remap/read-binding-candidates.ts
+function readBindingCandidates(repoRoot, sources, paths, env = process.env) {
+  const { kbRoot, specRoot } = readKbRoots(env);
+  const actions = deriveBoundActions(repoRoot, specRoot, { ...env, SDD_KB_ROOT: kbRoot, SDD_SPEC_ROOT: specRoot }, paths);
+  const versions = new Map;
+  for (const source of sources) {
+    const doc = new MarkdownDocument(source);
+    const text = doc.section("Bindings").join(`
+`);
+    if (normalizeText(text) === "" || versions.has(text))
+      continue;
+    versions.set(text, { text, rule: readBindingRule(doc) });
+  }
+  const claims = [];
+  for (const action of actions) {
+    for (const [claimId, current] of action.fingerprints) {
+      const suffix = claimId.slice(action.id.length + 1);
+      claims.push({
+        claimId,
+        current,
+        versions: [...versions.values()].map((version) => ({
+          legacy: fingerprintOf(legacyBindingClaimParts(action.action, version.text), suffix),
+          rule: fingerprintOf(bindingClaimParts(action.action, version.rule), suffix)
+        }))
+      });
+    }
+  }
+  return { profile: actions[0]?.profile ?? "", versions: versions.size, claims };
+}
+function fingerprintOf(claims, suffix) {
+  const claim = claims.find((candidate) => candidate.suffix === suffix);
+  return claim === undefined ? null : fingerprintPayload(claim.parts);
+}
+
+// src/remap/read-remap.ts
+import { existsSync as existsSync3 } from "fs";
+import { join as join2 } from "path";
+
+// src/remap/conversion-text-reading.ts
+function conversionTextReading(resolver) {
+  return {
+    links: preConversionReading.links,
+    plainText: (text) => renderLinks(text, parseConversionLinks(text, ""), (link, written) => {
+      const path = resolver.path(link);
+      if (path === undefined)
+        return link.unlinked;
+      if (!isSpecFile(path))
+        return written;
+      return link.embed ? `!${link.text}` : link.text;
+    })
+  };
+}
+
+// src/remap/derive-claim-payloads.ts
+function deriveClaimPayloads(repoRoot, specRoot, env, reading) {
+  const payloads = new Map;
+  for (const candidate of findFrontier(repoRoot, specRoot, false)) {
+    const context = new DerivationContext(repoRoot, candidate.kind, candidate.path, true, env, reading);
+    deriveContent(context);
+    for (const claim of context.claims)
+      payloads.set(claim.id, { fingerprint: claim.fingerprint, parts: context.payloads.get(claim.id) ?? [], path: candidate.path });
+  }
+  return payloads;
+}
+
+// src/remap/derive-screen-claims.ts
+function deriveScreenClaims(repoRoot, specRoot, aliases, env, reading) {
+  const reverse = reverseAliases(aliases);
+  const claims = [];
+  const refused = [];
+  for (const candidate of findFrontier(repoRoot, specRoot, false)) {
+    if (candidate.kind !== "screen")
+      continue;
+    const contract = deriveContract(repoRoot, "screen", candidate.path, true, env, reading);
+    if (contract.refused !== undefined) {
+      refused.push(candidate.path);
+      continue;
+    }
+    const id = contract.unit.id;
+    const oldId = reverse.get(id);
+    const payloads = currentPayloads(id, contract.bindings);
+    for (const claim of contract.claims ?? []) {
+      const previousId = typeof oldId === "string" ? `${oldId}${claim.id.slice(id.length)}` : claim.id;
+      const parts = payloads.get(claim.id);
+      const previous = parts === undefined ? claim.fingerprint : previousFingerprint(parts, claim.fingerprint, reverse);
+      claims.push({ id: claim.id, previousId, fingerprint: claim.fingerprint, previousFingerprint: previous });
+    }
+  }
+  return { claims, refused };
+}
+function reverseAliases(aliases) {
+  const reverse = new Map;
+  for (const [oldId, newId] of aliases)
+    reverse.set(newId, reverse.has(newId) ? null : oldId);
+  return reverse;
+}
+function currentPayloads(id, bindings) {
+  const payloads = new Map;
+  for (const row of bindings?.navigation ?? []) {
+    payloads.set(`${id}/nav/${text(row.key)}`, [{ value: text(row.target), names: "screen" }, { value: text(row.trigger), names: "nothing" }]);
+  }
+  for (const row of bindings?.dispatches ?? []) {
+    payloads.set(`${id}/dispatch/${text(row.key)}`, [
+      { value: text(row.action), names: "nothing" },
+      { value: text(row.trigger), names: "nothing" },
+      { value: text(row.on_success), names: "outcome" },
+      { value: text(row.on_error), names: "outcome" }
+    ]);
+  }
+  return payloads;
+}
+function previousFingerprint(payload, current, reverse) {
+  if (fingerprintPayload(payload.map((part) => part.value)) !== current)
+    return null;
+  const previous = [];
+  for (const part of payload) {
+    const value = previousValue(part, reverse);
+    if (value === null)
+      return null;
+    previous.push(value);
+  }
+  return fingerprintPayload(previous);
+}
+function previousValue(part, reverse) {
+  if (part.names === "nothing")
+    return part.value;
+  const prefix = part.names === "outcome" ? "nav:" : "";
+  if (!part.value.startsWith(prefix))
+    return part.value;
+  const screen = part.value.slice(prefix.length);
+  if (!reverse.has(screen))
+    return part.value;
+  const oldScreen = reverse.get(screen);
+  return typeof oldScreen === "string" ? `${prefix}${oldScreen}` : null;
+}
+function text(value) {
+  return typeof value === "string" ? value : "";
+}
+
+// src/remap/link-resolver.ts
+import { existsSync as existsSync2, readFileSync as readFileSync14 } from "fs";
+import { basename as basename7, resolve as resolve11 } from "path";
+var typedNames = /\.(module|feature|entity|action|bundle|face|screen|process|component|layout|pattern)$/;
+
+class LinkResolver {
+  root;
+  ids = new Map;
+  index = new Map;
+  constructor(root, kbRoot, specRoot) {
+    this.root = root;
+    const files = [...new Set([kbRoot, specRoot, projectSkillsRoot].flatMap((directory) => listMarkdownFiles(root, directory)))].sort(compareText);
+    for (const path of files) {
+      const declared = new MarkdownDocument(readFileSync14(resolve11(root, path), "utf8")).scalar("id");
+      this.ids.set(path, declared === "" ? derivedId(path) : declared);
+      if (path.endsWith(".action.md"))
+        this.add("A", declared, path);
+      if (path.endsWith(".entity.md"))
+        this.add("E", declared.replaceAll("::", "."), path);
+      if (path.endsWith(".screen.md"))
+        this.add("S", declared, path);
+      const name = basename7(path, ".md");
+      this.add("N", name, path);
+      if (name.endsWith(".adr.rationale"))
+        this.add("N", `adr-${name.slice(0, -".adr.rationale".length)}.rationale`, path);
+      else if (name.endsWith(".adr"))
+        this.add("N", `adr-${name.slice(0, -".adr".length)}`, path);
+      else if (typedNames.test(name))
+        this.add("N", name.replace(typedNames, ""), path);
+    }
+    for (const [oldId, newId] of readScreenIdMap(root, specRoot))
+      this.add("M", oldId, newId);
+  }
+  id(link) {
+    const path = this.path(link);
+    if (path === undefined)
+      return "";
+    return (this.ids.get(path) ?? derivedId(path)).replaceAll("::", ".");
+  }
+  path(link) {
+    return link.form === "md" ? this.markdownTarget(link.path) : this.wikiTarget(link.target);
+  }
+  markdownTarget(path) {
+    return existsSync2(resolve11(this.root, path)) ? path : undefined;
+  }
+  wikiTarget(written) {
+    let target = written.split("#")[0] ?? "";
+    if (target.includes("/"))
+      target = target.slice(target.lastIndexOf("/") + 1).replace(/\.md$/, "");
+    if (target === "")
+      return;
+    let found;
+    if (target.includes("::"))
+      found = this.lookup("A", target) ?? this.lookup("E", target.replaceAll("::", "."));
+    else if (target.includes("."))
+      found = this.lookup("A", target.replaceAll(".", "::")) ?? this.lookup("E", target) ?? this.lookup("N", target);
+    if (found !== undefined)
+      return found;
+    const moved = this.lookup("M", target);
+    const screen = this.lookup("S", target) ?? (moved === undefined ? undefined : this.lookup("S", moved));
+    return screen ?? this.lookup("N", target);
+  }
+  add(kind, key, path) {
+    const entry = `${kind}\x1F${key}`;
+    if (key !== "" && !this.index.has(entry))
+      this.index.set(entry, path);
+  }
+  lookup(kind, key) {
+    return this.index.get(`${kind}\x1F${key}`);
+  }
+}
+function derivedId(path) {
+  const name = basename7(path, ".md");
+  if (name.endsWith(".adr.rationale"))
+    return `adr-${name.slice(0, -".adr.rationale".length)}.rationale`;
+  if (name.endsWith(".adr"))
+    return `adr-${name.slice(0, -".adr".length)}`;
+  if (name.endsWith(".template"))
+    return name;
+  return name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
+}
+
+// src/remap/plan-link-restamps.ts
+function planLinkRestamps(before, after, resolvers) {
+  const restamps = new Map;
+  const changed = new Map;
+  for (const [id, current] of after) {
+    const previous = before.get(id);
+    if (previous === undefined || previous.fingerprint === current.fingerprint)
+      continue;
+    const was = canonical(previous, resolvers.before);
+    const now = canonical(current, resolvers.after);
+    if (was.length === now.length && was.every((part, index) => part === now[index]))
+      restamps.set(id, { from: previous.fingerprint, to: current.fingerprint });
+    else
+      changed.set(id, previous.fingerprint);
+  }
+  return { restamps, changed };
+}
+function canonical(payload, resolver) {
+  return payload.parts.map((part) => normalizeText(renderLinks(part, parseConversionLinks(part, payload.path), (link) => rendered(link, resolver.id(link)))));
+}
+function rendered(link, id) {
+  if (id === "")
+    return link.unlinked;
+  return `${link.embed ? "!" : ""}${link.text}\x00${id}\x00`;
+}
+
+// src/remap/serialize-bound-actions.ts
+function serializeBoundActions(actions) {
+  return actions.map(({ id, profile, fingerprints }) => ({ id, profile, fingerprints: Object.fromEntries(fingerprints) }));
+}
+
+// src/remap/read-remap.ts
+function readRemap(repoRoot, before, after, env = process.env) {
+  const { kbRoot, specRoot } = readKbRoots(env);
+  const roots = { ...env, SDD_KB_ROOT: kbRoot, SDD_SPEC_ROOT: specRoot };
+  const aliases = readScreenIdMap(repoRoot, specRoot);
+  const reading = { screens: [...aliases], boundActions: serializeBoundActions(deriveBoundActions(repoRoot, specRoot, roots)), screenClaims: null, links: null };
+  if (aliases.size > 0) {
+    const isBeforeMapped = before !== undefined && existsSync3(join2(before, specRoot, "_migration", "id-map.json"));
+    reading.screenClaims = isBeforeMapped ? deriveScreenClaims(before, specRoot, aliases, roots, preConversionReading) : deriveScreenClaims(repoRoot, specRoot, aliases, roots, markdownReading);
+  }
+  if (before !== undefined) {
+    const afterTree = after ?? repoRoot;
+    const resolvers = { before: new LinkResolver(before, kbRoot, specRoot), after: new LinkResolver(afterTree, kbRoot, specRoot) };
+    const stamped = deriveClaimPayloads(before, specRoot, roots, preConversionReading);
+    const converted = deriveClaimPayloads(before, specRoot, roots, conversionTextReading(resolvers.before));
+    const previous = new Map;
+    for (const [id, payload] of stamped)
+      previous.set(id, { ...payload, parts: converted.get(id)?.parts ?? payload.parts });
+    const { restamps, changed } = planLinkRestamps(previous, deriveClaimPayloads(afterTree, specRoot, roots, markdownReading), resolvers);
+    reading.links = { restamps: Object.fromEntries(restamps), changed: Object.fromEntries(changed) };
+  }
+  return reading;
+}
+
+// src/run-remap.ts
+var usage4 = "Usage: remap reading [--before DIR] [--after DIR] | remap bound-actions [--paths FILE] | remap binding-candidates --sources FILE [--paths FILE]";
+function option(args, name) {
+  const index = args.indexOf(name);
+  if (index === -1)
+    return;
+  const value = args[index + 1];
+  if (value === undefined)
+    throw new DerivationError(2, usage4);
+  return value;
+}
+function pathSet(file) {
+  if (file === undefined)
+    return;
+  return new Set(readFileSync15(file, "utf8").split(`
+`).filter((line) => line !== ""));
+}
+function remap(args) {
+  const [mode, ...rest] = args;
+  const repoRoot = process.cwd();
+  if (mode === "reading") {
+    const before = option(rest, "--before");
+    const after = option(rest, "--after");
+    return readRemap(repoRoot, before === undefined ? undefined : resolve12(before), after === undefined ? undefined : resolve12(after));
+  }
+  if (mode === "bound-actions") {
+    const { kbRoot, specRoot } = readKbRoots();
+    return serializeBoundActions(deriveBoundActions(repoRoot, specRoot, { ...process.env, SDD_KB_ROOT: kbRoot, SDD_SPEC_ROOT: specRoot }, pathSet(option(rest, "--paths"))));
+  }
+  if (mode === "binding-candidates") {
+    const sources = option(rest, "--sources");
+    if (sources === undefined)
+      throw new DerivationError(2, usage4);
+    return readBindingCandidates(repoRoot, JSON.parse(readFileSync15(sources, "utf8")), pathSet(option(rest, "--paths")));
+  }
+  throw new DerivationError(2, usage4);
+}
+function runRemap(args) {
+  try {
+    console.log(JSON.stringify(remap(args)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = error instanceof DerivationError ? error.exitCode : 1;
+  }
+}
+
 // src/run-scan-kb.ts
-import { resolve as resolve11 } from "path";
+import { resolve as resolve17 } from "path";
 
 // src/kb/scan-kb.ts
-import { existsSync, readFileSync as readFileSync7 } from "fs";
-import { basename as basename8, resolve as resolve10 } from "path";
+import { existsSync as existsSync4, readFileSync as readFileSync18 } from "fs";
+import { basename as basename9, resolve as resolve16 } from "path";
 
 // src/kb/missing-unit.ts
 function missingUnit(requirement) {
@@ -3074,8 +3914,8 @@ function missingUnit(requirement) {
 }
 
 // src/kb/require-concept-layout.ts
-import { statSync as statSync2 } from "fs";
-import { resolve as resolve6 } from "path";
+import { statSync as statSync4 } from "fs";
+import { resolve as resolve13 } from "path";
 
 // src/errors/planner-error.ts
 class PlannerError extends Error {
@@ -3100,28 +3940,15 @@ function requireConceptLayout(repoRoot, kbRoot) {
   }
 }
 function isDirectory(repoRoot, path) {
-  return statSync2(resolve6(repoRoot, path), { throwIfNoEntry: false })?.isDirectory() === true;
+  return statSync4(resolve13(repoRoot, path), { throwIfNoEntry: false })?.isDirectory() === true;
 }
 
 // src/kb/require-markdown-links.ts
-import { readFileSync as readFileSync4 } from "fs";
-import { resolve as resolve7 } from "path";
-
-// src/kb/find-wikilinks.ts
-function findWikilinks(text) {
-  return scanMarkdown(text).links.filter((link) => link.form === "wiki");
-}
-
-// src/kb/list-kb-markdown.ts
-function listKbMarkdown(repoRoot, roots) {
-  const files = new Set(roots.flatMap((root) => listMarkdownFiles(repoRoot, root)));
-  return [...files].filter((path) => !path.endsWith(".template.md") && !path.split("/").includes("_migration")).sort((left, right) => Buffer.compare(Buffer.from(left), Buffer.from(right)));
-}
-
-// src/kb/require-markdown-links.ts
+import { readFileSync as readFileSync16 } from "fs";
+import { resolve as resolve14 } from "path";
 var named = 5;
 function requireMarkdownLinks(repoRoot, kbRoot, specRoot) {
-  const holding = listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync4(resolve7(repoRoot, path), "utf8")).length > 0);
+  const holding = listKbMarkdown(repoRoot, [kbRoot, specRoot]).filter((path) => findWikilinks(readFileSync16(resolve14(repoRoot, path), "utf8")).length > 0);
   if (holding.length === 0)
     return;
   const more = holding.length > named ? ` and ${String(holding.length - named)} more` : "";
@@ -3139,8 +3966,8 @@ function deriveEntry() {
 var deriveCommand = [process.execPath, "--config=/dev/null", "--no-env-file", ...deriveEntry()];
 
 // src/kb/scan-unit.ts
-import { readFileSync as readFileSync6 } from "fs";
-import { basename as basename7, resolve as resolve9 } from "path";
+import { readFileSync as readFileSync17 } from "fs";
+import { basename as basename8, resolve as resolve15 } from "path";
 
 // src/commands/command-process.ts
 import { spawn } from "child_process";
@@ -3223,74 +4050,6 @@ function createCommandRunner(signal) {
   return (command, cwd, env) => new CommandProcess(signal).run(command, cwd, env);
 }
 
-// src/planner/resolve-layer-profiles.ts
-import { readFileSync as readFileSync5, statSync as statSync3 } from "fs";
-import { resolve as resolve8 } from "path";
-function resolveLayerProfiles(repoRoot, env) {
-  const { kbRoot, specRoot } = readKbRoots(env);
-  const reader = createReader(repoRoot);
-  const stackPath = `${kbRoot}/00_bootstrap/stack.md`;
-  const stack = reader.exists(stackPath) ? reader.read(stackPath) : undefined;
-  const skills = new Map(listProjectSkills(repoRoot, reader).map((path) => [path, reader.read(path)]));
-  const frontend = [];
-  const backend = [];
-  const frameworks = new Set;
-  for (const path of selectStackSkills(stack, skills)) {
-    const skill = reader.read(path);
-    const id = skill.scalar("stack");
-    const layer = skill.scalar("layer");
-    if (layer !== "backend")
-      frontend.push(id);
-    if (layer !== "frontend")
-      backend.push(id);
-    if (isFramework(skill))
-      frameworks.add(id);
-  }
-  const specFiles = listMarkdownFiles(repoRoot, specRoot);
-  return {
-    frontend: [...new Set(frontend)],
-    backend: [...new Set(backend)],
-    faces: declaredProfiles(specFiles.filter((path) => path.endsWith(".face.md")), reader, skills),
-    bundles: declaredProfiles(specFiles.filter((path) => path.endsWith(".bundle.md")), reader, skills),
-    databaseStacks: databaseStacks(stack, frameworks)
-  };
-}
-function isFramework(skill) {
-  return skill.scalar("layer") === "backend" && normalizeText(skill.section("Bindings").join(`
-`)) !== "";
-}
-function databaseStacks(stack, frameworks) {
-  const databases = new Map;
-  for (const [datastore, stackId] of readDatastores(stack).stacks) {
-    if (!frameworks.has(stackId))
-      databases.set(datastore, stackId);
-  }
-  return databases;
-}
-function declaredProfiles(paths, reader, skills) {
-  const declared = new Map;
-  for (const path of paths) {
-    const document = reader.read(path);
-    const profiles = document.metadata.profiles;
-    if (!Array.isArray(profiles) || profiles.length === 0)
-      continue;
-    const ids = selectProfileSkills(profiles.map(String), skills).map((skill) => reader.read(skill).scalar("stack"));
-    declared.set(document.scalar("id") || declaredFallbackId(path), [...new Set(ids)]);
-  }
-  return declared;
-}
-function createReader(repoRoot) {
-  return {
-    exists: (path) => statSync3(resolve8(repoRoot, path), { throwIfNoEntry: false })?.isFile() === true,
-    read: (path) => new MarkdownDocument(readFileSync5(resolve8(repoRoot, path), "utf8"))
-  };
-}
-function declaredFallbackId(path) {
-  if (path.endsWith(".bundle.md"))
-    return bundleNameId(path);
-  return typedName(path);
-}
-
 // src/solver/task-queue.ts
 class TaskQueue {
   concurrency;
@@ -3351,13 +4110,13 @@ function toDerivedUnit({ kind, path }, derivation, layerProfiles) {
     throw new PlannerError(6, `derive.ts exited ${String(exitCode)} on ${kind} ${path}`);
   }
   const contract = parseContract(derivation?.stdout ?? "");
-  const id = text(contract?.unit?.id);
+  const id = text2(contract?.unit?.id);
   if (contract === null || id === "") {
     throw new PlannerError(6, `derive.ts produced no readable contract for ${kind} ${path}`);
   }
-  const module = text(contract.unit?.module);
-  const population = text(contract.unit?.population);
-  const datastore = text(contract.unit?.datastore);
+  const module = text2(contract.unit?.module);
+  const population = text2(contract.unit?.population);
+  const datastore = text2(contract.unit?.datastore);
   const claims = Array.isArray(contract.claims) ? contract.claims : [];
   const face = faceOfUnit(kind, id, path);
   const unit = {
@@ -3370,26 +4129,26 @@ function toDerivedUnit({ kind, path }, derivation, layerProfiles) {
     datastore: datastore === "" ? null : datastore,
     profiles: profilesOf(kind, id, face, datastore, layerProfiles),
     requires: (contract.requires ?? []).map((requirement) => ({
-      kind: text(requirement.kind),
-      id: text(requirement.id),
+      kind: text2(requirement.kind),
+      id: text2(requirement.id),
       ordering: requirement.ordering !== false
     })),
     claims: claims.length
   };
-  const embeddedIn = text(contract.unit?.embedded_in);
+  const embeddedIn = text2(contract.unit?.embedded_in);
   const derived = {
     unit,
-    claims: claims.map((claim) => ({ id: text(claim.id), fingerprint: text(claim.fingerprint) })),
+    claims: claims.map((claim) => ({ id: text2(claim.id), fingerprint: text2(claim.fingerprint) })),
     ...embeddedIn === "" ? {} : { embeddedIn }
   };
-  const runRefusals = (contract.refused ?? []).filter((refusal) => runRefusalClasses.has(text(refusal.class))).map(toRefusal);
+  const runRefusals = (contract.refused ?? []).filter((refusal) => runRefusalClasses.has(text2(refusal.class))).map(toRefusal);
   if (runRefusals.length > 0)
     derived.runRefusals = runRefusals;
   return derived;
 }
 function toRefusal(refusal) {
-  const target = text(refusal.target);
-  return { code: text(refusal.class), target: target === "" ? null : target, message: text(refusal.message), remedy: text(refusal.remedy) };
+  const target = text2(refusal.target);
+  return { code: text2(refusal.class), target: target === "" ? null : target, message: text2(refusal.message), remedy: text2(refusal.remedy) };
 }
 function parseContract(stdout) {
   try {
@@ -3425,7 +4184,7 @@ function faceOfUnit(kind, id, path) {
     return /(?:^|\/)_faces\/([^/]+)\/_processes\//.exec(path)?.[1] ?? null;
   return null;
 }
-function text(value) {
+function text2(value) {
   if (typeof value === "string") {
     return value;
   }
@@ -3434,7 +4193,7 @@ function text(value) {
 
 // src/kb/scan-unit.ts
 async function scanUnit(project, command, candidate, env) {
-  const body = readFileSync6(resolve9(project, candidate.path), "utf8");
+  const body = readFileSync17(resolve15(project, candidate.path), "utf8");
   const metadata = body.startsWith(`---
 `) ? body.slice(4, body.indexOf(`
 ---`, 4)) : "";
@@ -3446,7 +4205,7 @@ async function scanUnit(project, command, candidate, env) {
       throw new Error("No derived unit");
     return { ...result.unit, referenced_by: [], lifecycle, missing: false, diagnostics: result.unit.claims === 0 ? ["Contract has no derived claims; inspect the specification before running."] : [] };
   } catch (error) {
-    const id = metadata.match(/^id:\s*["']?([^\s"']+)/m)?.[1]?.replaceAll("::", ".") ?? basename7(candidate.path, ".md");
+    const id = metadata.match(/^id:\s*["']?([^\s"']+)/m)?.[1]?.replaceAll("::", ".") ?? basename8(candidate.path, ".md");
     return { kind: candidate.kind, id, path: candidate.path, module: metadata.match(/^module:\s*(\S+)/m)?.[1] ?? null, face: null, population: null, datastore: null, profiles: [], requires: [], claims: 0, referenced_by: [], lifecycle, missing: false, diagnostics: [error instanceof Error ? error.message : String(error)] };
   }
 }
@@ -3465,14 +4224,14 @@ async function scanKb(project, env = process.env, command = deriveCommand) {
     throw new Error("Duplicate unit ids in knowledge base");
   const files = new Set;
   for (const root of new Set([kbRoot, specRoot])) {
-    for (const path of new Bun.Glob("**/*.md").scanSync({ cwd: resolve10(project, root) }))
+    for (const path of new Bun.Glob("**/*.md").scanSync({ cwd: resolve16(project, root) }))
       files.add(`${root}/${path}`);
   }
   for (const path of [...files].sort()) {
     const source = byPath.get(path);
-    const body = readFileSync7(resolve10(project, path), "utf8");
+    const body = readFileSync18(resolve16(project, path), "utf8");
     for (const link of parseLinks(body, path)) {
-      if (!existsSync(resolve10(project, link.path))) {
+      if (!existsSync4(resolve16(project, link.path))) {
         source?.diagnostics.push(`Broken link: ${link.target} names no file (${link.path}), so it names no unit.`);
         continue;
       }
@@ -3495,7 +4254,7 @@ async function scanKb(project, env = process.env, command = deriveCommand) {
     }
   }
   units.sort((left, right) => left.id.localeCompare(right.id));
-  return { schema: "inspire-factory.kb-inventory/2", project: basename8(resolve10(project)), scope: [...new Set([kbRoot, specRoot])], units };
+  return { schema: "inspire-factory.kb-inventory/2", project: basename9(resolve16(project)), scope: [...new Set([kbRoot, specRoot])], units };
 }
 
 // src/run-scan-kb.ts
@@ -3503,7 +4262,7 @@ async function runScanKb(args) {
   const project = args[0];
   if (project === undefined)
     throw new Error("Usage: scan-kb PROJECT_ROOT");
-  console.log(JSON.stringify(await scanKb(resolve11(project)), null, 2));
+  console.log(JSON.stringify(await scanKb(resolve17(project)), null, 2));
 }
 
 // src/deriver.ts
@@ -3512,7 +4271,15 @@ if (command === "derive") {
   runDerive(args);
 } else if (command === "scan-kb") {
   await runScanKb(args);
+} else if (command === "links") {
+  runLinks(args);
+} else if (command === "refusals") {
+  runRefusals(args);
+} else if (command === "remap") {
+  runRemap(args);
+} else if (command === "project") {
+  runProject(args);
 } else {
-  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT");
+  console.error("Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE] | remap reading|bound-actions|binding-candidates \u2026 | project frontier|layer-profiles|stack|wikilinks|link-problems|documents|stack-skills \u2026");
   process.exitCode = 2;
 }

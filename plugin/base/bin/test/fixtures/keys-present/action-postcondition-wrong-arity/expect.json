@@ -1,3 +1,0 @@
-{ "exit": 1,
-  "findings": [{"rule":"keys-present","severity":"error","message_substring":"OS-A6: ## Postconditions entry `Q1` — head `created` takes 1 argument"}],
-  "forbidden": [] }

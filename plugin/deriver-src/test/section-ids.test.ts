@@ -4,11 +4,15 @@ import { resolve } from 'node:path'
 
 import { sectionIds } from '@/contracts/section-ids'
 
-test("the Factory's section ids equal INSPIRE's SDD_SECTION_IDS", () => {
-  const source = readFileSync(resolve(import.meta.dir, 'fixtures/section-ids/sdd-section-ids.tsv'), 'utf8')
-  const rows = source.split('\n').filter((line) => line !== '').map((line) => {
-    const [format = '', id = '', name = '', parent = ''] = line.split('\t')
-    return { format, id, name, parent }
-  })
-  expect(sectionIds).toEqual(rows)
+const table = resolve(import.meta.dir, '../../base/bin/section-ids.tsv')
+
+test('the section ids are the rows of plugin/base/bin/section-ids.tsv', () => {
+  const lines = readFileSync(table, 'utf8').split('\n').filter((line) => line !== '')
+  expect(sectionIds.length).toBe(lines.length)
+  expect(sectionIds.map(({ format, id, name, parent }) => [format, id, name, parent].join('\t'))).toEqual(lines)
+})
+
+test('a row carries its format, id, name and parent', () => {
+  expect(sectionIds).toContainEqual({ format: 'entity', id: 'ENT4', name: 'Fields', parent: '' })
+  expect(sectionIds).toContainEqual({ format: 'screen', id: 'SCR4', name: 'Data', parent: 'Bindings' })
 })

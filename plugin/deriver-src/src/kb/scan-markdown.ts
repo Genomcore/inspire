@@ -4,6 +4,7 @@ import type { ScannedLink } from '@/interfaces/scanned-link'
 import { decodeLinkPath } from '@/kb/decode-link-path'
 
 const wikiPattern = /\[\[[^\][]+\]\]/
+const everyWiki = /\[\[[^\][]+\]\]/g
 const blankLine = /^[ \t]*\r?$/
 const emptyQuote = /^ {0,3}>[ \t>]*\r?$/
 const heading = /^ {0,3}#{1,6}([ \t]|\r?$)/
@@ -21,12 +22,15 @@ interface MarkdownToken { start: number, length: number, close: number }
 export function scanMarkdown(source: string): MarkdownScan {
   const scanner = new MarkdownScanner()
   scanner.scan(source)
-  return { links: scanner.links, code: scanner.code }
+  const read = scanner.links.filter((link) => link.form === 'wiki').length
+  return { links: scanner.links, code: scanner.code, frontmatterEnd: scanner.frontmatterEnd, wikilinksInCode: scanner.wikilinks - read }
 }
 
 class MarkdownScanner {
   readonly links: ScannedLink[] = []
   readonly code: CodeRange[] = []
+  frontmatterEnd = 0
+  wikilinks = 0
   private paragraph: Line[] = []
   private listOpened = false
   private quoteOpened = false
@@ -42,10 +46,14 @@ class MarkdownScanner {
     for (const [index, text] of texts.entries()) {
       const line = { text, number: index + 1, offset }
       offset += text.length + 1
+      this.wikilinks += text.match(everyWiki)?.length ?? 0
       if (index === 0 && isDelimiter(text)) {
         frontmatter = true
       } else if (frontmatter) {
-        if (isDelimiter(text)) frontmatter = false
+        if (isDelimiter(text)) {
+          frontmatter = false
+          this.frontmatterEnd = line.number
+        }
         else this.scanText([line])
       } else if (this.fence(text)) {
         this.flush()
@@ -54,6 +62,7 @@ class MarkdownScanner {
       } else if (this.fenceChar === '') this.addLine(line)
     }
     this.flush()
+    if (frontmatter) this.frontmatterEnd = texts.length + 1
     if (this.fenceChar !== '') this.code.push({ kind: 'fence', from: this.fenceAt, to: texts.length, text: '' })
   }
 
@@ -130,10 +139,10 @@ class MarkdownScanner {
       this.code.push({ kind: 'span', from, to: from + newlines(span.text), text: span.text })
     }
     const maskedLines = masked.split('\n')
-    for (const [index, line] of lines.entries()) this.scanLine(line.text, maskedLines[index] ?? '', line.number, line.offset)
+    for (const [index, line] of lines.entries()) this.scanLine(line.text, maskedLines[index] ?? '', line.number, line.offset, false)
   }
 
-  private scanLine(raw: string, masked: string, number: number, offset: number): void {
+  private scanLine(raw: string, masked: string, number: number, offset: number, nested: boolean): void {
     let text = raw
     let visible = masked
     let at = offset
@@ -144,13 +153,13 @@ class MarkdownScanner {
       let consumed: number
       if (wiki !== null && (markdown === null || wiki.index <= markdown.start)) {
         const inner = text.slice(wiki.index + 2, wiki.index + wiki[0].length - 2)
-        this.links.push(wikiLink(inner, number, at + wiki.index, at + wiki.index + wiki[0].length))
+        this.links.push(wikiLink(inner, number, at + wiki.index, at + wiki.index + wiki[0].length, nested))
         consumed = wiki.index + wiki[0].length
       } else if (markdown !== null) {
         const { start, length, close } = markdown
-        const link = markdownLink(visible.slice(start, start + length), close, text.slice(start, start + length), number, at + start)
+        const link = markdownLink(visible.slice(start, start + length), close, text.slice(start, start + length), number, at + start, nested)
         if (link !== null) this.links.push(link)
-        this.scanLine(text.slice(start, start + close), visible.slice(start, start + close), number, at + start)
+        this.scanLine(text.slice(start, start + close), visible.slice(start, start + close), number, at + start, true)
         consumed = start + length
       } else return
       text = text.slice(consumed)
@@ -283,7 +292,7 @@ function validTail(written: string): boolean {
   return /^"[^"]*"$/.test(rest) || /^'[^']*'$/.test(rest) || /^\([^()]*\)$/.test(rest)
 }
 
-function markdownLink(token: string, close: number, raw: string, line: number, start: number): ScannedLink | null {
+function markdownLink(token: string, close: number, raw: string, line: number, start: number, nested: boolean): ScannedLink | null {
   const embed = token.startsWith('!')
   const body = embed ? token.slice(1) : token
   const bracket = embed ? close - 1 : close
@@ -295,10 +304,10 @@ function markdownLink(token: string, close: number, raw: string, line: number, s
   if (embed && !path.endsWith('.md')) return null
   const written = (embed ? raw.slice(1) : raw).slice(1, bracket - 1)
   const text = written.replaceAll('\\|', '|')
-  return { form: embed ? 'embed' : 'md', target, text: text === '' ? target : text, written, path, inner: '', line, start, end: start + token.length }
+  return { form: embed ? 'embed' : 'md', target, text: text === '' ? target : text, written, path, inner: '', nested, line, start, end: start + token.length }
 }
 
-function wikiLink(inner: string, line: number, start: number, end: number): ScannedLink {
+function wikiLink(inner: string, line: number, start: number, end: number, nested: boolean): ScannedLink {
   const pipe = inner.indexOf('|')
   let target = inner
   let text = inner
@@ -307,5 +316,5 @@ function wikiLink(inner: string, line: number, start: number, end: number): Scan
     text = inner.slice(pipe + 1)
   }
   if (target === '') target = inner
-  return { form: 'wiki', target, text: text === '' ? target : text, written: inner, path: '', inner, line, start, end }
+  return { form: 'wiki', target, text: text === '' ? target : text, written: inner, path: '', inner, nested, line, start, end }
 }
