@@ -39,7 +39,8 @@ repo is both its source and its own marketplace.
     to the concept layout under `inspire_kb/01_spec/`, then, in a second run after
     the moves are committed, converts every `[[wikilink]]` to a relative Markdown
     link, once and on purpose; the engines are `plugin/scripts/migrate-kb.sh` and
-    `plugin/scripts/migrate-links.sh`, and they alone read wikilinks). An update
+    `plugin/scripts/migrate-links.sh`, and they alone convert wikilinks; the second takes
+    the place of every link from the deriver and needs Bun). An update
     never moves the KB and changes no link: a layered KB gets a warning pointing at
     `/inspire:migrate`, and no `01_spec/`; a KB that holds wikilinks gets their count
     and the same pointer. `/inspire:visor` serves the project's `inspire_kb/` as a
@@ -65,7 +66,8 @@ repo is both its source and its own marketplace.
     `inspire_kb/` (strictly additive in *both* init and update — a path already on
     disk is never replaced, only missing skeleton files are added, because the KB is
     product content INSPIRE never owns), seeding the design system, seeding a
-    provisional root `CLAUDE.md` + a `.gitignore` block, creating the product roots,
+    provisional root `CLAUDE.md`, a `.gitignore` block and a `.prettierignore` block
+    (`.inspire/`, kept out of a format run from the root), creating the product roots,
     warning when `.gitignore` excludes a payload class root or a shipped file, the marker-based
     `settings.json` merge (which also retires the unmarked pre-0.3 hook entries),
     and writing `.inspire.lock`. The lock is **provenance only** —
@@ -181,16 +183,26 @@ repo is both its source and its own marketplace.
       `links-resolve.sh` checks that every link in a Markdown file under the KB names
       a file or directory that exists, and reports each wikilink with
       `/inspire:migrate`; every validator reads links through `sdd_links` in `_lib.sh`,
-      the reader [the link-syntax corpus](plugin/test/fixtures/link-syntax/README.md)
-      holds the spec and the Factory to. `trust.sh` is here as a
+      which asks the deriver (`deriver.js links`): the deriver's scanner is the one
+      reader of the link syntax, held to
+      [the link-syntax corpus](plugin/test/fixtures/link-syntax/README.md), so a script
+      that reads a link needs Bun and says so. The section ids are one file,
+      `section-ids.tsv`, which `_lib.sh` reads and the deriver includes when it is built. `trust.sh` is here as a
       **tool, not a review rule** — all of artifact trust's mechanics (hashing, both
       stamp blocks, the report), outside `review.sh`'s rule list, never a gate; see
       [docs/adr/adr-artifact-trust.md](docs/adr/adr-artifact-trust.md).
       The derived contract INSPIRE Factory builds every unit from is specified in
       [base/skills/_references/derived-contract.md](plugin/base/skills/_references/derived-contract.md).
       `derive.sh` derives it for one unit (`derive.sh <kind> <id>`): it runs `deriver.js`,
-      the deriver built into one file, on Bun, and is a **tool, not a review rule**. Bun
-      is needed for it alone. INSPIRE Factory bundles the same file from the release.
+      the deriver built into one file, on Bun, and is a **tool, not a review rule**. The review
+      rule `derive-refusals.sh` runs the same deriver over every unit in scope and reports each
+      refusal, an error on a unit at `accepted` or `stable`; the deriver is the one
+      implementation of the `OS-E*`, `OS-A*`, `OS-X*` and `DR-*` classes, and no other rule
+      reports one. INSPIRE Factory bundles the same file from the release.
+      Two files there are not rules but scripts the project's own lint runs from
+      `.inspire/bin/` (`check-schema-names.mjs`, `oxlint-escape-hatches.mjs`): a stack
+      skill gates them by that path, so no project copies them into its source, where its
+      formatter would check them and no update would reach them.
       `conventions.sh`, a **tool, not a review rule**, prints the project's
       effective wire conventions: each `stack.md` `## Wire conventions` answer, or the
       catalogue default, then the catalogue's `## Wire shape` (`--json`; `--check`
@@ -308,8 +320,8 @@ plugin installed:
 It materializes `plugin/base/{skills,agents,bin,hooks,visor,kb,templates}` into the
 project (`.claude/skills/`, `.claude/agents/`, `.inspire/bin/`,
 `.claude/inspire/hooks/`, `.inspire/visor/`, `inspire_kb/`, plus
-the seeded `CLAUDE.md`/`.gitignore`/product roots), makes the scripts executable,
-marker-merges the hooks into `.claude/settings.json`, seeds
+the seeded `CLAUDE.md`/`.gitignore`/`.prettierignore`/product roots), makes the
+scripts executable, marker-merges the hooks into `.claude/settings.json`, seeds
 `01_spec/_design-system/design-system.md` from `theme.md` beside it (and
 `design-system.tokens.json` from `theme.tokens.json`), and writes
 `.inspire.lock`. It never deletes or rewrites unrelated content, and it is safe to

@@ -1,3 +1,0 @@
-{ "exit": 1,
-  "findings": [{"rule":"constraints-mechanics","severity":"error","message_substring":"OS-A7: `email` Constraints carries `nonnull`"}],
-  "forbidden": [] }

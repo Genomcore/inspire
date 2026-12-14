@@ -273,17 +273,15 @@ plan at all; ordering on both directions would be a cycle. See
 
 **What review blocks on.** The catalogue splits in two, and
 [`keyed-heads.md`](../../_references/keyed-heads.md) § "Severity — two tiers"
-states it once for both object kinds. What a *keyed entry says* — an
-out-of-vocabulary word, a wrong arity, a duplicate key, a misplaced
-`Constraints:` line, an unresolvable referent — ramps with the artifact's own
-lifecycle: warning at `draft`, **error at `accepted` and `stable`**, at pre-commit,
-at pre-PR and at `promote` alike. Whether the *keyed shape is there at all* —
-no `Constraints:` line on `id` (`OS-E1`), prose or unkeyed `## Invariants`
-(`OS-E3`) — is a **flat warning at every lifecycle in 0.9**, because those are
-the shapes an upgrade inherits — 0.8.0 shipped without these classes, so that is
-every entity written to date — and a vault that upgrades cleanly may not go red
-on every entity it already had. `derive` refuses an old-shape entity regardless,
-and the presence classes ramp in the release after 0.9.
+states it once for both object kinds. The deriver checks every keyed entry, and the
+review reports what it refuses (`derive-refusals`). What a *keyed entry says* —
+an out-of-vocabulary word, a wrong arity, a duplicate key, a misplaced
+`Constraints:` line, an unresolvable referent — and whether the *keyed shape is
+there at all* — no `Constraints:` line on `id` (`OS-E1`), prose or unkeyed
+`## Invariants` (`OS-E3`) — are graded alike: warning at `draft`, **error at
+`accepted` and `stable`**, at pre-commit, at pre-PR and at `promote` alike. An
+`accepted` entity is one INSPIRE Factory builds, and it refuses each of these
+before a run.
 
 ## Entity lifecycle (symmetric with actions)
 

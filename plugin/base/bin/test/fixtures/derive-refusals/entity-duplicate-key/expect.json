@@ -1,0 +1,10 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "derive-refusals",
+      "severity": "error",
+      "message_substring": "OS-E6: ## Invariants reuses key `I1`"
+    }
+  ]
+}

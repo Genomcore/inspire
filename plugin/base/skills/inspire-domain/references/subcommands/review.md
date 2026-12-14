@@ -41,32 +41,21 @@ The gate composes rule families across three severity tiers, plus the style chec
 
 | Rule | What it catches |
 |---|---|
-| `keys-present` | An entry that cannot be named: prose invariants instead of keyed `I{n}`; an unkeyed `## Behavior` or `## Main flow` step; an absent or empty `## Preconditions` / `## Postconditions`; a head outside its closed vocabulary; a key used twice. Finding messages carry the old-shape class id (`OS-A1`, `OS-E3`, …) from [`keyed-heads.md`](../../../_references/keyed-heads.md) |
-| `constraints-mechanics` | A `Constraints:` line that is malformed, carries a word outside the closed V1 vocabulary, uses one at the wrong arity, or sits somewhere other than its H3's first content line (`OS-E8` — the line is read and checked wherever it sits, so only its placement is the finding); an entity whose `id` carries no Constraints line (the pre-keying marker) or no `id` row at all; a `### {field}` sub-section whose field is no row of `## Fields` (`OS-E9`); `nonnull` on an input line, where the `Required` column already owns required-ness |
-| `head-referents` | A head naming something that is not there: a written `unique` field with no matching `unique(...)` error head; an invariant head naming a field absent from `## Fields`; a `P`/`Q` head naming an untouched entity; `returns(...)` naming a missing output; an unresolvable `references(...)` |
+| `derive-refusals` | Everything the deriver refuses the unit on, with the class and the remedy: prose invariants instead of keyed `I{n}`; an unkeyed `## Behavior` step; an absent or empty `## Preconditions` / `## Postconditions`; a head outside its closed vocabulary; a key used twice; a malformed or misplaced `Constraints:` line; a head naming a field, an entity or an output that is not there; a written `unique` field with no matching `unique(...)` error head. It is what INSPIRE Factory refuses before a run. |
 | `field-coverage` | Entity Fields row declared but no action touches the field |
 | `type-cells` | A Type cell in entity `## Fields` or action `## Inputs` / `## Outputs` / `## Entities` that is empty, a rejected alias (`int`), a type in neither the universal vocabulary nor `00_bootstrap/semantic-types.md` (a `list<T>` whose element is, included), or a project type with no universal base; a `record` outside Inputs and Outputs; a row under a `list<…>` of scalars, or a record with no row under it. A nested-row shape written before `list<record>` and `record` (rows under `json` or another type, a dotted row with no parent, `x[]`, a dotted entity field) is a flat warning naming the type or row to use |
 | `rationale-link` | Entity `## Rationale` (or action `## Purpose` ∪ `## Behavior`) has no link back-source |
 | `links-resolve` | A wikilink in body, or a Markdown link whose path names no file |
 
-`constraints-mechanics` also emits the one **permanent** flat-warning finding in
+`constraints-mechanics` emits the one **permanent** flat-warning finding in
 this family, `W-1`: a constraint still narrated in a `Notes` or `Description`
 cell after its machine-readable form moved to a `Constraints:` line. It scans
 those table cells only, never per-field H3 prose. It never ramps and never
 blocks — recognising a constraint word inside prose is a heuristic, and a
 heuristic does not get to fail a gate.
 
-**Five classes in the three keyed-head rules do not ramp in 0.9** and sit
-outside the table above: `OS-A1` (no `B{n}` on the first `## Behavior` step),
-`OS-A3` / `OS-A4` (no `## Preconditions` / `## Postconditions`), `OS-E1` (no
-`Constraints:` line on `id`) and `OS-E3` (prose or unkeyed `## Invariants`).
-These are the *presence* classes — the shape an upgrade inherits, indistinguishable
-from a new artifact someone forgot to key — so they are **warnings at every
-lifecycle state**, at pre-commit, pre-PR and `promote` alike, and their messages
-end `— derive refuses old-shape artifacts`. 0.8.0 shipped without these classes,
-so the inherited shape is what every existing vault holds, not an older tail of
-one. Everything else these rules report ramps exactly as the table says. The five
-ramp too, in the release after 0.9.
+`keys-present` reports the keyed sections of a use-case file (`OS-F1`–`OS-F4`),
+always as warnings: a use-case file is not a unit, so nothing derives it.
 
 **Style — the mechanical subset of the writing contract:**
 

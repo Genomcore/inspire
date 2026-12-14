@@ -100,8 +100,9 @@ Each linter spells these differently, and a stack skill names the rules it uses:
 | stale directive is an error | `eslint-comments/no-unused-disable` | `reportUnusedDisableDirectives` |
 
 oxlint has no counterpart to `eslint-plugin-eslint-comments`, so the three rules it lacks
-are a JS plugin the TypeScript profile ships
-([`oxlint-escape-hatches.mjs`](../inspire-code-typescript/references/oxlint-escape-hatches.mjs)).
+are a JS plugin INSPIRE installs as `.inspire/bin/oxlint-escape-hatches.mjs`, which the
+config loads from there ([inspire-code-typescript](../inspire-code-typescript/SKILL.md)
+§ Escape-hatch plugin).
 Under oxlint, a directive that disables the plugin's own rules gets past them: a bare
 file-wide disable switches them off with everything else. That gap is known, it is
 visible in the diff, and only a check outside the linter closes it.

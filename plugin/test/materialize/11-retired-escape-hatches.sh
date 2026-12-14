@@ -37,22 +37,46 @@ mkdir -p "$proj/source"
 printf '%s\n' '{ "rules": { "typescript/no-explicit-any": "error" } }' > "$proj/source/.oxlintrc.json"
 
 dry="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$proj" --dry-run 2>/dev/null)"
-check "a dry run warns that the oxlint config lacks the escape-hatch rules" \
-  "printf '%s' \"\$dry\" | jq -r '.warnings[]' | grep >/dev/null '^source/.oxlintrc.json lacks the escape-hatch rules'"
+check "a dry run warns that the oxlint config lacks the escape-hatch plugin" \
+  "printf '%s' \"\$dry\" | jq -r '.warnings[]' | grep >/dev/null '^source/.oxlintrc.json lacks the escape-hatch plugin'"
 
 out="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$proj" 2>/dev/null)"
-check "the update warns that the oxlint config lacks the escape-hatch rules" \
-  "printf '%s' \"\$out\" | jq -r '.warnings[]' | grep >/dev/null '^source/.oxlintrc.json lacks the escape-hatch rules'"
+check "the update warns that the oxlint config lacks the escape-hatch plugin" \
+  "printf '%s' \"\$out\" | jq -r '.warnings[]' | grep >/dev/null '^source/.oxlintrc.json lacks the escape-hatch plugin'"
 check "the warning names the pre-PR hook" \
-  "printf '%s' \"\$out\" | jq -r '.warnings[]' | grep 'lacks the escape-hatch rules' | grep >/dev/null 'pre-PR hook'"
+  "printf '%s' \"\$out\" | jq -r '.warnings[]' | grep 'lacks the escape-hatch plugin' | grep >/dev/null 'pre-PR hook'"
+check "the warning gives the plugin's path from the config" \
+  "printf '%s' \"\$out\" | jq -r '.warnings[]' | grep 'lacks the escape-hatch plugin' | grep -F >/dev/null '\"../.inspire/bin/oxlint-escape-hatches.mjs\" in jsPlugins'"
+check "the update installs the plugin in .inspire/bin" \
+  "cmp -s '$PLUGIN_ROOT/base/bin/oxlint-escape-hatches.mjs' '$proj/.inspire/bin/oxlint-escape-hatches.mjs'"
 
 printf '%s\n' '{ "jsPlugins": ["./oxlint-escape-hatches.mjs"], "rules": {
   "escape-hatches/require-reason": "error",
   "escape-hatches/no-restricted-disable": ["error", ["typescript/no-explicit-any"]],
   "escape-hatches/no-double-cast": "error" } }' > "$proj/source/.oxlintrc.json"
+copied="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$proj" 2>/dev/null)"
+check "a config that loads a copy in the package still warns" \
+  "printf '%s' \"\$copied\" | jq -r '.warnings[]' | grep >/dev/null '^source/.oxlintrc.json lacks the escape-hatch plugin'"
+check "the warning says to delete the copy" \
+  "printf '%s' \"\$copied\" | jq -r '.warnings[]' | grep 'lacks the escape-hatch plugin' | grep >/dev/null 'take it out of jsPlugins and delete it'"
+eq "a config warns once, whatever it lacks" \
+  "$(printf '%s' "$copied" | jq -r '.warnings[]' | grep -c '^source/.oxlintrc.json lacks the escape-hatch plugin')" 1
+
+printf '%s\n' '{ "jsPlugins": ["../.inspire/bin/oxlint-escape-hatches.mjs"], "rules": {
+  "escape-hatches/require-reason": "error",
+  "escape-hatches/no-restricted-disable": ["error", ["typescript/no-explicit-any"]],
+  "escape-hatches/no-double-cast": "error" } }' > "$proj/source/.oxlintrc.json"
 installed="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$proj" 2>/dev/null)"
-check "no warning once the three rules are in the oxlint config" \
+check "no warning once the config loads the plugin from .inspire/bin with its three rules" \
   "! printf '%s' \"\$installed\" | jq -r '.warnings[]' | grep >/dev/null 'escape-hatch'"
+
+# At the project root the entry starts with ./: oxlint reads ".inspire/bin/…" as a package
+# name and fails to load it, so a warning without ./ would break the lint it fixes.
+yq --front-matter=process -i '.source_root = "."' "$proj/inspire_kb/00_bootstrap/stack.md"
+printf '%s\n' '{ "rules": {} }' > "$proj/.oxlintrc.json"
+rooted="$("$SCRIPT" --mode update --plugin-root "$PLUGIN_ROOT" --project-root "$proj" --dry-run 2>/dev/null)"
+check "a config at the project root is told to list the plugin by ./.inspire/bin" \
+  "printf '%s' \"\$rooted\" | jq -r '.warnings[]' | grep '^\(\./\)\{0,1\}\.oxlintrc.json lacks the escape-hatch plugin' | grep -F >/dev/null '\"./.inspire/bin/oxlint-escape-hatches.mjs\" in jsPlugins'"
 
 fixture_cleanup "$work"
 summary
