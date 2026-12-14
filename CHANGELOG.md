@@ -9,6 +9,56 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.31.0 — 2026-12-14
+
+Upgrade with `/inspire:update`. Nothing else is needed: every new wire rule has a
+default that applies until the project records another answer. Run
+`.inspire/bin/conventions.sh --check` to list the three new *Project policy* decisions
+your `stack.md` does not record yet, and add a row to its `## Wire conventions` table
+for any answer you want to differ from the default. If you edited
+`inspire-code-nestjs` or `inspire-code-react`, the update asks about each edited file:
+keep your project lines, such as `**Guard owner:**`, when you merge.
+
+### Added
+
+- **The REST wire has a default shape.** `_references/conventions/rest.md` gains
+  `## Wire shape — defaults`: the problem+json members and the `code` each error
+  carries, `errors[{field, rule}]` on a validation failure, the status each kind of
+  head maps to, the success status of a project verb by its effect (`create` or
+  `append` 201, `delete` 204, otherwise 200), cursor paging (`cursor`, `limit` 1–100,
+  `{items, next_cursor}`) and offset paging, JSON members named as the KB writes them,
+  explicit `null` and its meaning on an edit, and the id in the path. Three decisions
+  join `## Project policy`: *Wire member naming*, *Malformed path id* and *Body
+  reference to a missing entity*. INSPIRE Factory builds from these instead of asking
+  the operator the same question in every unit.
+- **`.inspire/bin/conventions.sh` prints the project's effective wire conventions**:
+  each decision of the catalogue with the answer `stack.md` records, or the default,
+  then the wire shape. `--json` gives the same as JSON; `--check` exits 1 and lists a
+  decision `stack.md` leaves out or a row no decision matches. It is a tool, not a
+  review rule: it writes nothing, and no hook runs it.
+- **`inspire-code-nestjs` fills in what it left to the project**: the default audit
+  sink, `AuditLogger` in `src/common/audit/`, and its event (the action id, the entity
+  id and the names of the written fields, never a value); a write to another module's
+  entity goes through that module's exported service, with the caller's
+  `EntityManager` as its last parameter; a rule is asserted where it is held; and a
+  `## Processes` seed for scheduled triggers (`@nestjs/schedule`, the trigger's time
+  zone, tested through `SchedulerRegistry`). Column rendering moves to
+  `references/persistence.md`, read by the unit of an entity.
+- **`inspire-code-react` names where the design system's code lives**: the catalog
+  package `{source_root}/packages/ui`, and a `{Name}Pattern` component with one
+  `ReactNode` prop per region and a `data-region` marker on each.
+
+### Fixed
+
+- **`inspire-code-nestjs` routes `PATCH /{module}/{entities}/{id}` to `edit`**, the
+  verb the KB uses, instead of `update`. The actions that select that row move their
+  binding fingerprints, so INSPIRE Factory's next run rebuilds their routes.
+- **An entity field's `enum`, `min`, `max`, `len` and `pattern` derive a `store`
+  claim**, as `keyed-heads.md` § Oracles says; the deriver gave a `test` oracle to some
+  of them. An action input's constraints stay `test` claims.
+- **An `unchanged(X)`, `exists(X)` or `references(X)` head orders the build after
+  entity X**, so the unit that asserts it is no longer built before the table it reads.
+
 ## 0.30.0 — 2026-12-09
 
 Upgrade with `/inspire:update`. Nothing else is needed to keep working. To derive a unit's
