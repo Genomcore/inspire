@@ -6,19 +6,14 @@ import { deriveEntries } from '@/contracts/derive-entries'
 import type { DerivationContext } from '@/contracts/derivation-context'
 import { linkId } from '@/contracts/link-id'
 import { readTouchedFields } from '@/contracts/read-touched-fields'
-import { requireNamedEntities } from '@/contracts/require-named-entities'
+import { requiredIds, requireNamedEntities } from '@/contracts/require-named-entities'
 import { resolveEntityDatastore } from '@/contracts/resolve-entity-datastore'
 import { resolveEntityEmbedding } from '@/contracts/resolve-entity-embedding'
 import { validateDomain } from '@/contracts/validate-domain'
 
 export function deriveDomain(context: DerivationContext): Record<string, unknown> {
   const { document: doc, unit } = context
-  const requires = doc.metadata.requires
-  if (Array.isArray(requires)) {
-    for (const dependency of requires) {
-      if (typeof dependency === 'string' && dependency) context.require('action', linkId(context, unit.path, dependency).replaceAll('::', '.'))
-    }
-  }
+  for (const id of requiredIds(context, unit.path, doc.metadata.requires)) context.require('action', id)
   const embedding = unit.kind === 'entity' ? deriveEntityEmbedding(context) : undefined
   const datastore = unit.kind === 'entity' && embedding?.status === 'none' ? deriveEntityDatastore(context) : undefined
   validateDomain(context, doc, unit.kind, unit.path)

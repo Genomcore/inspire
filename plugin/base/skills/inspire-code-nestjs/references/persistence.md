@@ -1,8 +1,7 @@
 # NestJS table rendering
 
 > **Seed.** Part of `## Persistence` in [`SKILL.md`](../SKILL.md): code MUST follow it
-> exactly as written, and the project MAY edit it. The unit of an entity reads it
-> before it writes the migration that creates or changes the entity's table.
+> exactly as written, and the project MAY edit it.
 
 - **Embedded entity → one column of its parent's table.** An entity with
   `embedded_in:` gets no table: its rows are one `jsonb` column on the parent's table,

@@ -17,7 +17,7 @@ column, once, for every action in the project.
 | Absent credential | `401` | |
 | Invalid or expired credential | `401` — **project policy** may split expired out | An expired token is a different remedy (refresh) than a forged one (re-authenticate). |
 | Authenticated, but the action is not permitted | `403` | The RBAC denial. |
-| Authenticated, permitted, but the target does not exist | `404` | The target is the entity the path `{id}` names. An `{id}` that does not parse as its type is a validation failure. |
+| Authenticated, permitted, but the target does not exist | `404` | The target is the entity the path `{id}` names. An `{id}` that does not parse as its type takes the *Malformed path id* answer. |
 | An entity a body input references does not exist | validation status — **project policy** | The body names the field. See policy table. |
 | Target exists but the caller may not know that | `403` or `404` — **project policy** | The existence-leak decision. See policy table. |
 | Uniqueness / natural-key collision on create | `409` | |
@@ -109,8 +109,9 @@ per failing input, ordered by `field`.
   indexes (`results[0].sample_id`).
 - `rule` is the KB constraint word the value broke — `required`, `type`, `enum`,
   `len`, `min`, `max`, `pattern`, … — never a validation library's message text.
-- A path `{id}` that does not parse as its type fails on that input with rule
-  `type`; the store is never queried with it.
+- A path `{id}` that does not parse as its type takes the *Malformed path id* answer;
+  under the validation status it fails on that input with rule `type`. The store is
+  never queried with it.
 - Checks run in order: credential, permission, the inputs' own constraints, then the
   action's steps.
 
@@ -129,9 +130,9 @@ body is `{ "items": [...], "total": <integer> }`.
 
 **JSON**
 
-- A field's wire name is its KB name as written — request, response and query
-  parameters alike, with no casing transform. The convention's own members
-  (`next_cursor`, `errors`) follow the same naming answer.
+- A field's wire name follows *Wire member naming* — by default its KB name as
+  written, in request, response and query parameters alike. The convention's own
+  members (`next_cursor`, `errors`) follow the same answer.
 - An optional field with no value is `null` in a response, never omitted.
 - A timestamp is ISO 8601 UTC ending in `Z`; a date is `YYYY-MM-DD`; a decimal is a
   string only where its semantic type says so.
@@ -139,8 +140,7 @@ body is `{ "items": [...], "total": <integer> }`.
 - On `edit`, an absent field means unchanged, `null` clears a nullable one, and `null`
   on any other field is a validation failure with rule `nonnull`.
 
-**Routes** — the method and path are the stack skill's binding table; this file
-does not repeat them. The entity's identifier travels in the path as `{id}`. Every
+**Routes** — the method and path are the stack skill's binding table. The entity's identifier travels in the path as `{id}`. Every
 other input travels in the body, or in the query string on a `GET` — a reference to
 another entity (`sample_id`) included.
 
@@ -154,7 +154,7 @@ every time is the defect.
 - **Auth, wherever the action is authenticated**: no credential → `401`; valid
   credential without the permission → `403`. Both, not one.
 - **`get` / `edit` / `delete` on an unknown id** → `404`; on an id that does not
-  parse → the validation status, naming that input.
+  parse → the *Malformed path id* answer.
 - **`list` with no matches** → `200` with empty `items` and `next_cursor` `null`
   (`total` `0` under offset+limit).
 - **Required-field omission** → the validation status, with the field named.

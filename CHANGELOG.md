@@ -22,15 +22,11 @@ keep your project lines, such as `**Guard owner:**`, when you merge.
 ### Added
 
 - **The REST wire has a default shape.** `_references/conventions/rest.md` gains
-  `## Wire shape — defaults`: the problem+json members and the `code` each error
-  carries, `errors[{field, rule}]` on a validation failure, the status each kind of
-  head maps to, the success status of a project verb by its effect (`create` or
-  `append` 201, `delete` 204, otherwise 200), cursor paging (`cursor`, `limit` 1–100,
-  `{items, next_cursor}`) and offset paging, JSON members named as the KB writes them,
-  explicit `null` and its meaning on an edit, and the id in the path. Three decisions
-  join `## Project policy`: *Wire member naming*, *Malformed path id* and *Body
-  reference to a missing entity*. INSPIRE Factory builds from these instead of asking
-  the operator the same question in every unit.
+  `## Wire shape — defaults`: the error body and its `code`, validation errors, the
+  status of each error head and of a project verb, paging, JSON naming and `null`, and
+  where inputs travel. Three decisions join `## Project policy`: *Wire member naming*,
+  *Malformed path id* and *Body reference to a missing entity*. INSPIRE Factory builds
+  from these instead of asking the operator the same question in every unit.
 - **`.inspire/bin/conventions.sh` prints the project's effective wire conventions**:
   each decision of the catalogue with the answer `stack.md` records, or the default,
   then the wire shape. `--json` gives the same as JSON; `--check` exits 1 and lists a

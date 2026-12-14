@@ -21,8 +21,7 @@ methods ([`derived-contract.md`](../../_references/derived-contract.md) § Claim
   input is. The command MUST NOT open a transaction: the action's service opens its
   own ([`SKILL.md`](../SKILL.md) § Persistence).
 - **Output.** The command MUST print the action's outputs to stdout as one line of
-  JSON ending in `\n`, with field names as the project's wire convention writes body
-  fields (as written in the KB unless `stack.md` says otherwise).
+  JSON ending in `\n`, with field names as the *Wire member naming* answer writes them.
 - **Usage error.** An unknown command, an unknown option, a missing required option or
   an option with no value MUST print `usage_error: {message}` and the command's usage
   to stderr, and exit with code 2. No service is called.

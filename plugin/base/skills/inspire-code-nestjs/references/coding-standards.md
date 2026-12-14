@@ -38,9 +38,8 @@ instead of writing one.
   record** — e.g. sending an email/notification: emit on delivery and on failure
   under the same event name, so the intent stays traceable. This is the exception,
   not the rule.
-- **Layer:** the service of the action — never the controller or the repository. (A
-  guard may emit one for a security-relevant rejection, e.g. a failed signature
-  check.)
+- **A guard** may also emit one for a security-relevant rejection, e.g. a failed
+  signature check.
 - **A KB entity that records changes is domain data, not this sink.** A table such as
   a `status_change` trail is written because its spec says so, and the audit event is
   emitted besides it — unless `stack.md` § Conventions names that entity as the sink.

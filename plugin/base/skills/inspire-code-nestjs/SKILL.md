@@ -189,13 +189,11 @@ owns the entity, never to the shared client's config.
 - **Helpers and standalone logic** whose branches the e2e suite does not deliberately
   carry get their own colocated unit spec — nothing ships with untested branches merely
   because it is small.
-- **A rule is asserted where it is held.** A field constraint (`unique`, `nonnull`,
-  `enum`, `len`, `min`, `max`, `pattern`, `references`) is held by the schema and
-  asserted against it: the repository's e2e suite writes a row past the DTO and expects
+- **A rule is asserted where it is held**, by its claim's `oracle`. A `store` claim is
+  held by the schema: the repository's e2e suite writes a row past the DTO and expects
   the store to reject it (§ Persistence). A prose invariant is held in the service and
-  asserted through an action that could break it: that action's tests drive it to the
-  breaking input and expect the refusal. A process step that only logs is asserted by
-  its side effects, or by their absence; a log line is never asserted.
+  asserted through the actions that could break it. A process step that only logs is
+  asserted by its side effects, or by their absence; a log line is never asserted.
 - GIVEN/WHEN/THEN; use test-data builders so each test sets only the significant
   fields. Assert full response bodies and full persisted documents, built from the
   domain entity — never compared against the value under test. The fine-grained
@@ -217,7 +215,7 @@ owns the entity, never to the shared client's config.
   | HTTP repository | colocated unit spec (parsing/mapping) |
   | helper / pure logic | colocated unit spec, unless an e2e deliberately carries it — name which |
   | prose invariant | the tests of each action that could break it (property-based where it fits) |
-  | field constraint | the repository e2e suite, writing past the DTO |
+  | `store` claim | the repository e2e suite, writing past the DTO |
 
 - **The two levels together are the change detector.** Held jointly, these conventions
   leave no unowned branch — coverage tends to 100% without anyone chasing the number —

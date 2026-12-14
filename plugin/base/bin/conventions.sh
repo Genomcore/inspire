@@ -51,16 +51,15 @@ sdd_require_tools || exit 127
 T="$(mktemp -d -t sdd-conventions.XXXXXX)"
 trap 'rm -rf "$T"' EXIT
 
-# conv_rows <file> <heading> — the body rows of the first table in the `## <heading>…`
-# section, one line each, cells trimmed and joined by tabs. `\|` stays a pipe.
+POLICY="Project policy — asked once, recorded in stack.md"
+SHAPE="Wire shape — defaults"
+
+# conv_rows <file> <heading> — the body rows of the first table in `## <heading>`, one
+# line each, cells trimmed and joined by tabs. `\|` stays a pipe.
 conv_rows() {
-  awk -v h="## $2" '
-    /^[ \t]*```/ { fence = !fence }
-    !fence && /^##? / { on = (index($0, h) == 1); n = 0; done = 0; next }
-    !on || done { next }
+  sdd_body_section "$1" "$2" | awk '
     /^[ \t]*\|/ {
-      n++
-      if (n == 1 || $0 ~ /^[ \t]*\|[ \t:|-]+$/) next
+      if (++n == 1 || $0 ~ /^[ \t]*\|[ \t:|-]+$/) next
       line = $0
       gsub(/\\\|/, "\001", line)
       sub(/^[ \t]*\|/, "", line); sub(/\|[ \t]*$/, "", line)
@@ -72,20 +71,14 @@ conv_rows() {
       print out
       next
     }
-    n > 0 { done = 1 }
-  ' "$1"
+    n > 0 { exit }
+  '
 }
 
-# conv_section <file> <heading> — the `## <heading>…` section as written, heading
-# first, without the blank lines that end it.
-conv_section() {
-  awk -v h="## $2" '
-    /^[ \t]*```/ { fence = !fence }
-    !fence && /^##? / { if (on) exit; on = (index($0, h) == 1); if (on) { print; body = 1 }; next }
-    !on { next }
-    /^[ \t]*$/ { if (body) blank++; next }
-    { for (; blank > 0; blank--) print ""; body = 1; print }
-  ' "$1"
+# conv_shape <file> — the `## Wire shape — defaults` body, without the blank lines
+# around it.
+conv_shape() {
+  sdd_body_section "$1" "$SHAPE" | awk '/[^ \t]/ { for (; blank > 0; blank--) print ""; on = 1; print; next } on { blank++ }'
 }
 
 # The key two decisions match on.
@@ -103,24 +96,23 @@ for id in $IDS; do
     echo "$STACK: wire convention \`$id\` has no catalogue file ($file)" >> "$T/problems"
     continue
   fi
-  conv_rows "$file" "Project policy" > "$T/$id.policy"
-  cat "$T/$id.policy" >> "$T/policy.tsv"
-  conv_section "$file" "Wire shape" > "$T/$id.shape"
-  # decision · answer · source, and a fourth column `missing` when stack.md has no row
-  # or leaves its answer empty.
-  awk -F'\t' "$NORM"'
+  conv_rows "$file" "$POLICY" | tee -a "$T/policy.tsv" > "$T/$id.policy"
+  conv_shape "$file" > "$T/$id.shape"
+  # decision · answer · source; a decision stack.md has no answer for is a problem.
+  awk -F'\t' -v s="$STACK" -v id="$id" -v prob="$T/problems" "$NORM"'
     FILENAME == ARGV[1] { if ($2 != "" && !(norm($1) in ans)) ans[norm($1)] = $2; next }
     {
       k = norm($1)
-      if (!(k in ans)) { print $1 "\t" $3 "\tdefault\tmissing"; next }
+      if (!(k in ans)) {
+        print $1 "\t" $3 "\tdefault"
+        print s ": decision \"" $1 "\" of `" id "` is not in the Wire conventions table — record it, as \"not decided yet\" if it is open" >> prob
+        next
+      }
       a = ans[k]; u = a; gsub(/[`*_]/, "", u); gsub(/^[ \t]+/, "", u)
       if (index(tolower(u), "not decided yet") == 1) print $1 "\t" $3 "\tdefault"
       else print $1 "\t" a "\tproject"
     }
   ' "$T/stack.tsv" "$T/$id.policy" > "$T/$id.rows"
-  awk -F'\t' -v s="$STACK" -v id="$id" '
-    $4 == "missing" { print s ": decision \"" $1 "\" of `" id "` is not in the Wire conventions table — record it, as \"not decided yet\" if it is open" }
-  ' "$T/$id.rows" >> "$T/problems"
   echo "$id" >> "$T/found"
 done
 
@@ -147,7 +139,7 @@ case "$MODE" in
         id: $id,
         decisions: [$rows | split("\n")[] | select(length > 0) | split("\t")
                     | {decision: .[0], answer: .[1], source: .[2]}],
-        wire_shape: ($shape | sub("^[^\n]*\n?"; "") | sub("^\n+"; "") | sub("\n+$"; "") | if . == "" then null else . end)
+        wire_shape: ($shape | sub("\n+$"; "") | if . == "" then null else . end)
       }'
     done | jq -s '{conventions: .}'
     ;;
@@ -159,7 +151,7 @@ case "$MODE" in
       echo "|---|---|"
       awk -F'\t' '{ d = $1; a = $2; gsub(/\|/, "\\|", d); gsub(/\|/, "\\|", a)
         if ($3 == "default") a = a " (default — not decided yet)"; print "| " d " | " a " |" }' "$T/$id.rows"
-      if [ -s "$T/$id.shape" ]; then echo; cat "$T/$id.shape"; fi
+      if [ -s "$T/$id.shape" ]; then printf '\n## %s\n\n' "$SHAPE"; cat "$T/$id.shape"; fi
       echo
     done
     [ -s "$T/problems" ] && sed 's/^/conventions.sh: /' "$T/problems" >&2

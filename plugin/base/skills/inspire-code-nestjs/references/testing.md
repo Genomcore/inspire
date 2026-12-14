@@ -336,6 +336,5 @@ These rules are as binding as the ones in [`SKILL.md`](../SKILL.md).
   correctness one, and the config keeps the choice that is safe everywhere: a developer's
   machine, and an INSPIRE Factory that caps each unit's CPUs. Running files side by side
   is the factory's e2e check's choice: `/inspire-config` adds `--fileParallelism` and a
-  worker count to it when the Factory and the unit's memory allow, and four workers ran a
-  genomics-suite e2e suite of 279 files in about 120 s, against 425 s one at a time. Never
+  worker count to it when the Factory and the unit's memory allow. Never
   change the config to run files in parallel.

@@ -47,6 +47,8 @@ stack(){
   } > "$work/p/inspire_kb/00_bootstrap/stack.md"
 }
 run(){ (cd "$work/p" && SDD_SKILLS_ROOT="$work/skills" bash "$TOOL" "$@" 2>&1); }
+# quiet <skills root> <args…> — stdout only.
+quiet(){ (cd "$work/p" && SDD_SKILLS_ROOT="$1" bash "$TOOL" "${@:2}" 2>/dev/null); }
 
 # All answered, matched across case, backticks and whitespace.
 stack demo '|  `validation FAILURE status`  | `422` |' '| Pagination contract | offset |'
@@ -97,7 +99,7 @@ has "and its block is there" "$out" '# Wire convention `demo`'
 
 # Two conventions share the one table: a row of either is no stray, and a pipe stays escaped.
 cat > "$work/skills/_references/conventions/other.md" <<'EOF'
-## Project policy
+## Project policy — asked once, recorded in stack.md
 
 | Decision | Options | Default |
 |---|---|---|
@@ -125,7 +127,7 @@ has "and says there was nothing to check" "$out" "no wire convention to check"
 
 # JSON.
 stack demo '| Validation failure status | `422` |' '| Pagination contract | not decided yet |'
-json="$(cd "$work/p" && SDD_SKILLS_ROOT="$work/skills" bash "$TOOL" --json 2>/dev/null)"; rc=$?
+json="$(quiet "$work/skills" --json)"; rc=$?
 eq "--json: exit 0" "$rc" "0"
 eq "--json parses, one convention" "$(printf '%s' "$json" | jq -r '.conventions | length')" "1"
 eq "--json: the project's answer and source" \
@@ -155,7 +157,7 @@ has "and says where it looked" "$out" "no stack.md at inspire_kb/00_bootstrap/st
 
 # The shipped rest.md.
 stack rest
-json="$(cd "$work/p" && SDD_SKILLS_ROOT="$PLUGIN_ROOT/base/skills" bash "$TOOL" --json 2>/dev/null)"; rc=$?
+json="$(quiet "$PLUGIN_ROOT/base/skills" --json)"; rc=$?
 eq "the shipped rest.md: exit 0" "$rc" "0"
 check "its policy table yields six decisions or more" \
   "[ \"\$(printf '%s' \"\$json\" | jq '.conventions[0].decisions | length')\" -ge 6 ]"
@@ -164,7 +166,7 @@ eq "every one falls back to its default on an empty table" \
 has "the existence-leak decision is read" "$(printf '%s' "$json" | jq -r '.conventions[0].decisions[].decision')" \
   "Existence leak: resource exists, caller may not see it"
 eq "its wire shape is read" "$(printf '%s' "$json" | jq -r '.conventions[0].wire_shape | type')" "string"
-out="$(cd "$work/p" && SDD_SKILLS_ROOT="$PLUGIN_ROOT/base/skills" bash "$TOOL" --check 2>/dev/null)"; rc=$?
+out="$(quiet "$PLUGIN_ROOT/base/skills" --check)"; rc=$?
 eq "an empty table fails --check against rest.md" "$rc" "1"
 
 summary

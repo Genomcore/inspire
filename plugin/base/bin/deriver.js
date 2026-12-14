@@ -1,5 +1,5 @@
 // The INSPIRE deriver. Built by plugin/scripts/build-deriver.sh; edit plugin/deriver-src/ instead.
-// source-sha256: 9137cf83de0ee7f4e359ddb8071db6c22aa35cfd74471f13ddde256b51ef3ab5
+// source-sha256: 15eb53a4597f57938a1bd4c68f6fe4cf31d94ba25d3bc1addc4bbb6e65e01160
 // bun: 1.4.5
 // @bun
 // src/contracts/derivation-context.ts
@@ -1844,20 +1844,20 @@ function readTouchedFields(context, doc, path) {
 }
 
 // src/contracts/require-named-entities.ts
-var entityWords = ["exists", "absent", "state", "created", "updated", "deleted", "unchanged", "references"];
-function requireNamedEntities(context, entries) {
-  for (const { head } of entries) {
-    const id = head !== null && entityWords.includes(head.word) ? head.args[0]?.replaceAll("::", ".") ?? "" : "";
-    const path = id ? context.entityPath(id) : undefined;
-    if (path !== undefined)
-      context.require("entity", id, !requiresThisUnit(context, path));
-  }
-}
-function requiresThisUnit(context, path) {
-  const requires = context.read(path).metadata.requires;
+var touchedEntityWords = ["exists", "absent", "state", "created", "updated", "deleted"];
+var entityWords = [...touchedEntityWords, "unchanged", "references"];
+function requiredIds(context, path, requires) {
   if (!Array.isArray(requires))
-    return false;
-  return requires.some((dependency) => typeof dependency === "string" && linkId(context, path, dependency).replaceAll("::", ".") === context.unit.id);
+    return [];
+  return requires.filter((dependency) => typeof dependency === "string" && dependency !== "").map((dependency) => linkId(context, path, dependency).replaceAll("::", "."));
+}
+function requireNamedEntities(context, entries) {
+  const ids = new Set(entries.flatMap(({ head }) => head !== null && entityWords.includes(head.word) && head.args[0] ? [head.args[0].replaceAll("::", ".")] : []));
+  for (const id of ids) {
+    const path = context.entityPath(id);
+    if (path !== undefined)
+      context.require("entity", id, !requiredIds(context, path, context.read(path).metadata.requires).includes(context.unit.id));
+  }
 }
 
 // src/contracts/head-error.ts
@@ -2038,7 +2038,7 @@ function validateActionReferences(context, doc, path) {
       const arg = head.args[0]?.replaceAll("::", ".") ?? "";
       if (!arg)
         continue;
-      if (["exists", "absent", "state", "created", "updated", "deleted"].includes(head.word) && !touched.some((field) => field.id === arg))
+      if (touchedEntityWords.includes(head.word) && !touched.some((field) => field.id === arg))
         context.refuse("OS-X3", `## ${section} \`${key}\` names entity \`${arg}\`, which the descriptor's ## Entities does not touch`, path);
       if (head.word === "unchanged" && !context.entityPath(arg))
         context.refuse("OS-X3", `## ${section} \`${key}\` unchanged(\`${arg}\`) resolves to no entity document`, path);
@@ -2066,13 +2066,8 @@ function validateActionReferences(context, doc, path) {
 // src/contracts/derive-domain.ts
 function deriveDomain(context) {
   const { document: doc, unit } = context;
-  const requires = doc.metadata.requires;
-  if (Array.isArray(requires)) {
-    for (const dependency of requires) {
-      if (typeof dependency === "string" && dependency)
-        context.require("action", linkId(context, unit.path, dependency).replaceAll("::", "."));
-    }
-  }
+  for (const id of requiredIds(context, unit.path, doc.metadata.requires))
+    context.require("action", id);
   const embedding = unit.kind === "entity" ? deriveEntityEmbedding(context) : undefined;
   const datastore = unit.kind === "entity" && embedding?.status === "none" ? deriveEntityDatastore(context) : undefined;
   validateDomain(context, doc, unit.kind, unit.path);
