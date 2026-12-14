@@ -11,7 +11,7 @@ size: S
 importance: Mid
 skills: [screens, workspace]
 status: Open
-blocked_by: []
+blocked_by: [0290-layout-components-not-ordered]
 related_to: [0290-layout-components-not-ordered]
 ---
 
@@ -40,11 +40,16 @@ and nothing told the author that the line had no effect until a Factory run fail
 
 ### What this ticket asks for
 
+- A header line is a `**Label:**` line between the layout's H1 and its first `##`. Lines
+  inside sections, such as the `- **{Variant name}** —` bullets of `## LAY5: Variants`, are
+  not header lines.
 - The review reports a header line in a `*.layout.md` that the layout format does not
   define, naming the file, the line and the header lines a layout does take, so the
   author moves the content or deletes the line.
-- The set of header lines a layout takes is written once, in the layout format, and the
-  review reads it from there.
+- The rule lives in `sections-present.sh`, which already reads a screen's header lines.
+- The set of header lines a layout takes is written once, in a file beside
+  `section-ids.tsv` in `.inspire/bin/`, which the rule reads. The layout template and the
+  layouts README list the same lines and point to that file.
 
 ### Open questions
 
@@ -58,12 +63,14 @@ and nothing told the author that the line had no effect until a Factory run fail
 - [ ] A fixture layout with an undefined header line (`**Owner:** …`) gives one finding
       that names the file and the line.
 - [ ] A fixture layout carrying only the header lines its format defines gives no finding.
+- [ ] A fixture layout with a `- **Compact** —` bullet under `## LAY5: Variants` gives no
+      finding.
 - [ ] Adding a header line to the layout format makes the review accept it with no change
       to the rule.
 
 ## Notes
 
-- `0290-layout-components-not-ordered` adds `**Components:**` to the layout format. Once
-  it lands, that line is defined and this rule accepts it. The two tickets can ship in
-  either order.
+- Blocked by `0290-layout-components-not-ordered`, which adds `**Components:**` to the
+  layout format. Shipped before it, this rule would tell Vitacora Core to delete the line
+  that ticket makes work. It ships in the same release or a later one.
 - No INSPIRE Factory work: the Factory reads layouts through the deriver.
