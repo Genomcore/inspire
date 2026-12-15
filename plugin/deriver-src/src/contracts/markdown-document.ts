@@ -3,6 +3,7 @@ import { YAML } from 'bun'
 import { normalizeText } from '@/contracts/normalize-text'
 import { parseHead } from '@/contracts/parse-head'
 import { sectionName } from '@/contracts/section-name'
+import { visibleLines } from '@/contracts/visible-lines'
 import type { ContractEntry } from '@/interfaces/contract-entry'
 import { reduceSpecLinks } from '@/kb/reduce-spec-links'
 
@@ -147,28 +148,6 @@ export class MarkdownDocument {
 
 function tableCells(line: string): string[] {
   return line.trim().replace(/\\\|/g, '\u0001').replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.replaceAll('\u0001', '|').trim())
-}
-
-function visibleLines(lines: string[]): string[] {
-  let marker = ''
-  let length = 0
-  return lines.map((line) => {
-    const fence = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line)
-    if (fence) {
-      const run = fence[1] ?? ''
-      const rest = fence[2] ?? ''
-      if (!marker && !(run[0] === '`' && rest.includes('`'))) {
-        marker = run[0] ?? ''
-        length = run.length
-        return ''
-      }
-      if (marker === run[0] && run.length >= length && rest.trim() === '') {
-        marker = ''
-        return ''
-      }
-    }
-    return marker ? '' : line
-  })
 }
 
 function stripComments(lines: string[]): string[] {

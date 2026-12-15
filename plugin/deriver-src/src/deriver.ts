@@ -20,6 +20,6 @@ if (command === 'derive') {
 } else if (command === 'project') {
   runProject(args)
 } else {
-  console.error('Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE] | remap reading|bound-actions|binding-candidates … | project frontier|layer-profiles|stack|wikilinks|link-problems|documents|stack-skills …')
+  console.error('Usage: deriver derive <kind> <id> | derive <kind> --file <path> | scan-kb PROJECT_ROOT | links <file> [wiki] | refusals [SCOPE] | remap reading|bound-actions|binding-candidates … | project frontier|layer-profiles|stack|wikilinks|link-problems|documents|feature|features|stack-skills …')
   process.exitCode = 2
 }

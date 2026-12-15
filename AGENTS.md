@@ -198,6 +198,9 @@ repo is both its source and its own marketplace.
       refusal, an error on a unit at `accepted` or `stable`; the deriver is the one
       implementation of the `OS-E*`, `OS-A*`, `OS-X*` and `DR-*` classes, and no other rule
       reports one. INSPIRE Factory bundles the same file from the release.
+      `features.sh [--json] [TEXT…]`, also a **tool**, lists the features of the spec with
+      id, title, priority and state, and finds them by text in their id or title, through
+      `deriver.js project features`: the place to look for a feature to build or a goal to add.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,

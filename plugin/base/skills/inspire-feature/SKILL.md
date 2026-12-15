@@ -17,6 +17,8 @@ the faces), prototype (`/prototype` by default — resolve `prototype_root` per
 (`*.entity.md`, `*.action.md` in the module's `_domain/`), and ADRs (`*.adr.md`).
 Tools find features by extension, never by directory: every `*.feature.md` under
 `inspire_kb/01_spec/`, or under one module's directory.
+To find a feature by text in its id or title, with its priority and state, run
+`.inspire/bin/features.sh [TEXT]`.
 
 ## Invocation
 

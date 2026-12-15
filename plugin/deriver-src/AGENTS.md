@@ -68,10 +68,30 @@ when the shipped file names another source hash than the one of `src/`.
   objects), `project stack` (`readProjectStack`: `found`, `sourceRoot`, `datastores`,
   `defaultDatastore`), `project wikilinks` and `project link-problems` over every
   Markdown file of the KB roots, `project documents FILE…` (`readDocument`: the
-  frontmatter and each `##` section of a file that is no unit, headings matched exactly)
+  frontmatter and each `##` section of a file that is no unit, headings matched exactly),
+  `project feature FILE…` (`readFeature`, one reading per `*.feature.md` in argument
+  order, with no KB root: the id `criteria-have-tests.sh` gives it (`frontmatterId`: its
+  frontmatter split as `yq --front-matter=extract` splits it, so a CRLF or spaced `---`
+  still opens it), the title of its first
+  `# ` line without a leading `{id}:`, `**Priority:**` and `**State:**` as written or
+  `null`, each criterion line of its Acceptance criteria section, found by section id
+  and read as the rule reads it (`acceptanceCriteriaLines`: a line in an HTML comment
+  counts, a line in a fenced block counts, a `\r` line end is ignored), keyed by the
+  `AC-n` written on it and never by position, and in `untraceable` the number the rule
+  gives each criterion line with no key, which `plugin/test/deriver/03-feature-read.sh`
+  holds equal to `criteria-have-tests.sh`'s findings; no file or another file is a
+  usage error, a missing one exits 3),
+  `project features [--lines] [TEXT…]` (`listFeatures`: every `*.feature.md` under the
+  spec root but `_migration/` and templates, read by `readFeature`, as
+  `{id, title, path, priority, state}` sorted by id then path; with a text, those whose
+  id or title holds it, in any case, several words joined by one space; `--lines`
+  prints `{id}  {title}  [{priority}]  {state}` per feature instead of JSON, `none` for
+  a missing value, and nothing when none matches, which is what
+  `plugin/base/bin/features.sh` prints; a spec root that is no directory exits 5)
   and `project stack-skills FILE` (`selectSourceSkills` over `{stack, skills}` sources
   the Factory read from git). The roots come from `SDD_KB_ROOT` and `SDD_SPEC_ROOT`;
-  `test/project-commands.test.ts` covers each command.
+  `test/project-commands.test.ts` covers each command, `test/feature-read.test.ts`
+  the feature read and `test/feature-list.test.ts` the feature list.
 - **Remap.** `src/remap/` is the half of INSPIRE Factory's remap that reads the KB, and
   `deriver.js remap` prints it as JSON for the Factory, which keeps the half that scans
   citations, rewrites code and commits. `remap reading [--before DIR] [--after DIR]` reads
