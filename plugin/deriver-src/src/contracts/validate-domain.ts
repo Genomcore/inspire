@@ -3,6 +3,7 @@ import { headError } from '@/contracts/head-error'
 import type { MarkdownDocument } from '@/contracts/markdown-document'
 import { parseHead } from '@/contracts/parse-head'
 import { readTouchedFields } from '@/contracts/read-touched-fields'
+import { touchedEntityWords } from '@/contracts/touched-entity-words'
 import { splitArguments } from '@/contracts/split-arguments'
 import type { UnitKind } from '@/types/unit-kind'
 
@@ -135,7 +136,7 @@ function validateActionReferences(context: DerivationContext, doc: MarkdownDocum
       if (!head) continue
       const arg = head.args[0]?.replaceAll('::', '.') ?? ''
       if (!arg) continue
-      if (['exists', 'absent', 'state', 'created', 'updated', 'deleted'].includes(head.word) && !touched.some((field) => field.id === arg)) context.refuse('OS-X3', `## ${section} \`${key}\` names entity \`${arg}\`, which the descriptor's ## Entities does not touch`, path)
+      if (touchedEntityWords.includes(head.word) && !touched.some((field) => field.id === arg)) context.refuse('OS-X3', `## ${section} \`${key}\` names entity \`${arg}\`, which the descriptor's ## Entities does not touch`, path)
       if (head.word === 'unchanged' && !context.entityPath(arg)) context.refuse('OS-X3', `## ${section} \`${key}\` unchanged(\`${arg}\`) resolves to no entity document`, path)
       if (head.word === 'returns' && outputs.length && !outputs.includes(arg)) context.refuse('OS-X4', `## ${section} \`${key}\` returns(\`${arg}\`) names no row in ## Outputs`, path)
     }

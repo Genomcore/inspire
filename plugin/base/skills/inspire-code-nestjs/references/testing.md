@@ -131,12 +131,13 @@ beforeEach(() => {
   `toHaveBeenNthCalledWith(n, …args)`. A dependency the path under test must NOT
   reach is asserted too, with `not.toHaveBeenCalled()` — silence is not an assertion,
   and it is what lets a later change start calling it unnoticed.
-- **Audit events are asserted in every write test — operational logging never is.**
-  Where the project has a typed audit emitter (see the audit rule in
-  [`coding-standards.md`](coding-standards.md)), every create/update/delete test
-  asserts the success event (level + event name + payload), and attempt-audited flows
-  (e.g. sending an email) assert the failure event too. Operational logging
-  (`error`/`warn`/`log`) is a debugging aid, not a contract — do not assert it.
+- **Audit events are asserted in the service's unit spec — operational logging never
+  is.** The spec spies on the service's audit sink (see the audit rule in
+  [`coding-standards.md`](coding-standards.md)) and every write test asserts one call
+  per event, with the action id and `{ id, fields }`; a refused write asserts
+  `not.toHaveBeenCalled()`, and attempt-audited flows (e.g. sending an email) assert
+  the failure event too. Operational logging (`error`/`warn`/`log`) is a debugging
+  aid, not a contract — do not assert it.
 - E2E external HTTP via `nock`; `nock.cleanAll()` in `afterEach`.
 - E2E tests **never override providers** — real providers + nock.
 
@@ -288,15 +289,52 @@ declarations), **defined at the bottom of the `describe`**, after the last `it()
   span N endpoints get split across their N endpoint blocks.
 - Each test creates its own data inside `it()` — **no shared variables outside
   tests**.
-- After mutations (POST, PUT, DELETE): verify DB state, not just the HTTP response —
+- After mutations (POST, PATCH, DELETE): verify DB state, not just the HTTP response —
   full document, all affected collections.
 - Filter tests include both matching AND non-matching data.
 - Generic `find`/`updateMany`/`deleteMany` surfaces: **one test per filter field**
   (matching + non-matching data in the same test), plus ONE combined-filters test,
-  plus pagination (`offset`+`limit`) and each `sortBy` enum value once — never the
+  plus pagination in the form the project's pagination policy sets (`stack.md` §
+  Wire conventions) and each `sortBy` enum value once — never the
   combinatorial product of filters. When a legacy method-per-query repository
   converges to a generic surface, its per-method scenarios are rewritten as filter
   cases — the scenarios survive, the method names do not.
 - Never use methods of the class under test for setup or verification.
 - Use `test.each()` for parameterized tests across the same logic with multiple
   inputs.
+
+## E2E harness
+
+How `vitest.config.ts`, `vitest.e2e.config.ts` and the e2e `globalSetup` are built.
+These rules are as binding as the ones in [`SKILL.md`](../SKILL.md).
+
+- **Vitest MUST transform through SWC** (`unplugin-swc`, `swc.vite()` in both configs).
+  Vitest's default transformer, esbuild, emits no `emitDecoratorMetadata`, and Nest's
+  DI resolves constructor parameters from that metadata: without SWC an injected
+  dependency arrives `undefined` and the failure looks like a broken provider, not a
+  missing transform.
+- **Each e2e FILE gets its own database, copied from one migrated template.** The
+  e2e `globalSetup` applies the migrations once, with the project's own migration
+  runner, to a template database, then closes every connection to it (Postgres refuses
+  to copy a database anyone is connected to). Each file's `beforeAll` runs
+  `CREATE DATABASE <file db> TEMPLATE <template db>`, which copies the migrated schema
+  in milliseconds, and its `afterAll` runs `DROP DATABASE <file db> WITH (FORCE)` and
+  awaits it. Derive the file's database name from its test path, never a shared
+  constant, so a new file cannot forget. **The template's name is unique to the run:**
+  the `globalSetup` names it with a random suffix
+  (`` `e2e_template_${randomUUID().slice(0, 8)}` ``), hands the name to the files with
+  Vitest's `project.provide` and `inject`, and its teardown drops only that template.
+  The shards of one suite run different files but share the database server, and an
+  INSPIRE Factory phase runs its checks at the same time: with one fixed template name,
+  a shard drops or recreates the template another shard is copying from.
+  **Never run the migrations per file:** each
+  run starts the migration tool and replays every migration, which costs seconds per
+  file and turns a suite of a few dozen files into minutes. A store without database
+  templates keeps the same shape: build once, copy per file.
+- **E2E files run one at a time in the config** (`fileParallelism: false` in the e2e
+  Vitest config). The files share no tables, so this is a resource choice, not a
+  correctness one, and the config keeps the choice that is safe everywhere: a developer's
+  machine, and an INSPIRE Factory that caps each unit's CPUs. Running files side by side
+  is the factory's e2e check's choice: `/inspire-config` adds `--fileParallelism` and a
+  worker count to it when the Factory and the unit's memory allow. Never
+  change the config to run files in parallel.

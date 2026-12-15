@@ -1,5 +1,9 @@
 import type { ClaimOracle } from '@/types/claim-oracle'
 
-export function claimOracle(word: string): ClaimOracle {
-  return ['unique', 'nonnull', 'default', 'references', 'immutable'].includes(word) ? 'store' : 'test'
+const storeWords = ['unique', 'nonnull', 'default', 'references', 'immutable']
+const fieldStoreWords = ['enum', 'min', 'max', 'len', 'pattern']
+
+export function claimOracle(word: string, section: string): ClaimOracle {
+  if (storeWords.includes(word)) return 'store'
+  return section === 'Fields' && fieldStoreWords.includes(word) ? 'store' : 'test'
 }

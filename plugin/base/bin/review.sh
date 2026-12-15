@@ -71,6 +71,7 @@ face-exposure.sh \
 process-shape.sh \
 store-coherence.sh \
 stack-prose.sh \
+wire-conventions.sh \
 prose-style.sh"
 read -r -a RULES <<< "${SDD_REVIEW_RULES:-$DEFAULT_RULES}"
 

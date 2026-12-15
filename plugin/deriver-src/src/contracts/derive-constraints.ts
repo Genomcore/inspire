@@ -10,7 +10,7 @@ export function deriveConstraints(context: DerivationContext, doc: MarkdownDocum
   const list = doc.constraints(section, name).list
   const tokens = splitArguments(list ?? '').filter(Boolean)
   const heads = tokens.map(parseHead)
-  const constraints = heads.map((head) => ({ ...head, oracle: claimOracle(head.word) }))
+  const constraints = heads.map((head) => ({ ...head, oracle: claimOracle(head.word, section) }))
   if (prefix !== undefined) {
     for (const [index, constraint] of constraints.entries()) {
       const raw = tokens[index] ?? ''

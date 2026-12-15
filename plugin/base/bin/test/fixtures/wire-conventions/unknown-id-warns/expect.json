@@ -1,0 +1,1 @@
+{"exit": 0, "finding_count": 1, "findings": [{"rule": "wire-conventions", "severity": "warning", "message_substring": "wire convention .nosuch. has no catalogue file"}]}

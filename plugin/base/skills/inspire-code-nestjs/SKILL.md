@@ -106,6 +106,9 @@ logic never lives in a controller.
   a generic one (`AddressRequest`, `PaginationQuery`, `IdParam`): the OpenAPI document
   keeps one schema per class name, so two units' generic DTOs clash
   ([`references/quality-gates.md`](references/quality-gates.md)).
+- The package of an `api` bundle MUST export the request and response DTO types of its
+  routed actions from `src/index.ts`, with `export type` only. A face imports them with
+  `import type` and never redeclares them.
 
 **Module boundaries.** A module exposes its application services and nothing below
 them: another module never imports its `infrastructure/` or `domain/` internals — it
@@ -188,6 +191,13 @@ owns the entity, never to the shared client's config.
 - **Helpers and standalone logic** whose branches the e2e suite does not deliberately
   carry get their own colocated unit spec — nothing ships with untested branches merely
   because it is small.
+- **A rule is asserted where it is held**, by its claim's `oracle`. A `store` claim is
+  held by the schema: the repository's e2e suite writes a row past the DTO and expects
+  the store to reject it (§ Persistence); on an embedded entity, which no column
+  reaches, it is held where the parent writes the array, and asserted through that
+  write ([`references/persistence.md`](references/persistence.md)). A prose invariant is held in the service and
+  asserted through the actions that could break it. A process step that only logs is
+  asserted by its side effects, or by their absence; a log line is never asserted.
 - GIVEN/WHEN/THEN; use test-data builders so each test sets only the significant
   fields. Assert full response bodies and full persisted documents, built from the
   domain entity — never compared against the value under test. The fine-grained
@@ -208,7 +218,8 @@ owns the entity, never to the shared client's config.
   | DB repository | dedicated `test/{module}/{entity}.repository.e2e-spec.ts` |
   | HTTP repository | colocated unit spec (parsing/mapping) |
   | helper / pure logic | colocated unit spec, unless an e2e deliberately carries it — name which |
-  | domain rule / invariant | unit spec on the domain unit (property-based where invariants fit) |
+  | prose invariant | the tests of each action that could break it (property-based where it fits) |
+  | `store` claim | the repository e2e suite, writing past the DTO |
 
 - **The two levels together are the change detector.** Held jointly, these conventions
   leave no unowned branch — coverage tends to 100% without anyone chasing the number —
@@ -217,37 +228,10 @@ owns the entity, never to the shared client's config.
   both are re-entered through the same red→green TDD cycle as new code.
 - Run: `npm run test` (unit) · `npm run test:e2e` (e2e). Both run on **Vitest**, unit
   specs under `vitest.config.ts` and e2e under `vitest.e2e.config.ts`.
-- **Vitest MUST transform through SWC** (`unplugin-swc`, `swc.vite()` in both configs).
-  Vitest's default transformer, esbuild, emits no `emitDecoratorMetadata`, and Nest's
-  DI resolves constructor parameters from that metadata: without SWC an injected
-  dependency arrives `undefined` and the failure looks like a broken provider, not a
-  missing transform.
-- **Each e2e FILE gets its own database, copied from one migrated template.** The
-  e2e `globalSetup` applies the migrations once, with the project's own migration
-  runner, to a template database, then closes every connection to it (Postgres refuses
-  to copy a database anyone is connected to). Each file's `beforeAll` runs
-  `CREATE DATABASE <file db> TEMPLATE <template db>`, which copies the migrated schema
-  in milliseconds, and its `afterAll` runs `DROP DATABASE <file db> WITH (FORCE)` and
-  awaits it. Derive the file's database name from its test path, never a shared
-  constant, so a new file cannot forget. **The template's name is unique to the run:**
-  the `globalSetup` names it with a random suffix
-  (`` `e2e_template_${randomUUID().slice(0, 8)}` ``), hands the name to the files with
-  Vitest's `project.provide` and `inject`, and its teardown drops only that template.
-  The shards of one suite run different files but share the database server, and an
-  INSPIRE Factory phase runs its checks at the same time: with one fixed template name,
-  a shard drops or recreates the template another shard is copying from.
-  **Never run the migrations per file:** each
-  run starts the migration tool and replays every migration, which costs seconds per
-  file and turns a suite of a few dozen files into minutes. A store without database
-  templates keeps the same shape: build once, copy per file.
-- **E2E files run one at a time in the config** (`fileParallelism: false` in the e2e
-  Vitest config). The files share no tables, so this is a resource choice, not a
-  correctness one, and the config keeps the choice that is safe everywhere: a developer's
-  machine, and an INSPIRE Factory that caps each unit's CPUs. Running files side by side
-  is the factory's e2e check's choice: `/inspire-config` adds `--fileParallelism` and a
-  worker count to it when the Factory and the unit's memory allow, and four workers ran a
-  genomics-suite e2e suite of 279 files in about 120 s, against 425 s one at a time. Never
-  change the config to run files in parallel.
+- **The e2e harness** — Vitest through SWC, one database per e2e file copied from one
+  migrated template, files run one at a time — is
+  [`references/testing.md`](references/testing.md) § E2E harness. Read it before
+  creating or changing a Vitest config or the e2e `globalSetup`.
 
 ## Test infrastructure
 
@@ -282,9 +266,10 @@ own `## Test infrastructure`; the compose file realizes them:
   `@Inject`.
 - Class names MUST NOT carry an ORM/DB technology (`EmailTemplateRepository`, not
   `…MongooseRepository`).
-- **No silent domain mutations** — every meaningful create/update/delete MUST emit the
-  project's typed audit event from the service layer (never the controller or
-  repository); operational logging is not a substitute. Scope and shape:
+- **No silent domain mutations** — every action that writes MUST emit an audit event
+  from its service on success (never the controller or repository), through Nest's
+  `Logger` with the context `audit` unless `stack.md` § Conventions names another sink;
+  operational logging is not a substitute. Shape and payload:
   [`references/coding-standards.md`](references/coding-standards.md).
 
 ## Review focus
@@ -343,7 +328,7 @@ is the entity name pluralized (default `+s`, kebab-cased when multi-word) and
 | `create` | `POST /{module}/{entities}` |
 | `list` | `GET /{module}/{entities}` |
 | `get` | `GET /{module}/{entities}/{id}` |
-| `update` | `PATCH /{module}/{entities}/{id}` |
+| `edit` | `PATCH /{module}/{entities}/{id}` |
 | `delete` | `DELETE /{module}/{entities}/{id}` |
 
 **Any other verb is a named operation**, never bent into one of the five. It takes
@@ -402,66 +387,17 @@ editing this section moves every action's binding fingerprints.
 ## Persistence
 
 > **Seed**, as above — an ORM choice most of all. A project on another ORM replaces
-> this section wholesale.
+> this section and [`references/persistence.md`](references/persistence.md) wholesale.
 
 - **ORM:** TypeORM against the seeded Postgres stack.
 - **Entity → table.** One table per domain entity, named with the same plural the
   binding path uses (`auth::user` → `users`), snake_case. The module is not part of
   the table name — it is the schema where the project uses schemas, and nothing
   otherwise.
-- **Embedded entity → one column of its parent's table.** An entity with
-  `embedded_in:` gets no table: its rows are one `jsonb` column on the parent's table,
-  named with the embedded entity's plural (`findings::finding_call` →
-  `finding_calls`), holding an array of objects keyed by its field names, `[]` by
-  default. Its unit adds that column in its own migration and never touches the
-  parent's other columns. Each element carries its own `id`, generated when it is
-  appended; `nonnull`, `default(v)`, `enum`, `min`, `max`, `len` and `pattern` hold
-  per element, enforced where the array is written, since no column `CHECK` below
-  reaches an element of the array. An entity that already has a table of its own keeps it: the migration
-  adds the column and copies and drops nothing, since code built earlier still reads
-  and writes that table. Moving that code to the parent's row is a separate change.
-- **Field → column.** snake_case; the column type comes from the language profile's
-  *Rendering* table ([`inspire-code-typescript`](../inspire-code-typescript/SKILL.md)), never from a guess here.
-  The field's `Constraints:` line renders as column constraints — `unique` → a unique
-  index, `nonnull` → `NOT NULL`, `default(v)` → the expansion in that profile's
-  *Mapping tokens*, and the words below.
-- **`immutable` → a `BEFORE UPDATE` trigger** in the same migration that creates the
-  column, raising when the column's value changes:
-  `IF NEW.<col> IS DISTINCT FROM OLD.<col> THEN RAISE EXCEPTION …`. One trigger
-  function per table covers every immutable column on it. The trigger is what makes
-  `immutable` a **store** claim rather than a test one
-  ([`keyed-heads.md`](../_references/keyed-heads.md) § Oracles): a
-  repository convention is invisible to raw SQL and to the next repository, and
-  TypeORM's own `update: false` only silences the write it builds — Postgres still
-  runs anyone else's `UPDATE`.
-- **`enum`, `min`, `max`, `len` and `pattern` → one `CHECK` per claim**, in the same
-  migration that creates the column, named `<table>_<col>_<word>` so a violation names
-  the claim it breaks:
-
-  | word | `CHECK` |
-  |---|---|
-  | `enum(a\|b\|…)` | `CHECK (<col> IN ('a', 'b', …))` |
-  | `min(n)` | `CHECK (<col> >= n)`; on a string type, `CHECK (char_length(<col>) >= n)` |
-  | `max(n)` | `CHECK (<col> <= n)`; on a string type, `CHECK (char_length(<col>) <= n)` |
-  | `len(n,m)` | `CHECK (char_length(<col>) BETWEEN n AND m)` |
-  | `pattern(/…/)` | `CHECK (<col> ~ '…')`, the pattern between the slashes with each `'` doubled |
-
-  A field with `min(1), max(100)` gets two `CHECK`s, never one `BETWEEN`: they are two
-  claims, and each one's test expects its own constraint to fail. A null passes every
-  `CHECK`, so a value is required only where the field also says `nonnull`. The checks
-  are what make these words **store** claims
-  ([`keyed-heads.md`](../_references/keyed-heads.md) § Oracles).
-- **A pattern Postgres cannot read is refused.** `~` reads Postgres's own regular
-  expressions, which differ from the JavaScript ones a validator runs. The unit's agent
-  refuses a `pattern(/…/)` that holds any of these, and names the construct and the
-  field:
-  - `\b` and `\B`, which are a backspace in Postgres, not a word boundary;
-  - a named group, `(?<name>…)`;
-  - a Unicode property, `\p{…}` or `\P{…}`;
-  - a flag after the closing slash.
-
-  The fix is the pattern written without the construct, in the KB, or a form a project
-  adds here for it.
+- **Field → column, constraint → store rule, embedded entity → a column of its parent:**
+  [`references/persistence.md`](references/persistence.md), part of this seed. The unit
+  of an entity reads it before it writes the migration that creates or changes its
+  table.
 - **The DTO keeps its validator.** Every rule a `CHECK` holds is also checked on the
   request DTO with `class-validator` (`@IsIn`, `@Min` and `@Max`, or `@MinLength` and
   `@MaxLength` on a string, `@Length`, `@Matches`), so
@@ -478,6 +414,12 @@ editing this section moves every action's binding fingerprints.
   entity that declares `created_at` and not `updated_at` withheld the second one,
   and a table given it anyway holds the insert time forever under a name that
   promises last-change.
+- **A write across modules is one transaction,** opened by the application service of
+  the acting action with `this.dataSource.transaction(async (manager) => …)`. A module
+  writes another module's entity only through that module's exported service, never
+  its repository, and that service method takes the transaction's `EntityManager` as
+  its last parameter and runs every query on it. When the method it needs is missing,
+  the acting unit adds it to the owning module's service, with its unit spec.
 - **The persistence entity is not the domain entity.** It lives in `infrastructure/`
   beside its repository and `toDomain()` mapper; the domain interface never imports
   the ORM (see `## Layering`).
@@ -489,6 +431,28 @@ editing this section moves every action's binding fingerprints.
   is a new file, and a migration already merged is never edited.
 - Never `synchronize: true` outside a throwaway local run — migrations are the only
   schema authority.
+
+## Processes
+
+> **Seed**, as above.
+
+How a backend process (`{process}.process.md`, id `{scope}.{process}`, scope `global`
+or a module) becomes code, with `@nestjs/schedule` (`ScheduleModule.forRoot()`
+imported once in `AppModule`, added with the first process).
+
+- **One provider per process,** `{module}/processes/{process}.process.ts`, or
+  `src/processes/{process}.process.ts` for a global one. Its handler calls the required
+  actions' service methods in the order of the steps, and holds no business logic.
+- **A schedule** → the handler carries
+  `@Cron('{expression}', { name: '{process id}', timeZone: '{zone}' })`: the cron
+  expression of the schedule `## Trigger` states, and its zone, `'UTC'` when it names
+  none. **Start-up** → the provider's
+  `onApplicationBootstrap()` calls the handler.
+- **Tests.** The trigger test boots the app, reads the job back with
+  `SchedulerRegistry.getCronJob('{process id}')` and asserts its expression and zone.
+  Step tests call the handler directly and never wait for the clock.
+- Running a schedule on one replica only is the deployment's job; the code takes no
+  lock for it.
 
 ## Declaration-only tree
 
@@ -508,8 +472,8 @@ Deep material, read on demand — never load one whose topic the task does not t
 
 - [`references/testing.md`](references/testing.md) — the spec-authoring
   conventions: GIVEN/WHEN/THEN grouping, stub-groups, typed auto-mocks, assertion
-  discipline, per-spec helpers, the general rules. Read before writing or modifying
-  any spec, mock, or assertion.
+  discipline, per-spec helpers, the general rules, the e2e harness. Read before
+  writing or modifying any spec, mock, assertion or Vitest config.
 - [`references/db-assertions.md`](references/db-assertions.md) — worked
   e2e examples: read fixtures, domain→model/HTTP mappers, matcher helpers,
   `expectXInDb`, create/unchanged cases. Read when asserting persisted state.
@@ -520,11 +484,14 @@ Deep material, read on demand — never load one whose topic the task does not t
   static helper-class template for mocking external HTTP in e2e. Read when a test
   touches an external API.
 - [`references/coding-standards.md`](references/coding-standards.md) —
-  the audit-event rule in full, and typed invariants (`NonEmptyArray` + assertion
+  the audit-event rule and its default sink, and typed invariants (`NonEmptyArray` + assertion
   functions). Read when writing a service mutation or a validated boundary.
 - [`references/quality-gates.md`](references/quality-gates.md) — the lint,
   coverage and escape-hatch rules with their reasons. Read when creating or changing
   `.oxlintrc.json` or the coverage thresholds, or before suppressing a lint rule.
+- [`references/persistence.md`](references/persistence.md) — the table-rendering part
+  of the `## Persistence` seed: columns, store rules, embedded entities. Read by the
+  unit of an entity before it writes its migration.
 - [`references/commands.md`](references/commands.md) — the command-line seed:
   the `src/cli.ts` entry point, command classes, options, output, exit codes and
   tests. Read only for the unit of a `cli` bundle.

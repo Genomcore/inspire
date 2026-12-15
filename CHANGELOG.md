@@ -18,6 +18,48 @@ Upgrade with `/inspire:update`. A NestJS project that copied `check-schema-names
 copies. Accept it, or `profile-gates-installed.sh` fails the pre-PR hook until the
 config points there.
 
+Every new wire rule has a default that applies until the project records another
+answer. The review now warns on the three new *Project policy* decisions your
+`stack.md` does not record yet: add each to its `## Wire conventions` table, with your
+answer or "not decided yet". If your NestJS code already emits audit events through
+its own emitter, name it in `stack.md` § Conventions, or the units built next write
+to Nest's `Logger` with the context `audit`. If you edited `inspire-code-nestjs` or
+`inspire-code-react`, the update asks about each edited file: merge, and keep your
+project lines, such as `**Guard owner:**`. Keeping your whole file keeps its old
+rules too, such as the PATCH route on `update`.
+
+### Added
+
+- **The REST wire has a default shape.** `_references/conventions/rest.md` gains
+  `## Wire shape — defaults`: the error body and its `code`, validation errors, the
+  status of each error head and of a project verb, paging, JSON naming and `null`, and
+  where inputs travel. Three decisions join `## Project policy`: *Wire member naming*,
+  *Malformed path id* and *Body reference to a missing entity*. INSPIRE Factory builds
+  from these instead of asking the operator the same question in every unit.
+- **`.inspire/bin/conventions.sh` prints the project's effective wire conventions**:
+  each decision of the catalogue with the answer `stack.md` records, or the default,
+  then the wire shape and the table's rows no catalogue decision matches, as the
+  project's own decisions. `--json` gives the same as JSON; `--check` exits 1 and lists
+  a decision `stack.md` leaves out. It writes nothing.
+- **The review checks `stack.md`'s `## Wire conventions` table**, with the new rule
+  `wire-conventions`: a decision of a named convention the table leaves out or answers
+  with nothing, and a convention with no catalogue file, are warnings. A row of the
+  project's own is never reported. It runs when
+  the review's scope holds `stack.md` — the pre-PR review, and the post-commit review
+  of a commit that changes it.
+- **`inspire-code-nestjs` fills in what it left to the project**: the default audit
+  sink, Nest's `Logger` with the context `audit`, and its event (the action id, the
+  entity id and the names of the written fields, never a value); a write to another module's
+  entity goes through that module's exported service, with the caller's
+  `EntityManager` as its last parameter; a rule is asserted where it is held; and a
+  `## Processes` seed for scheduled triggers (`@nestjs/schedule`, the trigger's time
+  zone, tested through `SchedulerRegistry`). Column rendering moves to
+  `references/persistence.md`, read by the unit of an entity.
+- **`inspire-code-react` names where the design system's code lives**: the catalog
+  package `{source_root}/packages/ui`, and a `{Name}Pattern` component with one
+  `ReactNode` prop per region and a `data-region` marker on each. A face's shell is
+  built in its face package, beside the store it reads.
+
 ### Changed
 
 - **The schema-name check and the escape-hatch plugin run from `.inspire/bin/`, never
@@ -40,6 +82,16 @@ config points there.
   `.prettierignore`, as they do in `.gitignore`, and keep the operator's own lines.
   Prettier and oxfmt both read it, so a format check run from the project root no longer
   checks the files INSPIRE ships, which follow INSPIRE's style and not the project's.
+
+### Fixed
+
+- **`inspire-code-nestjs` routes `PATCH /{module}/{entities}/{id}` to `edit`**, the
+  verb the KB uses, instead of `update`. The actions that select that row move their
+  binding fingerprints, so INSPIRE Factory's next run rebuilds their routes.
+- **An entity field's `enum`, `min`, `max`, `len` and `pattern` derive a `store`
+  claim**, as `keyed-heads.md` § Oracles says; the deriver gave them a `test` oracle. An action input's constraints stay `test` claims.
+- **An `unchanged(X)`, `exists(X)` or `references(X)` head orders the build after
+  entity X**, so the unit that asserts it is no longer built before the table it reads.
 
 ## 0.30.1 — 2026-12-11
 

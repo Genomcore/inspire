@@ -203,6 +203,11 @@ repo is both its source and its own marketplace.
       `.inspire/bin/` (`check-schema-names.mjs`, `oxlint-escape-hatches.mjs`): a stack
       skill gates them by that path, so no project copies them into its source, where its
       formatter would check them and no update would reach them.
+      `conventions.sh`, a **tool, not a review rule**, prints the project's
+      effective wire conventions: each `stack.md` `## Wire conventions` answer, or the
+      catalogue default, then the catalogue's `## Wire shape` and the project's own rows
+      (`--json`; `--check` fails on a missing decision, and `review.sh` runs it as the
+      warning rule `wire-conventions.sh`); its test is `plugin/test/conventions/`.
       `base/bin/test/` (the golden fixtures + test runner) **never** materializes
       — validators are not an extension point, so a project has no local rule
       authoring to preserve. Template test suite: `bash plugin/base/bin/test/run-tests.sh`,
