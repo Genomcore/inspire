@@ -2,7 +2,7 @@
 id: 0290-stack-skills-track-team-base
 title: "0290 — the stack skills take the team's new coding rules only by a hand merge, one stack at a time"
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-15
 reporter: "@irene.gonzalez"
 closed_by: null
 closed_at: null
@@ -12,7 +12,7 @@ importance: High
 skills: [code]
 status: Open
 blocked_by: []
-related_to: [B5-react-skill-from-the-team]
+related_to: [B5-react-skill-from-the-team, 0300-mother-from-the-scaffold]
 ---
 
 ## Origin
@@ -82,9 +82,10 @@ ticket records that decision.
    - reports a base section that has neither a marker nor an exclusion;
    - fails when a zone was edited by hand.
 
-   A run that reports a hand edit writes nothing to any stack. The tool then records the
-   base commit and prints one summary per stack. A second run changes nothing. Stacks
-   differ only in its configuration, never in its code.
+   A run that reports a hand edit writes nothing to any stack. The tool records the base
+   commit only when it reports no unmapped section and no orphan marker for any stack;
+   otherwise `base:` stays at the commit it names. It prints one summary per stack. A
+   second run changes nothing. Stacks differ only in its configuration, never in its code.
 2. **One configuration file** next to the tool, with one entry per stack. Each entry holds:
    - the base folder and the INSPIRE skill it maps to;
    - the greenfield table;
@@ -93,8 +94,9 @@ ticket records that decision.
    Every greenfield entry and every exclusion states its reason. Starting entries:
    - **Greenfield, NestJS:**
      - A `Mother<T>` from an internal utility package becomes the project's single
-       abstract `Mother<T>`, written once by the first unit that needs one, with
-       `@faker-js/faker`.
+       abstract `Mother<T>`, with `@faker-js/faker`. Who writes it is
+       `0300-mother-from-the-scaffold`'s question; until that ships, the entry keeps the
+       skill's current rule (the first unit that needs one).
      - Internal HTTP-response and error-assertion helpers become helpers in
        `test/support/`, written once.
    - **Excluded, any stack:**
@@ -106,15 +108,16 @@ ticket records that decision.
 3. **The marker format.**
 
    ```markdown
-   <!-- base:start nestjs/testing/SKILL.md#Mothers sha256:<hash> -->
+   <!-- base:start nestjs/testing/SKILL.md#Test data/Mothers sha256:<hash> -->
    …the base section, sanitized…
    <!-- base:end -->
    ```
 
-   - **The key** is the stack folder, the file in `inspire-skills` and the section title.
+   - **The key** is the stack folder, the file in `inspire-skills` and the section's
+     heading path: `file#H2` for a `##` section, `file#H2/H3` for a `###` under it. Two
+     `###` with the same title under different `##` get different keys.
    - **A section** is the smallest heading block: a `###` where one exists, otherwise its
-     `##`. Prose between a `##` and its first `###` is a key of its own, under the `##`
-     title.
+     `##`. Prose between a `##` and its first `###` is a key of its own, `file#H2`.
    - **A whole base file may be one zone** (a key with no `#…`) when INSPIRE adds nothing
      inside it. Most Angular references are in this case, and they would otherwise need
      about 570 markers.
@@ -131,7 +134,9 @@ ticket records that decision.
    - Base zones go in `references/`.
    - `SKILL.md` keeps the contract sections. The Factory reads `## Review focus` and
      `## Forbidden patterns` from it by name.
-   - INSPIRE text that only repeats a base section is removed in favour of the zone.
+   - INSPIRE text that only repeats a base section is removed in favour of the zone,
+     except in `## Review focus` and `## Forbidden patterns`: no rule leaves them, because
+     the Factory's review reads only those sections and does not read `references/`.
 
 ### Open questions
 
@@ -140,6 +145,8 @@ ticket records that decision.
 - Does each stack's `tdd` skill land in its INSPIRE skill? For iOS and Android it is the
   whole base, and INSPIRE wrote its own text instead. Excluding it is a valid answer, with
   its reason in the configuration.
+- What limit applies to the growth of `references/`, which agents read for every unit?
+  This ticket only measures it.
 - Should the automated job run on every base commit or on a schedule? And does it open a
   pull request here, or only report? This ticket ships the tool and one full run. Wiring
   the job needs those answers first.
@@ -148,8 +155,9 @@ ticket records that decision.
 
 - [ ] One import tool in `plugin/scripts/` runs every stack in one invocation, with
       per-stack differences only in its configuration file. It has tests for the copy,
-      both reports, the hand-edit failure that writes nothing, and a second run that
-      changes nothing.
+      both reports, the hand-edit failure that writes nothing, a run with a report that
+      leaves `base:` unchanged, two `###` with the same title under different `##` that
+      get different keys, and a second run that changes nothing.
 - [ ] The five framework skills carry the same `base: inspire-skills@<sha>`. At that
       commit the tool reports no unmapped section and no orphan marker for any stack.
 - [ ] Every exclusion and every greenfield entry states its reason.
@@ -158,7 +166,9 @@ ticket records that decision.
 - [ ] `skill-size.sh` reports no new warning for any `inspire-code-*` skill, and no
       `SKILL.md` among them is longer than today.
 - [ ] Every `SKILL.md` keeps its contract sections, including `## Review focus` and
-      `## Forbidden patterns`.
+      `## Forbidden patterns`, and no rule of those two sections moves to `references/`.
+- [ ] The pull request shows, for each skill, the lines and tokens of `references/` before
+      and after.
 - [ ] `_references/stack-skills.md` documents `base:` and the marker format.
 - [ ] The CHANGELOG says that a project which edited an `inspire-code-*` skill gets asked
       by `/inspire:update`, as for any edited shipped file.
