@@ -6,7 +6,7 @@
 # literal is not a class.
 set -uo pipefail
 HERE="$(cd -P "$(dirname "$0")/.." && pwd -P)"
-CHECK="$HERE/../base/skills/inspire-code-nestjs/references/check-schema-names.mjs"
+CHECK="$HERE/../base/bin/check-schema-names.mjs"
 . "$HERE/lib/assert.sh"
 
 if ! command -v node >/dev/null 2>&1; then

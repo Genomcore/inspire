@@ -126,6 +126,18 @@ from the project's config, so the runtime never hardcodes one language's suppres
 syntax. Rationale and the ceiling-in-repo exception:
 `.claude/skills/_references/quality-gates.md` Rule 4.
 
+### Run by the project's own lint — never by `review.sh`
+
+Two files here are not rules: the project's lint runs them, from `.inspire/bin/`, so
+`/inspire:update` keeps them current and the project's formatter never checks them. A
+stack skill gates each one by its `.inspire/bin/` path, so a config that runs a copy in
+the package fails `profile-gates-installed.sh` as one that runs nothing does.
+
+| File | What it does | Who runs it |
+|---|---|---|
+| `check-schema-names.mjs` | Fails naming each class name declared in more than one non-test `.ts` file that `@nestjs/swagger` may document (it imports `@nestjs/swagger`, or is a `.dto.ts` or `.entity.ts` file), since the OpenAPI document keeps one schema per name. Reads `src/` under the working directory, or the directories it is given. | The NestJS package's `lint` script after oxlint, by its path from the package (`node ../.inspire/bin/check-schema-names.mjs` when the package is `source/`), gated by `inspire-code-nestjs`. `/inspire:update` also runs it once to list the names to rename before the gate is turned on. |
+| `oxlint-escape-hatches.mjs` | An oxlint JS plugin with the three escape-hatch rules oxlint lacks: `escape-hatches/require-reason`, `escape-hatches/no-restricted-disable`, `escape-hatches/no-double-cast`. | oxlint, listed in `.oxlintrc.json`'s `jsPlugins` by its path from that config, which oxlint resolves it from; gated by `inspire-code-nestjs`. |
+
 ### Gates over the KB's own claims
 
 | Script | Checks | Notes |
