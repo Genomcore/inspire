@@ -5,7 +5,8 @@ in [`SKILL.md`](../SKILL.md).
 
 The sections between `base:start` and `base:end` markers are the development team's
 NestJS coding rules, imported by `plugin/scripts/import-base.sh` and never edited by
-hand. Text outside the markers is INSPIRE's own and wins where the two differ.
+hand. Text outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where
+either differs from an imported section, INSPIRE's text wins.
 
 <!-- base:start nestjs/coding-standards/SKILL.md#Never silence the toolchain sha256:3962de16525bc23a531877da332bb628923477aea39493e121acd47404bdac6c -->
 ## Never silence the toolchain
@@ -42,6 +43,12 @@ if (!user) {
 const email = user.email;
 ```
 <!-- base:end -->
+
+**In INSPIRE:** the linter, not a review, decides which escape hatches are allowed
+([`quality-gates.md`](quality-gates.md) § Escape hatches): `@ts-expect-error` and a disable
+directive are allowed when they name their rules and say why; `@ts-ignore`, `as any`, `x!`
+and `as unknown as` never are. The toolchain is oxlint and tsc. Where this section and the
+gates differ, the gates win.
 
 <!-- base:start nestjs/coding-standards/SKILL.md#Never swallow errors silently sha256:adf0d042daaa7d759bf01c5ce6cee03946b34b7b093ed0a8c62640f0e1b61016 -->
 ## Never swallow errors silently
@@ -217,10 +224,6 @@ class OrderService {
 }
 ```
 <!-- base:end -->
-
-**In INSPIRE:** where the check lives follows the profile's layering rule: the DTO
-(`class-validator`) when there is a controller, the service when there is not, never the
-repository.
 
 <!-- base:start nestjs/coding-standards/SKILL.md#Validate input in the service, never in the repository/Encode the invariant in the type when you can sha256:3c84509accf2a736c2264b0122812acff2a6608e975d50f7ff0a2a1c490b6188 -->
 ### Encode the invariant in the type when you can
@@ -437,3 +440,6 @@ The cost of declaring one up front, and the `ConfigType` vs `ConfigService` trad
 - **A `@Module` exports only what another module imports.** An export nobody consumes is public API
   by accident — delete it.
 <!-- base:end -->
+
+**In INSPIRE:** a route carries no version either: `## Bindings` in [`SKILL.md`](../SKILL.md)
+derives every route from the action id.

@@ -5,7 +5,8 @@ The fine-grained authoring rules behind `## Test conventions` in
 
 The sections between `base:start` and `base:end` markers are the development team's
 NestJS testing rules, imported by `plugin/scripts/import-base.sh` and never edited by
-hand. Text outside the markers is INSPIRE's own and wins where the two differ.
+hand. Text outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where
+either differs from an imported section, INSPIRE's text wins.
 
 The helpers named here (`Mother`, `convertToHttpResponse`,
 `Expect.throwStrictEqualError`, `Expect.arrayIsEqualIndistinctOrder`) come from no
@@ -14,7 +15,7 @@ specified below — into the project's shared test support (`test/support/`), an
 later spec reuses it instead of repeating the pattern inline. The names and semantics
 are the contract; the implementation is authored once, in the project.
 
-<!-- base:start nestjs/testing/SKILL.md#Structure: GIVEN / WHEN / THEN sha256:247aad068c498dfa33d72e403eff3c251a4bc7d5e95e4a73dc99e9bb162f7e7f -->
+<!-- base:start nestjs/testing/SKILL.md#Structure: GIVEN / WHEN / THEN sha256:88d10bb1118ff2e39c16bd55fa903e13e65bcc96985fde93acfe740b35b16c17 -->
 ## Structure: GIVEN / WHEN / THEN
 
 ```typescript
@@ -42,7 +43,7 @@ it("should find record by id when record exists", async () => {
   `// mock the repository`, no `// check the response`. Nothing carries the ticket code either: the
   `it()` description states the behaviour, not the issue key. A block that needs explaining needs a
   named helper instead (see Test helpers).
-- **Group expects by concern** with a blank line between every group. Typical order: returned-value assertions → mock/dependency verifications → logger verifications. Any distinct concern (e.g. `expect(result)…` vs `expect(mockedService.method)…`) is its own group and must be separated, even when only two groups are present.
+- **Group expects by concern** with a blank line between every group. Typical order: returned-value assertions → mock/dependency verifications → audit-event verifications. Any distinct concern (e.g. `expect(result)…` vs `expect(mockedService.method)…`) is its own group and must be separated, even when only two groups are present.
 - **One group per dependency in the mock-verification block.** Each distinct mock/collaborator is its own group, separated by a blank line — never merge assertions on different dependencies into one block. The two assertions on the *same* mock (`toHaveBeenCalledTimes(n)` + `toHaveBeenCalledWith(...)`, or a single `not.toHaveBeenCalled()`) stay together in that group.
 
   ```typescript
@@ -117,6 +118,11 @@ export const getRecordsInDb = async (app: INestApplication): Promise<RecordModel
 A setup fixture takes a single object of **partial** overrides (`{ record, owner, members }`), defaults each, and builds collections via the mother's `makeByList(overrides[])` — never a positional list of fully-built entities.
 <!-- base:end -->
 
+**In INSPIRE:** the base's examples use Mongoose. The shape (a read fixture in
+`test/fixtures/`, the query and the mapping in two statements) applies to the store
+`## Persistence` in [`SKILL.md`](../SKILL.md) declares, with that store's query in place of
+`find().exec()` and `toObject()`.
+
 <!-- base:start nestjs/testing/SKILL.md#Mocking — `jest-mock-extended` sha256:8132d9e05b6d4fbab0799f05793fb726de4c8e4ef52868475a2f8ba22c41ad71 -->
 ## Mocking — `vitest-mock-extended`
 
@@ -147,8 +153,11 @@ beforeEach(() => {
 - E2E tests **never override providers** — use real providers + nock.
 <!-- base:end -->
 
-**In INSPIRE:** the audit event a write test asserts is the one the audit rule in
-[`coding-standards.md`](coding-standards.md) defines.
+**In INSPIRE:** audit events are asserted in every write test, and operational logging
+never is. Every create/update/delete test asserts the success event (level, event name and
+payload) of the audit rule in [`coding-standards.md`](coding-standards.md); only an
+attempt-audited flow (sending an email, say) asserts the failure event too. A failed write
+emits no success event, so its test asserts none.
 
 <!-- base:start nestjs/testing/SKILL.md#Nock Helpers (E2E) sha256:a72279fee9ca27508c0970d7f83adf1545115a99f767f2b1aa9fd1e2767a5463 -->
 ## Nock Helpers (E2E)
@@ -163,7 +172,7 @@ Static helper class per external API in `test/mocks/<api-name>.http-mock.ts`:
 Full template + conventions: see [`nock-helpers.md`](nock-helpers.md).
 <!-- base:end -->
 
-<!-- base:start nestjs/testing/SKILL.md#Test Levels sha256:dd6772d457fd383ed4d9612d6a67389b40c9268151907a38d7150a3b522f4427 -->
+<!-- base:start nestjs/testing/SKILL.md#Test Levels sha256:95b899cfb3f859469f0e9f8076dbe513ae2bf59594ee18e61475aa2cd574b0f1 -->
 ## Test Levels
 
 | Level              | File            | Mock                           | Real                                  |
@@ -175,7 +184,7 @@ Full template + conventions: see [`nock-helpers.md`](nock-helpers.md).
 | E2E (consumers)    | `*.consumer.e2e-spec.ts` | outbound Kafka producer, external HTTP (nock) | consumer wiring, DB |
 | E2E (cron jobs)    | `*.service.e2e-spec.ts` | outbound Kafka producer, external HTTP (nock) | cron service wiring, DB |
 
-**A spec is named after the file it tests**, keeping that file's kind suffix — `upload.controller.ts` → `upload.controller.e2e-spec.ts`, `alert.consumer.ts` → `alert.consumer.e2e-spec.ts`, `cronjob.service.ts` → `cronjob.service.e2e-spec.ts`. A versioned controller keeps its version (`upload.v2.controller.e2e-spec.ts`). A bare `*.e2e-spec.ts` says nothing about what is under test.
+**A spec is named after the file it tests**, keeping that file's kind suffix — `upload.controller.ts` → `upload.controller.e2e-spec.ts`, `alert.consumer.ts` → `alert.consumer.e2e-spec.ts`, `cronjob.service.ts` → `cronjob.service.e2e-spec.ts`. A bare `*.e2e-spec.ts` says nothing about what is under test.
 
 **HTTP repositories** (repos that call external APIs, not a database) are tested as **unit tests** with mocked upstream services — the interesting contract is the parsing/mapping logic, not the HTTP call itself. DB repositories are tested as e2e against a real database.
 <!-- base:end -->

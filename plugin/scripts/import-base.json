@@ -138,6 +138,16 @@
           "from": "rules in `SKILL.md`.",
           "to": "rules in [`testing.md`](testing.md).",
           "reason": "the base's testing SKILL.md is INSPIRE's references/testing.md, and a path to a shipped file is a link"
+        },
+        {
+          "from": "mock/dependency verifications → logger verifications",
+          "to": "mock/dependency verifications → audit-event verifications",
+          "reason": "INSPIRE asserts audit events and never operational logging (testing.md, the audit assertion rule)"
+        },
+        {
+          "from": " A versioned controller keeps its version (`upload.v2.controller.e2e-spec.ts`).",
+          "to": "",
+          "reason": "routes carry no version: ## Bindings derives them from the action id"
         }
       ],
       "exclude": [
