@@ -191,6 +191,64 @@
           "key": "nestjs/testing/references/entrypoint-e2e.md#Where the spec lives",
           "reason": "names the team's repositories and their two layouts; a greenfield project has the one layout ## Layering declares, and entrypoint-e2e.md states the file naming"
         }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Mothers (Test Data Builders)"
+          ],
+          "decision": "Mothers are MUST, every field random with faker, make/makeByList (testing.md note; SKILL.md § Test conventions)"
+        },
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Fixtures (Database Setup)",
+            "nestjs/testing/references/db-assertions.md"
+          ],
+          "decision": "read fixtures use the store ## Persistence declares, not the base's Mongoose (testing.md and db-assertions.md notes)"
+        },
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Mocking — `jest-mock-extended`",
+            "nestjs/testing/SKILL.md#Structure: GIVEN / WHEN / THEN"
+          ],
+          "decision": "audit assertions: the success event in every write test, the failure event only for attempt-audited flows, operational logging never (testing.md note)"
+        },
+        {
+          "keys": [
+            "nestjs/coding-standards/SKILL.md#Never silence the toolchain"
+          ],
+          "decision": "escape hatches are decided by the gates in quality-gates.md, not by a blanket ban (coding-standards.md note)"
+        },
+        {
+          "keys": [
+            "nestjs/coding-standards/SKILL.md#Naming and module surface",
+            "nestjs/testing/SKILL.md#Test Levels"
+          ],
+          "decision": "routes carry no version: ## Bindings derives them from the action id (coding-standards.md note, greenfield entries)"
+        },
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Test Levels",
+            "nestjs/testing/SKILL.md#Every entrypoint gets an e2e spec — HTTP is not the only one",
+            "nestjs/testing/SKILL.md#General Rules",
+            "nestjs/testing/references/entrypoint-e2e.md#"
+          ],
+          "decision": "test levels, layout and the level roll-call are SKILL.md § Test conventions; entrypoint specs keep the kind suffix (entrypoint-e2e.md note)"
+        },
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Assertions/Errors — `toStrictEqual` with cause",
+            "nestjs/testing/SKILL.md#Assertions/Build the expected from the domain entity, never from the value under test",
+            "nestjs/testing/references/error-assertions.md"
+          ],
+          "decision": "test helpers come from no package: each is written once into test/support/ (testing.md introduction, greenfield entries)"
+        },
+        {
+          "keys": [
+            "nestjs/coding-standards/SKILL.md#Validate input in the service, never in the repository"
+          ],
+          "decision": "input is validated in the DTO with a controller, in the service without one, never in the repository (SKILL.md § Forbidden patterns)"
+        }
       ]
     },
     {

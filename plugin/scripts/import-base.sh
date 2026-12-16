@@ -30,6 +30,12 @@
 #     base folder that no stack maps and no `exclude_folders` entry names;
 #   - fails, writing nothing to any stack, when a zone's text no longer matches its hash
 #     or a marker is malformed.
+# A zone listed under a `guards` entry of the configuration sits next to an INSPIRE
+# decision outside the markers. When its text changes, the summary names it with the
+# decision, so the pull request that carries the import is reviewed where the base can
+# contradict INSPIRE; that is information for the reviewer, not a failure. A guard on a
+# key no zone has is reported as stale.
+# The run never merges anything: its output is meant for a pull request a person reviews.
 # It writes `base: inspire-skills@<sha>` into every run stack's SKILL.md front matter only
 # when nothing was reported for any of them; otherwise `base:` stays where it was.
 #
@@ -81,11 +87,12 @@ if ! jq -e '
     (.stacks | type == "array" and length > 0)
     and all(.stacks[]; (.stack|type=="string") and (.base|type=="string") and (.skill|type=="string")
       and all((.greenfield // [])[]; (.from|type=="string") and (.from|length>0) and (.to|type=="string") and (.reason|type=="string") and (.reason|length>0))
-      and all((.exclude // [])[]; (.key|type=="string") and (.reason|type=="string") and (.reason|length>0)))
+      and all((.exclude // [])[]; (.key|type=="string") and (.reason|type=="string") and (.reason|length>0))
+      and all((.guards // [])[]; (.keys|type=="array") and (.keys|length>0) and all(.keys[]; type=="string") and (.decision|type=="string") and (.decision|length>0)))
     and all((.forbid // [])[]; (.pattern|type=="string") and (.reason|type=="string") and (.reason|length>0))
     and all((.exclude_folders // [])[]; (.folder|type=="string") and (.reason|type=="string") and (.reason|length>0))
   ' "$CONFIG" >/dev/null 2>&1; then
-  echo "import-base.sh: $CONFIG is not valid: every stack needs stack, base and skill; every greenfield entry from, to and reason; every exclusion key and reason; every forbid pattern and reason; every excluded folder folder and reason" >&2
+  echo "import-base.sh: $CONFIG is not valid: every stack needs stack, base and skill; every greenfield entry from, to and reason; every exclusion key and reason; every forbid pattern and reason; every excluded folder folder and reason; every guard keys and decision" >&2
   exit 2
 fi
 jq -r '.stacks[] | [.stack, .base, .skill] | @tsv' "$CONFIG" > "$T/stacks.tsv"
@@ -213,6 +220,7 @@ while IFS="$(printf '\t')" read -r stack folder skill; do
 
   jq -r --arg s "$stack" '.stacks[] | select(.stack == $s) | (.greenfield // [])[] | [.from, .to] | @tsv' "$CONFIG" > "$W/green.tsv"
   jq -r --arg s "$stack" '.stacks[] | select(.stack == $s) | (.exclude // [])[] | .key' "$CONFIG" > "$W/exclude.txt"
+  jq -r --arg s "$stack" '.stacks[] | select(.stack == $s) | (.guards // [])[] | .decision as $d | .keys[] | [., $d] | @tsv' "$CONFIG" > "$W/guards.tsv"
 
   sections "$BASE" "$folder" > "$W/sections.tsv"
   dups="$(cut -f1 "$W/sections.tsv" | sort | uniq -d)"
@@ -284,6 +292,11 @@ while IFS="$(printf '\t')" read -r stack folder skill; do
       h="$(sha256_of "$z")"
       [ "$h" = "$hash" ] || changed=$((changed + 1))
       printf '%d\t%d\t%s\t%s\t%s\n' "$s" "$e" "$key" "$h" "$z" >> "$W/plan"
+      # A zone that matches the base differently from last time, next to an INSPIRE
+      # decision about it: the pull request's reviewer reads the two together.
+      if [ "$h" != "$hash" ]; then
+        awk -F'\t' -v k="$key" '$1 == k { print "review\t" k "\t" $2 }' "$W/guards.tsv" >> "$W/review"
+      fi
     done < "$W/markers.tsv"
     awk -F'\t' -v plan="$W/plan" '
       BEGIN { while ((getline l < plan) > 0) { split(l, p, "\t"); start[p[1]] = p[2]; key[p[1]] = p[3]; hash[p[1]] = p[4]; body[p[1]] = p[5] } }
@@ -299,6 +312,10 @@ while IFS="$(printf '\t')" read -r stack folder skill; do
     if ! cmp -s "$f" "$out"; then printf '%s\t%s\n' "$out" "$f" >> "$T/writes"; fi
   done < "$W/files"
 
+  # A guard on a key no zone has guards nothing: reported, like a stale exclusion.
+  awk -F'\t' 'FILENAME ~ /markers.tsv$/ { mk[$4] = 1; next } !($1 in mk) { print $1 }' \
+    "$W/markers.tsv" "$W/guards.tsv" | sort -u > "$W/stale-guards"
+  touch "$W/review"
   # A greenfield entry whose text the base no longer has does nothing: reported, so the
   # adaptation it stood for is looked at again instead of lapsing in silence.
   : > "$W/stale-greenfield"
@@ -307,14 +324,16 @@ while IFS="$(printf '\t')" read -r stack folder skill; do
     grep -rF -- "$from" "$BASE/$folder" >/dev/null 2>&1 || printf '%s\n' "$from" >> "$W/stale-greenfield"
   done
   touch "$W/forbidden"
-  nu=$(grep -c '' "$W/unmapped"); no=$(grep -c '' "$W/orphans"); nf=$(grep -c '' "$W/forbidden"); nx=$(grep -c '' "$W/stale-exclusions"); ng=$(grep -c '' "$W/stale-greenfield")
-  sumline "$stack ($skill): $zones zones, $changed changed, $(grep -c '' "$W/exclude.txt") excluded; $nu unmapped, $no orphan or excluded zones, $nf forbidden lines, $nx stale exclusions, $ng stale greenfield entries"
+  nu=$(grep -c '' "$W/unmapped"); no=$(grep -c '' "$W/orphans"); nf=$(grep -c '' "$W/forbidden"); nx=$(grep -c '' "$W/stale-exclusions"); ng=$(grep -c '' "$W/stale-greenfield"); nsg=$(grep -c '' "$W/stale-guards"); nr=$(grep -c '' "$W/review")
+  sumline "$stack ($skill): $zones zones, $changed changed, $(grep -c '' "$W/exclude.txt") excluded; $nu unmapped, $no orphan or excluded zones, $nf forbidden lines, $nx stale exclusions, $ng stale greenfield entries, $nsg stale guards; $nr changed zones to review against an INSPIRE decision"
   sed "s|^|  unmapped $folder/|;s|$folder/$folder/|$folder/|" "$W/unmapped" >> "$T/summary"
   awk -F'\t' '{ printf "  %s zone %s\n", ($1 == "orphan" ? "orphan" : "excluded"), $2 }' "$W/orphans" >> "$T/summary"
   awk -F'\t' '{ printf "  forbidden in %s, line %s\n", $2, $3 }' "$W/forbidden" >> "$T/summary"
   sed 's|^|  stale exclusion |' "$W/stale-exclusions" >> "$T/summary"
   sed 's|^|  stale greenfield entry |' "$W/stale-greenfield" >> "$T/summary"
-  [ $((nu + no + nf + nx + ng)) -eq 0 ] || REPORTED=1
+  sed 's|^|  stale guard |' "$W/stale-guards" >> "$T/summary"
+  awk -F'\t' '{ printf "  review %s: changed next to an INSPIRE decision: %s\n", $2, $3 }' "$W/review" >> "$T/summary"
+  [ $((nu + no + nf + nx + ng + nsg)) -eq 0 ] || REPORTED=1
 done < "$T/stacks.run"
 
 if [ "$REFUSED" -ne 0 ]; then

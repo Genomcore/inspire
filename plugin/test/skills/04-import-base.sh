@@ -177,6 +177,29 @@ has "a greenfield entry the base no longer has is reported" "$out" "stale greenf
 has "an exclusion the base no longer has is reported" "$out" "stale exclusion stk/rules/SKILL.md#Gone"
 eq "stale entries exit 1" "$code" 1
 
+# --- guards: a changed zone next to an INSPIRE decision is named for the reviewer -------
+skill
+jq '.stacks[0].guards = [{"keys": ["stk/rules/SKILL.md#Errors"], "decision": "errors carry a cause (note)"}]' "$C" > "$T/cg"
+out="$(bash "$TOOL" --config "$T/cg" --skills "$S" "$B" 2>&1)"; code=$?
+has "a guarded zone filled for the first time is named for review" "$out" "review stk/rules/SKILL.md#Errors: changed next to an INSPIRE decision: errors carry a cause (note)"
+out="$(bash "$TOOL" --config "$T/cg" --skills "$S" "$B" 2>&1)"; code=$?
+hasnt "an unchanged guarded zone is not named" "$out" "review stk/rules/SKILL.md#Errors"
+outside() { awk '/^<!-- base:start /{ print "<zone>"; z = 1; next } /^<!-- base:end -->$/{ z = 0; next } !z' "$1"; }
+outside "$R" > "$T/outside.before"
+sed -i.bak 's/^Throw with a cause\.$/Throw with a cause, always./' "$B/stk/rules/SKILL.md" && rm -f "$B/stk/rules/SKILL.md.bak"
+git -C "$B" -c user.email=t@t -c user.name=t commit -qam 'base moves'
+out="$(bash "$TOOL" --config "$T/cg" --skills "$S" "$B" 2>&1)"; code=$?
+has "a guarded zone the base changed is named with its decision" "$out" "review stk/rules/SKILL.md#Errors: changed next to an INSPIRE decision"
+eq "a review note alone does not fail the run" "$code" 0
+check "a review note does not hold base: back" "grep -Fx \"base: inspire-skills@\$(git -C '$B' rev-parse --short=7 HEAD)\" '$K' >/dev/null"
+outside "$R" > "$T/outside.after"
+premise "the base move did reach a zone" "grep -Fx 'Throw with a cause, always.' '$R' >/dev/null"
+check "every byte outside the zones is untouched when the base moves" "cmp -s '$T/outside.before' '$T/outside.after'"
+jq '.stacks[0].guards = [{"keys": ["stk/rules/SKILL.md#Nowhere"], "decision": "d"}]' "$C" > "$T/cg2"
+out="$(bash "$TOOL" --config "$T/cg2" --skills "$S" "$B" 2>&1)"; code=$?
+has "a guard on a key no zone has is stale" "$out" "stale guard stk/rules/SKILL.md#Nowhere"
+eq "a stale guard exits 1" "$code" 1
+
 # --- a base folder no stack maps --------------------------------------------------------
 skill
 mkdir -p "$B/newstack" && printf 'x\n' > "$B/newstack/a.md" && git -C "$B" add -A && git -C "$B" -c user.email=t@t -c user.name=t commit -qm more
