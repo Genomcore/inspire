@@ -64,7 +64,7 @@ a second-order concern.
   can build on.
 - Native iOS builds need macOS, and the INSPIRE Factory runs on Linux containers. That work is
   filed in the Factory's tracker when a native mobile build is on the roadmap.
-- **The team's React Native rules already exist.** Since 2026-12-12, `Genomcore/inspire-skills`
+- **The team's React Native rules already exist.** Since 2026-12-14, `Genomcore/inspire-skills`
   has a `react-native/` folder: a `coding-standards` skill (about 110 lines) with four references
   (accessibility, lists and lifecycle, platform divergence, security and storage) and a `tdd`
   skill, about 420 lines in all. They assume Expo, which partly answers the first open question,
