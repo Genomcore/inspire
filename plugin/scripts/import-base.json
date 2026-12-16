@@ -372,14 +372,64 @@
       "base": "ios",
       "skill": "inspire-code-ios",
       "greenfield": [],
-      "exclude": []
+      "exclude": [
+        {
+          "key": "ios/tdd/SKILL.md#",
+          "reason": "the base skill's one-line framing; INSPIRE's testing.md has its own"
+        },
+        {
+          "key": "ios/tdd/SKILL.md#TDD Cycle: Red -> Green -> Refactor",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself"
+        }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "ios/tdd/SKILL.md#Swift Testing Framework",
+            "ios/tdd/SKILL.md#Test Rules"
+          ],
+          "decision": "Swift Testing, not XCTest, for new suites; edge cases are part of the derived list (SKILL.md § Test conventions)"
+        },
+        {
+          "keys": [
+            "ios/tdd/SKILL.md#Commands"
+          ],
+          "decision": "the commands are SKILL.md § Build & verify"
+        }
+      ]
     },
     {
       "stack": "android",
       "base": "android",
       "skill": "inspire-code-android",
       "greenfield": [],
-      "exclude": []
+      "exclude": [
+        {
+          "key": "android/tdd/SKILL.md#",
+          "reason": "the base skill's one-line framing; INSPIRE's testing.md has its own"
+        },
+        {
+          "key": "android/tdd/SKILL.md#Workflow",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself"
+        }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "android/tdd/SKILL.md#Test Structure: GIVEN / WHEN / THEN",
+            "android/tdd/SKILL.md#Test Structure: GIVEN / WHEN / THEN/MockK example",
+            "android/tdd/SKILL.md#Test Structure: GIVEN / WHEN / THEN/Mockito example",
+            "android/tdd/SKILL.md#Testing Layers"
+          ],
+          "decision": "one mock framework per project, MockK or Mockito, never mixed in a suite; collaborator calls verified with exact counts (SKILL.md § Test conventions)"
+        },
+        {
+          "keys": [
+            "android/tdd/SKILL.md#Commands"
+          ],
+          "decision": "the commands are SKILL.md § Build & verify"
+        }
+      ]
     }
   ],
   "exclude_folders": [

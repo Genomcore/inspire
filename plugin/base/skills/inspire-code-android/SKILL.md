@@ -2,6 +2,7 @@
 name: inspire-code-android
 description: "Android stack conventions: layering, tests, forbidden patterns, quality gates, build commands and seed conventions. Use when writing or testing code in a Android package."
 stack: android
+base: inspire-skills@31ecb78
 layer: frontend
 ---
 
@@ -15,25 +16,8 @@ UseCase / Repository / DataSource), but the boundary rules are unwritten.
 ## Test conventions
 - **JUnit 5** with one mock framework per project — MockK or Mockito, chosen once,
   never mixed in a suite.
-- GIVEN/WHEN/THEN structure, backtick test names describing behavior:
-
-  ```kotlin
-  @Test
-  fun `should return user when found by id`() {
-      // GIVEN
-      val userId = "user-123"
-      val expectedUser = UserMother.random(id = userId)
-      coEvery { repository.findById(userId) } returns expectedUser
-
-      // WHEN
-      val result = runTest { viewModel.loadUser(userId) }
-
-      // THEN
-      assertEquals(expectedUser, result)
-      coVerify(exactly = 1) { repository.findById(userId) }
-  }
-  ```
-
+- GIVEN/WHEN/THEN structure, backtick test names describing behavior. Worked examples
+  for MockK and Mockito: [`references/testing.md`](references/testing.md).
 - Test-data builders (`UserMother.random(...)`) — specify only the significant
   fields.
 - Verify collaborator calls with exact counts (`coVerify(exactly = 1)` /
