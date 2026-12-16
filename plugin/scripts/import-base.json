@@ -255,8 +255,110 @@
       "stack": "react",
       "base": "react",
       "skill": "inspire-code-react",
-      "greenfield": [],
-      "exclude": []
+      "greenfield": [
+        {
+          "from": "`references/props-contracts.md`",
+          "to": "[`props-contracts.md`](props-contracts.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/component-organisation.md`",
+          "to": "[`component-organisation.md`](component-organisation.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/effects-and-async.md`",
+          "to": "[`effects-and-async.md`](effects-and-async.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/rendering-and-ui-states.md`",
+          "to": "[`rendering-and-ui-states.md`](rendering-and-ui-states.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/accessibility.md`",
+          "to": "[`accessibility.md`](accessibility.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "A choice is reopened on four triggers and **one of them is an ADR**:",
+          "to": "A choice is reopened only for a reason the pull request that changes it states.",
+          "reason": "library-choices.md is excluded: its triggers are the team's cross-repository register"
+        },
+        {
+          "from": "`references/library-choices.md`.",
+          "to": "",
+          "reason": "library-choices.md is excluded"
+        },
+        {
+          "from": "it may hold nothing but a setup file yet. The names below are the",
+          "to": "it may hold nothing but a setup file yet. The names below are an",
+          "reason": "the team's conventions page does not travel"
+        },
+        {
+          "from": "conventions page's illustration",
+          "to": "illustration",
+          "reason": "the team's conventions page does not travel"
+        }
+      ],
+      "exclude": [
+        {
+          "key": "react/coding-standards/SKILL.md#",
+          "reason": "the base skill's own framing: the team's conventions page as the authority, ESLint as the toolchain; references/coding-standards.md has INSPIRE's"
+        },
+        {
+          "key": "react/tdd/SKILL.md#",
+          "reason": "the base skill's precedence over the team's conventions page; references/testing.md has INSPIRE's framing"
+        },
+        {
+          "key": "react/tdd/SKILL.md#Workflow",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself"
+        },
+        {
+          "key": "react/coding-standards/references/library-choices.md",
+          "reason": "when to reopen a library across the team's repositories and its ADR register; in INSPIRE, stack.md and the seeds (## Store) name the libraries and a project edits them"
+        }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "react/coding-standards/SKILL.md#Layering"
+          ],
+          "decision": "## Layering in SKILL.md: a hook is the only caller of the api/ client, whose functions come from ## Bindings (coding-standards.md note)"
+        },
+        {
+          "keys": [
+            "react/coding-standards/SKILL.md#Client state"
+          ],
+          "decision": "the face's store is the ## Store seed, built from {face}.store.md (coding-standards.md note)"
+        },
+        {
+          "keys": [
+            "react/coding-standards/SKILL.md#Internationalisation"
+          ],
+          "decision": "user-facing strings go through the i18n layer (SKILL.md § Forbidden patterns)"
+        },
+        {
+          "keys": [
+            "react/coding-standards/SKILL.md#Libraries are the repository's"
+          ],
+          "decision": "stack.md and the seeds name the default libraries; a project edits the seed (coding-standards.md note)"
+        },
+        {
+          "keys": [
+            "react/tdd/SKILL.md#Mock Architecture",
+            "react/tdd/SKILL.md#Mock Architecture/Adding New Mocks"
+          ],
+          "decision": "the shared mock layer is tests/**/mocks/ (SKILL.md § Test conventions), with INSPIRE's layout for adding a mock (testing.md notes)"
+        },
+        {
+          "keys": [
+            "react/tdd/SKILL.md#Test Structure: GIVEN / WHEN / THEN/Rules"
+          ],
+          "decision": "queries go by role first and assert what the user sees (SKILL.md § Test conventions)"
+        }
+      ]
     },
     {
       "stack": "angular",
