@@ -2,6 +2,7 @@
 name: inspire-code-nestjs
 description: "NestJS stack conventions: layering, tests, forbidden patterns, quality gates, build commands and seed conventions. Use when writing or testing code in a NestJS package."
 stack: nestjs
+base: inspire-skills@31ecb78
 layer: backend
 language: typescript
 
@@ -506,10 +507,9 @@ plus the language profile's § Rendering.
 
 Deep material, read on demand — never load one whose topic the task does not touch:
 
-- [`references/testing.md`](references/testing.md) — the spec-authoring
-  conventions: GIVEN/WHEN/THEN grouping, stub-groups, typed auto-mocks, assertion
-  discipline, per-spec helpers, the general rules. Read before writing or modifying
-  any spec, mock, or assertion.
+- [`references/testing.md`](references/testing.md) — the spec-authoring rules:
+  structure, mothers, mocks, test levels, assertions, helpers. Read before writing or
+  modifying any spec, mock, or assertion.
 - [`references/db-assertions.md`](references/db-assertions.md) — worked
   e2e examples: read fixtures, domain→model/HTTP mappers, matcher helpers,
   `expectXInDb`, create/unchanged cases. Read when asserting persisted state.
@@ -519,9 +519,9 @@ Deep material, read on demand — never load one whose topic the task does not t
 - [`references/nock-helpers.md`](references/nock-helpers.md) — the
   static helper-class template for mocking external HTTP in e2e. Read when a test
   touches an external API.
-- [`references/coding-standards.md`](references/coding-standards.md) —
-  the audit-event rule in full, and typed invariants (`NonEmptyArray` + assertion
-  functions). Read when writing a service mutation or a validated boundary.
+- [`references/coding-standards.md`](references/coding-standards.md) — the
+  production-code rules, the audit-event rule in full and typed invariants. Read
+  before writing or changing production code.
 - [`references/quality-gates.md`](references/quality-gates.md) — the lint,
   coverage and escape-hatch rules with their reasons. Read when creating or changing
   `.oxlintrc.json` or the coverage thresholds, or before suppressing a lint rule.

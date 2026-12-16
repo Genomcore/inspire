@@ -1,0 +1,221 @@
+{
+  "forbid": [
+    {
+      "pattern": "[Gg]enomcore",
+      "reason": "INSPIRE names no organization: the sync's neutral-terms table or a greenfield entry must replace it"
+    },
+    {
+      "pattern": "gcLog",
+      "reason": "an internal logging API; a greenfield project has none"
+    },
+    {
+      "pattern": "ADR-[0-9]+",
+      "reason": "the base's decision records do not travel; the rule is stated on its own or the section is excluded"
+    }
+  ],
+  "stacks": [
+    {
+      "stack": "nestjs",
+      "base": "nestjs",
+      "skill": "inspire-code-nestjs",
+      "greenfield": [
+        {
+          "from": "`Mother<T>` from `@genomcore/util` with faker.",
+          "to": "The project's single abstract `Mother<T>`, written once by the first unit that needs one, with `@faker-js/faker`.",
+          "reason": "greenfield: no internal utility package; who writes the Mother<T> is 0300-mother-from-the-scaffold's question, and until it ships the skill's current rule holds"
+        },
+        {
+          "from": "// Sync — Expect.throwStrictEqualError from @genomcore/util",
+          "to": "// Sync — Expect.throwStrictEqualError, the throw-capture helper in test/support/",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "Delegate to `convertToHttpResponse` from `@genomcore/util` (serializes",
+          "to": "Delegate to `convertToHttpResponse`, written once into the shared test support (serializes",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "from `@genomcore/util` (serializes dates",
+          "to": "from the shared test support, written once (serializes dates",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "import { convertToHttpResponse, HttpResponse } from '@genomcore/util';",
+          "to": "import { convertToHttpResponse, HttpResponse } from '../support/http-response';",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "For synchronous code, use the helper from `@genomcore/util`:",
+          "to": "For synchronous code, use the throw-capture helper written once into the shared test support:",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "import { Expect } from '@genomcore/util';",
+          "to": "import { Expect } from '../support/expect';",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": ", or a legacy `gcLog` where one is still in use",
+          "to": "",
+          "reason": "a greenfield project has no legacy logger calls"
+        },
+        {
+          "from": "jest-mock-extended",
+          "to": "vitest-mock-extended",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "jest.fn()",
+          "to": "vi.fn()",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "jest.SpyInstance<",
+          "to": "MockInstance<",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "producerSendMessage = jest",
+          "to": "producerSendMessage = vi",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "Jest compares only the",
+          "to": "Vitest compares only the",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "`testing` skill",
+          "to": "[`testing.md`](testing.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the files it points to"
+        },
+        {
+          "from": "File layout per repo,",
+          "to": "File naming,",
+          "reason": "the layout of the team's repositories is excluded (entrypoint-e2e.md#Where the spec lives)"
+        },
+        {
+          "from": "ADR-0009 context and a worked spec",
+          "to": "why scheduled work is a CronJob, and a worked spec",
+          "reason": "the base's decision records do not travel; the rule is stated on its own"
+        },
+        {
+          "from": "the file layout, the ADR context and the",
+          "to": "the file naming and the",
+          "reason": "the base's decision records and repository layouts do not travel"
+        },
+        {
+          "from": "`references/db-assertions.md`",
+          "to": "[`db-assertions.md`](db-assertions.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/english-api-surface.md`",
+          "to": "[`english-api-surface.md`](english-api-surface.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/env-vars.md`",
+          "to": "[`env-vars.md`](env-vars.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/error-assertions.md`",
+          "to": "[`error-assertions.md`](error-assertions.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/nock-helpers.md`",
+          "to": "[`nock-helpers.md`](nock-helpers.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/entrypoint-e2e.md`",
+          "to": "[`entrypoint-e2e.md`](entrypoint-e2e.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "rules in `SKILL.md`.",
+          "to": "rules in [`testing.md`](testing.md).",
+          "reason": "the base's testing SKILL.md is INSPIRE's references/testing.md, and a path to a shipped file is a link"
+        }
+      ],
+      "exclude": [
+        {
+          "key": "nestjs/coding-standards/SKILL.md#",
+          "reason": "the base skill's own framing (when it loads, how it relates to its sibling skills); references/coding-standards.md has INSPIRE's"
+        },
+        {
+          "key": "nestjs/testing/SKILL.md#",
+          "reason": "the base skill's own framing; references/testing.md has INSPIRE's"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Audit every write with the project's typed audit event",
+          "reason": "INSPIRE states the audit rule in full in references/coding-standards.md § Audit every meaningful domain mutation, which ## Forbidden patterns cites; two statements of one rule drift"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Audit every write with the project's typed audit event/Do not migrate existing `gcLog` calls",
+          "reason": "migrating a deprecated logger: a greenfield project has no legacy calls"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Endpoint versioning lives in one controller",
+          "reason": "conflicts with ## Bindings, which derives every route from the action id with no version segment"
+        },
+        {
+          "key": "nestjs/coding-standards/references/api-versioning.md",
+          "reason": "conflicts with ## Bindings, which derives every route from the action id with no version segment"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Where these are checked",
+          "reason": "says when the base skill loads; INSPIRE serves its stack skills by stack.md profiles"
+        },
+        {
+          "key": "nestjs/tdd/SKILL.md",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself, and the base's testing rules are imported"
+        },
+        {
+          "key": "nestjs/testing/references/entrypoint-e2e.md#ADR-0009 — new scheduled work is a CronJob, never `@Cron`",
+          "reason": "about the team's legacy services and its own decision record; a greenfield project has no in-process scheduler to cover"
+        },
+        {
+          "key": "nestjs/testing/references/entrypoint-e2e.md#Where the spec lives",
+          "reason": "names the team's repositories and their two layouts; a greenfield project has the one layout ## Layering declares, and entrypoint-e2e.md states the file naming"
+        }
+      ]
+    },
+    {
+      "stack": "react",
+      "base": "react",
+      "skill": "inspire-code-react",
+      "greenfield": [],
+      "exclude": []
+    },
+    {
+      "stack": "angular",
+      "base": "angular",
+      "skill": "inspire-code-angular",
+      "greenfield": [],
+      "exclude": []
+    },
+    {
+      "stack": "ios",
+      "base": "ios",
+      "skill": "inspire-code-ios",
+      "greenfield": [],
+      "exclude": []
+    },
+    {
+      "stack": "android",
+      "base": "android",
+      "skill": "inspire-code-android",
+      "greenfield": [],
+      "exclude": []
+    }
+  ],
+  "exclude_folders": [
+    {
+      "folder": "react-native",
+      "reason": "INSPIRE has no React Native stack skill yet (FB1-react-native-profile)"
+    }
+  ]
+}
