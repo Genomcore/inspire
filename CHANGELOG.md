@@ -9,6 +9,27 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.32.0 — 2026-12-15
+
+Upgrade with `/inspire:update`. A layout can now name the components it draws on a
+`**Components:**` line, and INSPIRE Factory builds them before it. A shell that already
+carries the line needs no edit; a shell that draws a catalog component it does not list
+should add it. The deriver changed, so INSPIRE Factory 0.33.0 requires this release, and
+earlier Factory releases refuse it.
+
+### Added
+
+- **A layout names the components it draws on `**Components:**`.** The shell draws its
+  persistent controls itself (an avatar, a sign-out confirm dialog), but a layout's format
+  had no line for them and the deriver read only `**Pattern:**`, so INSPIRE Factory could
+  build the shell before those components, or in another run, and its agent could not
+  read their claims. The deriver now turns each link on a layout's `**Components:**` line
+  into an ordering `requires` edge, as it does for a pattern's and a component's. A
+  layout has no `**Deferred components:**` line, since no component waits for a layout.
+  The edge moves no claim fingerprint, so a built shell that gains the line is not
+  rebuilt for it. The layout template, the layouts README, `inspire-screens` and
+  `derived-contract.md` define the line.
+
 ## 0.31.0 — 2026-12-14
 
 Upgrade with `/inspire:update`. A NestJS project that copied `check-schema-names.mjs` or

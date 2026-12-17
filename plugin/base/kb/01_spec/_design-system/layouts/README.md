@@ -18,6 +18,14 @@ A screen links both: `**Pattern:** [list](../../../_design-system/patterns/list.
 bars, every persistent control — is a layout entry too, `shell.layout.md`, that no screen
 names because it frames every route.
 
+A layout that draws catalog components itself names each one on a `**Components:**` line,
+under `**Pattern:**`, as a pattern and a component do:
+`**Components:** [avatar](../components/avatar.component.md), [confirm-dialog](../components/confirm-dialog.component.md)`.
+INSPIRE Factory builds every component the line names before the layout. The shell, whose
+`**Pattern:**` is `—`, has no other place to say which components its persistent controls
+use. A layout has no `**Deferred components:**` line: no component waits for a layout, so
+the two never form a circle.
+
 ## The shell binds data
 
 The shell is the one layout that shows data and fires actions: the signed-in user in

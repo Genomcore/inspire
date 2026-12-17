@@ -9,12 +9,16 @@
      which data reaches it belongs to the screen. The face shell is a layout
      too — `shell`, with `**Pattern:** —`, framing every route of the faces it
      serves. A linked pattern that does not exist yet is created from its
-     template in the same turn, at **State:** to-extract. -->
+     template in the same turn, at **State:** to-extract. A layout that draws
+     catalog components itself — the shell's avatar, its confirm dialog — names
+     each on `**Components:**`, and INSPIRE Factory builds them before the layout;
+     a layout that draws none omits the line. -->
 # Layout: {layout-name}
 
 **Purpose:** {one-line description of the frame — first body line, greppable}
 **State:** implemented | to-extract
 **Pattern:** [{pattern-name}](../patterns/{pattern-name}.pattern.md)
+**Components:** [{component-name}](../components/{component-name}.component.md), …
 
 {One-paragraph description of the frame and what decides its shape.}
 
