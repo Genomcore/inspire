@@ -4,7 +4,17 @@ Router configuration with lazy loading, functional guards, resolvers,
 signal-based route parameters, nested routes, auxiliary outlets, preloading
 strategies, and route animations.
 
-## Basic setup
+The sections between `base:start` and `base:end` markers are the development team's
+Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
+outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
+differs from an imported section, INSPIRE's text wins.
+
+<!-- base:start angular/angular-routing/SKILL.md sha256:0a2b21196937aa44a2d2ed92d59c47d0f199024ad2a41eb6ca5df6298d5ef340 -->
+# Angular Routing
+
+Configure routing in Angular with lazy loading, functional guards, and signal-based route parameters.
+
+## Basic Setup
 
 ```typescript
 // app.routes.ts
@@ -46,7 +56,7 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 export class App {}
 ```
 
-## Lazy loading
+## Lazy Loading
 
 Load feature modules on demand:
 
@@ -55,13 +65,13 @@ Load feature modules on demand:
 export const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
   { path: 'home', component: Home },
-
+  
   // Lazy load entire feature
   {
     path: 'admin',
     loadChildren: () => import('./admin/admin.routes').then(m => m.adminRoutes),
   },
-
+  
   // Lazy load single component
   {
     path: 'settings',
@@ -77,9 +87,9 @@ export const adminRoutes: Routes = [
 ];
 ```
 
-## Route parameters
+## Route Parameters
 
-### With signal inputs (recommended)
+### With Signal Inputs (Recommended)
 
 ```typescript
 // Route config
@@ -97,7 +107,7 @@ import { Component, input, computed } from '@angular/core';
 export class UserDetail {
   // Route param as signal input
   id = input.required<string>();
-
+  
   // Computed based on route param
   userId = computed(() => parseInt(this.id(), 10));
 }
@@ -116,7 +126,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-### Query parameters
+### Query Parameters
 
 ```typescript
 // Route: /search?q=angular&page=1
@@ -126,12 +136,12 @@ export class Search {
   // Query params as inputs
   q = input<string>('');
   page = input<string>('1');
-
+  
   currentPage = computed(() => parseInt(this.page(), 10));
 }
 ```
 
-### With ActivatedRoute (alternative)
+### With ActivatedRoute (Alternative)
 
 ```typescript
 import { Component, inject } from '@angular/core';
@@ -142,13 +152,13 @@ import { map } from 'rxjs';
 @Component({...})
 export class UserDetail {
   private route = inject(ActivatedRoute);
-
+  
   // Convert route params to signal
   id = toSignal(
     this.route.paramMap.pipe(map(params => params.get('id'))),
     { initialValue: null }
   );
-
+  
   // Query params
   query = toSignal(
     this.route.queryParamMap.pipe(map(params => params.get('q'))),
@@ -157,9 +167,9 @@ export class UserDetail {
 }
 ```
 
-## Functional guards
+## Functional Guards
 
-### Auth guard
+### Auth Guard
 
 ```typescript
 // guards/auth.guard.ts
@@ -169,11 +179,11 @@ import { CanActivateFn, Router } from '@angular/router';
 export const authGuard: CanActivateFn = (route, state) => {
   const authService = inject(Auth);
   const router = inject(Router);
-
+  
   if (authService.isAuthenticated()) {
     return true;
   }
-
+  
   // Redirect to login with return URL
   return router.createUrlTree(['/login'], {
     queryParams: { returnUrl: state.url },
@@ -188,20 +198,20 @@ export const authGuard: CanActivateFn = (route, state) => {
 }
 ```
 
-### Role guard
+### Role Guard
 
 ```typescript
 export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
   return (route, state) => {
     const authService = inject(Auth);
     const router = inject(Router);
-
+    
     const userRole = authService.currentUser()?.role;
-
+    
     if (userRole && allowedRoles.includes(userRole)) {
       return true;
     }
-
+    
     return router.createUrlTree(['/unauthorized']);
   };
 };
@@ -214,7 +224,7 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
 }
 ```
 
-### Can deactivate guard
+### Can Deactivate Guard
 
 ```typescript
 export interface CanDeactivate {
@@ -225,7 +235,7 @@ export const unsavedChangesGuard: CanDeactivateFn<CanDeactivate> = (component) =
   if (component.canDeactivate()) {
     return true;
   }
-
+  
   return confirm('You have unsaved changes. Leave anyway?');
 };
 
@@ -233,7 +243,7 @@ export const unsavedChangesGuard: CanDeactivateFn<CanDeactivate> = (component) =
 @Component({...})
 export class Edit implements CanDeactivate {
   form = inject(FormBuilder).group({...});
-
+  
   canDeactivate(): boolean {
     return !this.form.dirty;
   }
@@ -276,7 +286,7 @@ export class UserDetail {
 }
 ```
 
-## Nested routes
+## Nested Routes
 
 ```typescript
 // Parent route with children
@@ -303,7 +313,7 @@ export const routes: Routes = [
 export class ProductsLayout {}
 ```
 
-## Programmatic navigation
+## Programmatic Navigation
 
 ```typescript
 import { Component, inject } from '@angular/core';
@@ -312,29 +322,29 @@ import { Router } from '@angular/router';
 @Component({...})
 export class Product {
   private router = inject(Router);
-
+  
   // Navigate to route
   goToProducts() {
     this.router.navigate(['/products']);
   }
-
+  
   // Navigate with params
   goToProduct(id: string) {
     this.router.navigate(['/products', id]);
   }
-
+  
   // Navigate with query params
   search(query: string) {
     this.router.navigate(['/search'], {
       queryParams: { q: query, page: 1 },
     });
   }
-
+  
   // Navigate relative to current route
   goToEdit() {
     this.router.navigate(['edit'], { relativeTo: this.route });
   }
-
+  
   // Replace current history entry
   replaceUrl() {
     this.router.navigate(['/new-page'], { replaceUrl: true });
@@ -342,7 +352,7 @@ export class Product {
 }
 ```
 
-## Route data
+## Route Data
 
 ```typescript
 // Static route data
@@ -367,7 +377,7 @@ private route = inject(ActivatedRoute);
 data = toSignal(this.route.data);
 ```
 
-## Router events
+## Router Events
 
 ```typescript
 import { Router, NavigationStart, NavigationEnd } from '@angular/router';
@@ -376,9 +386,9 @@ import { filter } from 'rxjs';
 @Component({...})
 export class AppMain {
   private router = inject(Router);
-
+  
   isNavigating = signal(false);
-
+  
   constructor() {
     this.router.events.pipe(
       filter(e => e instanceof NavigationStart || e instanceof NavigationEnd)
@@ -389,38 +399,52 @@ export class AppMain {
 }
 ```
 
-## Route configuration options
+For advanced patterns, see the patterns further down this file.
+<!-- base:end -->
 
-### Full route options
+<!-- base:start angular/angular-routing/references/routing-patterns.md sha256:8005369d8fe2f045580ae46dc6b067d9fb54fb3cdd3148a583269e0557c9e91c -->
+# Angular Routing Patterns
+
+## Table of Contents
+- [Route Configuration Options](#route-configuration-options)
+- [Authentication Flow](#authentication-flow)
+- [Breadcrumbs](#breadcrumbs)
+- [Tab Navigation](#tab-navigation)
+- [Modal Routes](#modal-routes)
+- [Preloading Strategies](#preloading-strategies)
+
+## Route Configuration Options
+
+### Full Route Options
 
 ```typescript
 {
   path: 'users/:id',
   component: UserCmpt,
-
+  
   // Lazy loading alternatives
   loadComponent: () => import('./user.component').then(m => m.UserCmpt),
   loadChildren: () => import('./user.routes').then(m => m.userRoutes),
-
+  
   // Guards
   canActivate: [authGuard],
   canActivateChild: [authGuard],
   canDeactivate: [unsavedChangesGuard],
   canMatch: [featureFlagGuard],
-
+  
   // Data
   resolve: { user: userResolver },
   data: { title: 'User Profile', animation: 'userPage' },
-
+  
   // Children
   children: [...],
-
+  
   // Outlet
   outlet: 'sidebar',
-
+  
   // Path matching
   pathMatch: 'full', // or 'prefix'
-
+  
   // Title
   title: 'User Profile',
   // Or dynamic title
@@ -428,7 +452,7 @@ export class AppMain {
 }
 ```
 
-### Dynamic title resolver
+### Dynamic Title Resolver
 
 ```typescript
 export const userTitleResolver: ResolveFn<string> = (route) => {
@@ -440,9 +464,9 @@ export const userTitleResolver: ResolveFn<string> = (route) => {
 };
 ```
 
-## Authentication flow
+## Authentication Flow
 
-### Complete auth setup
+### Complete Auth Setup
 
 ```typescript
 // auth.service.ts
@@ -450,40 +474,40 @@ export const userTitleResolver: ResolveFn<string> = (route) => {
 export class Auth {
   private _user = signal<User | null>(null);
   private _token = signal<string | null>(null);
-
+  
   readonly user = this._user.asReadonly();
   readonly isAuthenticated = computed(() => this._user() !== null);
-
+  
   private router = inject(Router);
   private http = inject(HttpClient);
-
+  
   async login(credentials: Credentials): Promise<boolean> {
     try {
       const response = await firstValueFrom(
         this.http.post<AuthResponse>('/api/login', credentials)
       );
-
+      
       this._token.set(response.token);
       this._user.set(response.user);
       localStorage.setItem('token', response.token);
-
+      
       return true;
     } catch {
       return false;
     }
   }
-
+  
   logout(): void {
     this._user.set(null);
     this._token.set(null);
     localStorage.removeItem('token');
     this.router.navigate(['/login']);
   }
-
+  
   async checkAuth(): Promise<boolean> {
     const token = localStorage.getItem('token');
     if (!token) return false;
-
+    
     try {
       const user = await firstValueFrom(
         this.http.get<User>('/api/me')
@@ -502,18 +526,18 @@ export class Auth {
 export const authGuard: CanActivateFn = async (route, state) => {
   const authService = inject(Auth);
   const router = inject(Router);
-
+  
   // Check if already authenticated
   if (authService.isAuthenticated()) {
     return true;
   }
-
+  
   // Try to restore session
   const isValid = await authService.checkAuth();
   if (isValid) {
     return true;
   }
-
+  
   // Redirect to login
   return router.createUrlTree(['/login'], {
     queryParams: { returnUrl: state.url },
@@ -534,16 +558,16 @@ export class Login {
   private authService = inject(Auth);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-
+  
   email = '';
   password = '';
-
+  
   async login() {
     const success = await this.authService.login({
       email: this.email,
       password: this.password,
     });
-
+    
     if (success) {
       const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
       this.router.navigateByUrl(returnUrl);
@@ -560,7 +584,7 @@ export class Login {
 export class Breadcrumb {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-
+  
   breadcrumbs = toSignal(
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
@@ -568,35 +592,35 @@ export class Breadcrumb {
     ),
     { initialValue: [] }
   );
-
+  
   private buildBreadcrumbs(
     route: ActivatedRoute,
     url: string = '',
     breadcrumbs: Breadcrumb[] = []
   ): Breadcrumb[] {
     const children = route.children;
-
+    
     if (children.length === 0) {
       return breadcrumbs;
     }
-
+    
     for (const child of children) {
       const routeUrl = child.snapshot.url
         .map(segment => segment.path)
         .join('/');
-
+      
       if (routeUrl) {
         url += `/${routeUrl}`;
       }
-
+      
       const label = child.snapshot.data['breadcrumb'];
       if (label) {
         breadcrumbs.push({ label, url });
       }
-
+      
       return this.buildBreadcrumbs(child, url, breadcrumbs);
     }
-
+    
     return breadcrumbs;
   }
 }
@@ -638,7 +662,7 @@ export class BreadcrumbCmpt {
 }
 ```
 
-## Tab navigation
+## Tab Navigation
 
 ```typescript
 // tabs-layout.component.ts
@@ -647,8 +671,8 @@ export class BreadcrumbCmpt {
   template: `
     <div class="tabs">
       @for (tab of tabs; track tab.path) {
-        <a
-          [routerLink]="tab.path"
+        <a 
+          [routerLink]="tab.path" 
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: tab.exact }"
         >
@@ -681,7 +705,7 @@ export class TabsLayout {
 }
 ```
 
-## Modal routes
+## Modal Routes
 
 Using auxiliary outlets for modals:
 
@@ -713,16 +737,16 @@ this.router.navigate([{ outlets: { modal: null } }]);
 </a>
 ```
 
-## Preloading strategies
+## Preloading Strategies
 
-### Built-in strategies
+### Built-in Strategies
 
 ```typescript
-import {
-  provideRouter,
+import { 
+  provideRouter, 
   withPreloading,
   PreloadAllModules,
-  NoPreloading
+  NoPreloading 
 } from '@angular/router';
 
 // Preload all lazy modules
@@ -732,7 +756,7 @@ provideRouter(routes, withPreloading(PreloadAllModules))
 provideRouter(routes, withPreloading(NoPreloading))
 ```
 
-### Custom preloading strategy
+### Custom Preloading Strategy
 
 ```typescript
 // selective-preload.strategy.ts
@@ -758,7 +782,7 @@ export class SelectivePreloadStrategy implements PreloadingStrategy {
 provideRouter(routes, withPreloading(SelectivePreloadStrategy))
 ```
 
-### Network-aware preloading
+### Network-Aware Preloading
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -766,25 +790,25 @@ export class NetworkAwarePreloadStrategy implements PreloadingStrategy {
   preload(route: Route, load: () => Observable<any>): Observable<any> {
     // Check network conditions
     const connection = (navigator as any).connection;
-
+    
     if (connection) {
       // Don't preload on slow connections
       if (connection.saveData || connection.effectiveType === '2g') {
         return of(null);
       }
     }
-
+    
     // Preload if marked
     if (route.data?.['preload']) {
       return load();
     }
-
+    
     return of(null);
   }
 }
 ```
 
-## Route animations
+## Route Animations
 
 ```typescript
 // app.routes.ts
@@ -830,14 +854,14 @@ export class AppMain {
 }
 ```
 
-## Scroll position restoration
+## Scroll Position Restoration
 
 ```typescript
 // app.config.ts
-import {
-  provideRouter,
+import { 
+  provideRouter, 
   withInMemoryScrolling,
-  withRouterConfig
+  withRouterConfig 
 } from '@angular/router';
 
 provideRouter(
@@ -851,3 +875,4 @@ provideRouter(
   })
 )
 ```
+<!-- base:end -->

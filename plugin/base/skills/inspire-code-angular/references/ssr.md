@@ -6,9 +6,21 @@ prerendering, TransferState, SEO, caching, and SSR tests. Detect the Angular
 version in use from `@angular/core` in `package.json` before recommending
 version-gated APIs.
 
+The sections between `base:start` and `base:end` markers are the development team's
+Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
+outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
+differs from an imported section, INSPIRE's text wins.
+
+<!-- base:start angular/angular-ssr/SKILL.md sha256:25c6f4f2d641c65f544abca568cb3f9320f0cdb714e99d1b526fb92100e562c4 -->
+# Angular SSR
+
+Implement server-side rendering, hydration, and prerendering in Angular.
+
+> **Version awareness:** Detect the Angular version in use from `@angular/core` in `package.json` before recommending version-gated APIs.
+
 ## Setup
 
-### Add SSR to an existing project
+### Add SSR to Existing Project
 
 ```bash
 ng add @angular/ssr
@@ -16,12 +28,12 @@ ng add @angular/ssr
 
 This adds:
 - `@angular/ssr` package
-- `server.ts` — Express server
-- `src/main.server.ts` — server bootstrap
-- `src/app/app.config.server.ts` — server providers
+- `server.ts` - Express server
+- `src/main.server.ts` - Server bootstrap
+- `src/app/app.config.server.ts` - Server providers
 - Updates `angular.json` with SSR configuration
 
-### Project structure
+### Project Structure
 
 ```
 src/
@@ -55,7 +67,7 @@ const serverConfig: ApplicationConfig = {
 export const config = mergeApplicationConfig(appConfig, serverConfig);
 ```
 
-### Server routes configuration
+### Server Routes Configuration
 
 ```typescript
 // app.routes.server.ts
@@ -85,9 +97,9 @@ export const serverRoutes: ServerRoute[] = [
 ];
 ```
 
-### Render modes
+### Render Modes
 
-| Mode | Description | Use case |
+| Mode | Description | Use Case |
 |------|-------------|----------|
 | `RenderMode.Prerender` | Static HTML at build time | Marketing pages, blogs |
 | `RenderMode.Server` | Dynamic SSR per request | User-specific content |
@@ -95,9 +107,9 @@ export const serverRoutes: ServerRoute[] = [
 
 ## Hydration
 
-### Default hydration
+### Default Hydration
 
-Hydration is enabled with `provideClientHydration()`:
+Hydration is enabled by default with `provideClientHydration()`:
 
 ```typescript
 // app.config.ts
@@ -111,10 +123,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-### Incremental hydration
+### Incremental Hydration
 
-Incremental hydration (`@defer (hydrate ...)`) was introduced in Angular 19
-(developer preview) and is stable since Angular 20.
+> **Note:** Incremental hydration (`@defer (hydrate ...)`) was introduced in Angular 19 (developer preview) and is **stable since Angular 20**.
 
 Defer hydration of specific components:
 
@@ -127,17 +138,17 @@ Defer hydration of specific components:
     } @placeholder {
       <div class="comments-placeholder">Loading comments...</div>
     }
-
+    
     <!-- Hydrate on interaction -->
     @defer (hydrate on interaction) {
       <app-interactive-chart [data]="chartData" />
     }
-
+    
     <!-- Hydrate on idle -->
     @defer (hydrate on idle) {
       <app-recommendations />
     }
-
+    
     <!-- Never hydrate (static only) -->
     @defer (hydrate never) {
       <app-static-footer />
@@ -150,7 +161,7 @@ export class Post {
 }
 ```
 
-### Hydration triggers
+### Hydration Triggers
 
 | Trigger | Description |
 |---------|-------------|
@@ -162,7 +173,7 @@ export class Post {
 | `hydrate when condition` | When expression is true |
 | `hydrate never` | Never hydrate (static) |
 
-### Event replay
+### Event Replay
 
 Capture user events before hydration completes:
 
@@ -176,9 +187,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-## Browser-only code
+## Browser-Only Code
 
-### Platform detection
+### Platform Detection
 
 ```typescript
 import { PLATFORM_ID, inject } from '@angular/core';
@@ -187,7 +198,7 @@ import { isPlatformBrowser, isPlatformServer } from '@angular/common';
 @Component({...})
 export class My {
   private platformId = inject(PLATFORM_ID);
-
+  
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       // Browser-only code
@@ -199,7 +210,7 @@ export class My {
 
 ### afterNextRender / afterRender
 
-Run code only in the browser after rendering:
+Run code only in browser after rendering:
 
 ```typescript
 import { afterNextRender, afterRender } from '@angular/core';
@@ -211,13 +222,13 @@ export class Chart {
     afterNextRender(() => {
       this.initChart();
     });
-
+    
     // Runs after every render (browser only)
     afterRender(() => {
       this.updateChart();
     });
   }
-
+  
   private initChart() {
     // Safe to use DOM APIs here
     const canvas = document.getElementById('chart');
@@ -226,7 +237,7 @@ export class Chart {
 }
 ```
 
-### Inject browser APIs safely
+### Inject Browser APIs Safely
 
 ```typescript
 // tokens.ts
@@ -253,11 +264,11 @@ export const LOCAL_STORAGE = new InjectionToken<Storage | null>('LocalStorage', 
 @Injectable({ providedIn: 'root' })
 export class Storage {
   private storage = inject(LOCAL_STORAGE);
-
+  
   get(key: string): string | null {
     return this.storage?.getItem(key) ?? null;
   }
-
+  
   set(key: string, value: string): void {
     this.storage?.setItem(key, value);
   }
@@ -266,7 +277,7 @@ export class Storage {
 
 ## Prerendering
 
-### Static routes
+### Static Routes
 
 ```typescript
 // app.routes.server.ts
@@ -278,7 +289,7 @@ export const serverRoutes: ServerRoute[] = [
 ];
 ```
 
-### Dynamic routes with getPrerenderParams
+### Dynamic Routes with getPrerenderParams
 
 ```typescript
 // app.routes.server.ts
@@ -308,7 +319,7 @@ export const serverRoutes: ServerRoute[] = [
 ];
 ```
 
-### Prerender fallback options
+### Prerender Fallback Options
 
 | Fallback | Description |
 |----------|-------------|
@@ -316,7 +327,7 @@ export const serverRoutes: ServerRoute[] = [
 | `PrerenderFallback.Client` | Client-side rendering |
 | `PrerenderFallback.None` | 404 for non-prerendered routes |
 
-## HTTP caching
+## HTTP Caching
 
 ### TransferState
 
@@ -350,7 +361,7 @@ export class Product {
   private http = inject(HttpClient);
   private transferState = inject(TransferState);
   private platformId = inject(PLATFORM_ID);
-
+  
   getProducts(): Observable<Product[]> {
     // Check if data was transferred from server
     if (this.transferState.hasKey(PRODUCTS_KEY)) {
@@ -358,7 +369,7 @@ export class Product {
       this.transferState.remove(PRODUCTS_KEY);
       return of(products);
     }
-
+    
     return this.http.get<Product[]>('/api/products').pipe(
       tap(products => {
         // Store for transfer on server
@@ -371,9 +382,9 @@ export class Product {
 }
 ```
 
-## Build and deploy
+## Build and Deploy
 
-### Build commands
+### Build Commands
 
 ```bash
 # Build with SSR
@@ -386,7 +397,7 @@ dist/
 │   └── server/       # Server bundle
 ```
 
-### Run SSR server
+### Run SSR Server
 
 ```bash
 # Development
@@ -396,7 +407,7 @@ npm run serve:ssr:my-app
 node dist/my-app/server/server.mjs
 ```
 
-### Deploy to a Node.js host
+### Deploy to Node.js Host
 
 ```javascript
 // server.ts (generated)
@@ -434,9 +445,23 @@ app.listen(4000, () => {
 });
 ```
 
-## Hydration debugging
+For advanced patterns, see the patterns further down this file.
+<!-- base:end -->
 
-### Common hydration mismatches
+<!-- base:start angular/angular-ssr/references/ssr-patterns.md sha256:9cb54f1de22f57caa762b4f1a83add9f6b0b2535a26aba2dc4812fb4a31f5673 -->
+# Angular SSR Patterns
+
+## Table of Contents
+- [Hydration Debugging](#hydration-debugging)
+- [SEO Optimization](#seo-optimization)
+- [Authentication with SSR](#authentication-with-ssr)
+- [Caching Strategies](#caching-strategies)
+- [Error Handling](#error-handling)
+- [Performance Optimization](#performance-optimization)
+
+## Hydration Debugging
+
+### Common Hydration Mismatches
 
 ```typescript
 // Problem: Different content on server vs client
@@ -454,7 +479,7 @@ export class Time {
 })
 export class Time {
   currentTime = signal('');
-
+  
   constructor() {
     afterNextRender(() => {
       this.currentTime.set(new Date().toLocaleTimeString());
@@ -463,7 +488,7 @@ export class Time {
 }
 ```
 
-### Skip hydration for dynamic content
+### Skip Hydration for Dynamic Content
 
 ```typescript
 @Component({
@@ -477,7 +502,7 @@ export class Time {
 export class Page {}
 ```
 
-### Debug hydration issues
+### Debug Hydration Issues
 
 ```typescript
 // Enable hydration debugging in development
@@ -493,9 +518,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-## SEO optimization
+## SEO Optimization
 
-### Meta tags service
+### Meta Tags Service
 
 ```typescript
 import { Injectable, inject } from '@angular/core';
@@ -507,7 +532,7 @@ export class Seo {
   private meta = inject(Meta);
   private title = inject(Title);
   private document = inject(DOCUMENT);
-
+  
   updateMetaTags(config: {
     title: string;
     description: string;
@@ -518,52 +543,52 @@ export class Seo {
     // Basic meta
     this.title.setTitle(config.title);
     this.meta.updateTag({ name: 'description', content: config.description });
-
+    
     // Open Graph
     this.meta.updateTag({ property: 'og:title', content: config.title });
     this.meta.updateTag({ property: 'og:description', content: config.description });
     this.meta.updateTag({ property: 'og:type', content: config.type || 'website' });
-
+    
     if (config.image) {
       this.meta.updateTag({ property: 'og:image', content: config.image });
     }
-
+    
     if (config.url) {
       this.meta.updateTag({ property: 'og:url', content: config.url });
       this.updateCanonicalUrl(config.url);
     }
-
+    
     // Twitter Card
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
     this.meta.updateTag({ name: 'twitter:title', content: config.title });
     this.meta.updateTag({ name: 'twitter:description', content: config.description });
-
+    
     if (config.image) {
       this.meta.updateTag({ name: 'twitter:image', content: config.image });
     }
   }
-
+  
   private updateCanonicalUrl(url: string) {
     let link: HTMLLinkElement | null = this.document.querySelector('link[rel="canonical"]');
-
+    
     if (!link) {
       link = this.document.createElement('link');
       link.setAttribute('rel', 'canonical');
       this.document.head.appendChild(link);
     }
-
+    
     link.setAttribute('href', url);
   }
-
+  
   setJsonLd(data: object) {
     let script: HTMLScriptElement | null = this.document.querySelector('script[type="application/ld+json"]');
-
+    
     if (!script) {
       script = this.document.createElement('script');
       script.type = 'application/ld+json';
       this.document.head.appendChild(script);
     }
-
+    
     script.textContent = JSON.stringify(data);
   }
 }
@@ -573,7 +598,7 @@ export class Seo {
 export class Product {
   private seo = inject(Seo);
   product = input.required<Product>();
-
+  
   constructor() {
     effect(() => {
       const product = this.product();
@@ -581,10 +606,10 @@ export class Product {
         title: `${product.name} | My Store`,
         description: product.description,
         image: product.imageUrl,
-        url: `https://example.com/products/${product.id}`,
+        url: `https://mystore.com/products/${product.id}`,
         type: 'product',
       });
-
+      
       this.seo.setJsonLd({
         '@context': 'https://schema.org',
         '@type': 'Product',
@@ -602,7 +627,7 @@ export class Product {
 }
 ```
 
-### Route-based SEO with resolvers
+### Route-Based SEO with Resolvers
 
 ```typescript
 // seo.resolver.ts
@@ -610,7 +635,7 @@ export const seoResolver: ResolveFn<SeoData> = async (route) => {
   const productId = route.paramMap.get('id')!;
   const productService = inject(Product);
   const product = await productService.getById(productId);
-
+  
   return {
     title: `${product.name} | My Store`,
     description: product.description,
@@ -630,7 +655,7 @@ export const seoResolver: ResolveFn<SeoData> = async (route) => {
 export class Product {
   private seo = inject(Seo);
   seoData = input.required<SeoData>(); // From resolver
-
+  
   constructor() {
     effect(() => {
       this.seo.updateMetaTags(this.seoData());
@@ -641,7 +666,7 @@ export class Product {
 
 ## Authentication with SSR
 
-### Cookie-based auth
+### Cookie-Based Auth
 
 ```typescript
 // Server-side cookie reading
@@ -651,7 +676,7 @@ import { REQUEST } from '@angular/ssr/tokens';
 export class Auth {
   private request = inject(REQUEST, { optional: true });
   private platformId = inject(PLATFORM_ID);
-
+  
   getToken(): string | null {
     if (isPlatformServer(this.platformId) && this.request) {
       // Read from request cookies on server
@@ -659,19 +684,19 @@ export class Auth {
       const match = cookies.match(/auth_token=([^;]+)/);
       return match ? match[1] : null;
     }
-
+    
     if (isPlatformBrowser(this.platformId)) {
       // Read from document cookies on client
       const match = document.cookie.match(/auth_token=([^;]+)/);
       return match ? match[1] : null;
     }
-
+    
     return null;
   }
 }
 ```
 
-### Skip SSR for authenticated routes
+### Skip SSR for Authenticated Routes
 
 ```typescript
 // app.routes.server.ts
@@ -679,7 +704,7 @@ export const serverRoutes: ServerRoute[] = [
   // Public routes - prerender
   { path: '', renderMode: RenderMode.Prerender },
   { path: 'products', renderMode: RenderMode.Prerender },
-
+  
   // Authenticated routes - client only
   { path: 'dashboard', renderMode: RenderMode.Client },
   { path: 'profile', renderMode: RenderMode.Client },
@@ -687,9 +712,9 @@ export const serverRoutes: ServerRoute[] = [
 ];
 ```
 
-## Caching strategies
+## Caching Strategies
 
-### HTTP cache headers
+### HTTP Cache Headers
 
 ```typescript
 // server.ts
@@ -699,7 +724,7 @@ import { REQUEST, RESPONSE_INIT } from '@angular/ssr/tokens';
 @Component({...})
 export class ProductList {
   private responseInit = inject(RESPONSE_INIT, { optional: true });
-
+  
   constructor() {
     // Set cache headers for SSR response
     if (this.responseInit) {
@@ -712,7 +737,7 @@ export class ProductList {
 }
 ```
 
-### CDN caching with Vary headers
+### CDN Caching with Vary Headers
 
 ```typescript
 // server.ts - Express middleware
@@ -723,7 +748,7 @@ app.use((req, res, next) => {
 });
 ```
 
-### Stale-while-revalidate
+### Stale-While-Revalidate
 
 ```typescript
 // Set SWR headers for dynamic content
@@ -732,9 +757,9 @@ this.responseInit.headers = {
 };
 ```
 
-## Error handling
+## Error Handling
 
-### SSR error boundaries
+### SSR Error Boundaries
 
 ```typescript
 // error-handler.ts
@@ -745,7 +770,7 @@ import { isPlatformServer } from '@angular/common';
 @Injectable()
 export class SsrError implements ErrorHandler {
   private platformId = inject(PLATFORM_ID);
-
+  
   handleError(error: Error) {
     if (isPlatformServer(this.platformId)) {
       // Log server errors
@@ -762,7 +787,7 @@ export class SsrError implements ErrorHandler {
 { provide: ErrorHandler, useClass: SsrError }
 ```
 
-### Graceful degradation
+### Graceful Degradation
 
 ```typescript
 @Component({
@@ -777,14 +802,14 @@ export class SsrError implements ErrorHandler {
 })
 export class PageCmpt {
   private dataService = inject(Data);
-
+  
   data = signal<Data | null>(null);
   dataError = signal(false);
-
+  
   constructor() {
     this.loadData();
   }
-
+  
   private async loadData() {
     try {
       const data = await this.dataService.getData();
@@ -796,9 +821,11 @@ export class PageCmpt {
 }
 ```
 
-## Performance optimization
+## Performance Optimization
 
-### Lazy hydration strategy
+### Lazy Hydration Strategy
+
+> **Note:** Incremental hydration was introduced in Angular 19 (developer preview) and is **stable since Angular 20**.
 
 ```typescript
 @Component({
@@ -834,7 +861,7 @@ export class PageCmpt {
 export class ProductPage {}
 ```
 
-### Preload critical data
+### Preload Critical Data
 
 ```typescript
 // app.routes.server.ts
@@ -851,10 +878,9 @@ export const serverRoutes: ServerRoute[] = [
 ];
 ```
 
-### Streaming SSR (experimental)
+### Streaming SSR (Experimental)
 
-Streaming SSR was introduced as experimental in Angular 19 — verify its
-current status for the Angular version in use.
+> **Note:** Streaming SSR was introduced as experimental in Angular 19 — verify its current status for the Angular version in use.
 
 ```typescript
 // Enable streaming for faster TTFB
@@ -870,7 +896,7 @@ const serverConfig: ApplicationConfig = {
 
 ## Testing SSR
 
-### Test server rendering
+### Test Server Rendering
 
 ```typescript
 import { renderApplication } from '@angular/platform-server';
@@ -884,25 +910,25 @@ describe('SSR', () => {
       providers: config.providers,
       url: '/',
     });
-
+    
     expect(html).toContain('<h1>Welcome</h1>');
     expect(html).toContain('</app-root>');
   });
-
+  
   it('should render product page with data', async () => {
     const html = await renderApplication(App, {
       appId: 'my-app',
       providers: config.providers,
       url: '/products/123',
     });
-
+    
     expect(html).toContain('Product Name');
     expect(html).not.toContain('Loading...');
   });
 });
 ```
 
-### Test hydration
+### Test Hydration
 
 ```typescript
 import { TestBed } from '@angular/core/testing';
@@ -914,13 +940,14 @@ describe('Hydration', () => {
       providers: [provideClientHydration()],
     });
   });
-
+  
   it('should hydrate without errors', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-
+    
     // No hydration mismatch errors should be thrown
     expect(fixture.componentInstance).toBeTruthy();
   });
 });
 ```
+<!-- base:end -->

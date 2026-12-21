@@ -4,9 +4,19 @@ Angular CLI and development tooling: project setup, code generation, dev
 server, builds, tests, linting, workspace configuration, budgets, path
 aliases, proxies, and CI examples.
 
-## Project setup
+The sections between `base:start` and `base:end` markers are the development team's
+Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
+outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
+differs from an imported section, INSPIRE's text wins.
 
-### Create a new project
+<!-- base:start angular/angular-tooling/SKILL.md sha256:55aae8f669e0ddd249dc1df7ff05826deb00a716445a5dd3c51df989c840310a -->
+# Angular Tooling
+
+Use Angular CLI and development tools for efficient Angular development.
+
+## Project Setup
+
+### Create New Project
 
 ```bash
 # Create new standalone project (default since v17)
@@ -22,7 +32,7 @@ ng new my-app --skip-tests
 ng new my-app --minimal --inline-style --inline-template
 ```
 
-### Project structure
+### Project Structure
 
 ```
 my-app/
@@ -41,7 +51,7 @@ my-app/
 └── tsconfig.app.json
 ```
 
-## Code generation
+## Code Generation
 
 ### Components
 
@@ -73,7 +83,7 @@ ng g s services/user
 ng g s services/api --skip-tests
 ```
 
-### Other schematics
+### Other Schematics
 
 ```bash
 # Directive
@@ -100,7 +110,15 @@ ng g enum models/status
 ng g class models/product
 ```
 
-## Development server
+### Generate with Path Alias
+
+```bash
+# Components in feature folders
+ng g c @features/products/product-list
+ng g c @shared/ui/button
+```
+
+## Development Server
 
 ```bash
 # Start dev server
@@ -121,13 +139,13 @@ ng serve --ssl --ssl-key ./ssl/key.pem --ssl-cert ./ssl/cert.pem
 
 ## Building
 
-### Development build
+### Development Build
 
 ```bash
 ng build
 ```
 
-### Production build
+### Production Build
 
 ```bash
 ng build --configuration=production
@@ -138,7 +156,7 @@ ng build -c production --source-map=false
 ng build -c production --named-chunks
 ```
 
-### Build output
+### Build Output
 
 ```
 dist/my-app/
@@ -153,7 +171,7 @@ dist/my-app/
 
 ## Testing
 
-### Unit tests
+### Unit Tests
 
 ```bash
 # Run tests
@@ -170,7 +188,7 @@ ng test --code-coverage
 ng test --include=**/user.service.spec.ts
 ```
 
-### E2E tests
+### E2E Tests
 
 ```bash
 # Run e2e (if configured)
@@ -189,7 +207,7 @@ ng lint --fix
 
 ## Configuration
 
-### angular.json key sections
+### angular.json Key Sections
 
 ```json
 {
@@ -232,7 +250,7 @@ ng lint --fix
 }
 ```
 
-### Environment configuration
+### Environment Configuration
 
 ```typescript
 // src/environments/environment.ts
@@ -265,9 +283,9 @@ Configure in angular.json:
 }
 ```
 
-## Adding libraries
+## Adding Libraries
 
-### Angular libraries
+### Angular Libraries
 
 ```bash
 # Add Angular Material
@@ -283,7 +301,7 @@ ng add @angular/ssr
 ng add @angular/localize
 ```
 
-### Third-party libraries
+### Third-Party Libraries
 
 ```bash
 # Install and configure
@@ -293,7 +311,7 @@ npm install @ngrx/signals
 ng add @ngrx/store
 ```
 
-## Updating Angular
+## Update Angular
 
 ```bash
 # Check for updates
@@ -309,7 +327,7 @@ ng update --all
 ng update @angular/core @angular/cli --force
 ```
 
-## Performance analysis
+## Performance Analysis
 
 ```bash
 # Build with stats
@@ -338,9 +356,23 @@ npx esbuild-visualizer --metadata dist/my-app/browser/stats.json --open
 rm -rf .angular/cache
 ```
 
-## Custom schematics
+For advanced configuration, see the patterns further down this file.
+<!-- base:end -->
 
-### Generate a schematic collection
+<!-- base:start angular/angular-tooling/references/tooling-patterns.md sha256:52164f069e885db7b733ae0637ef9b64442a354ec8825261f1366c316b2fbd7d -->
+# Angular Tooling Patterns
+
+## Table of Contents
+- [Custom Schematics](#custom-schematics)
+- [Build Optimization](#build-optimization)
+- [Multi-Project Workspace](#multi-project-workspace)
+- [CI/CD Configuration](#cicd-configuration)
+- [Path Aliases](#path-aliases)
+- [Proxy Configuration](#proxy-configuration)
+
+## Custom Schematics
+
+### Generate Schematic Collection
 
 ```bash
 # Install schematics CLI
@@ -350,7 +382,7 @@ npm install -g @angular-devkit/schematics-cli
 schematics blank --name=my-schematics
 ```
 
-### Simple component schematic
+### Simple Component Schematic
 
 ```typescript
 // src/my-component/index.ts
@@ -366,13 +398,13 @@ export function myComponent(options: { name: string; path: string }): Rule {
       }),
       move(options.path),
     ]);
-
+    
     return mergeWith(templateSource)(tree, context);
   };
 }
 ```
 
-### Use custom schematics
+### Use Custom Schematics
 
 ```bash
 # Link locally
@@ -382,9 +414,9 @@ npm link ./my-schematics
 ng generate my-schematics:my-component --name=test --path=src/app
 ```
 
-## Build optimization
+## Build Optimization
 
-### Budget configuration
+### Budget Configuration
 
 ```json
 {
@@ -408,19 +440,19 @@ ng generate my-schematics:my-component --name=test --path=src/app
 }
 ```
 
-### Browser targets
+### Differential Loading
 
-Modern Angular builds for modern browsers by default:
+Automatic in modern Angular - builds for modern browsers by default.
 
-```
-# .browserslistrc
+```json
+// .browserslistrc
 last 2 Chrome versions
 last 2 Firefox versions
 last 2 Safari versions
 last 2 Edge versions
 ```
 
-### Code splitting
+### Code Splitting
 
 ```typescript
 // Lazy load routes for automatic code splitting
@@ -436,7 +468,7 @@ export const routes: Routes = [
 ];
 ```
 
-### Tree shaking
+### Tree Shaking
 
 Ensure proper imports for tree shaking:
 
@@ -448,7 +480,7 @@ import { map, filter } from 'rxjs';
 import * as rxjs from 'rxjs';
 ```
 
-### Preload strategy
+### Preload Strategy
 
 ```typescript
 // app.config.ts
@@ -461,9 +493,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-## Multi-project workspace
+## Multi-Project Workspace
 
-### Create a workspace
+### Create Workspace
 
 ```bash
 # Create empty workspace
@@ -480,7 +512,7 @@ ng generate library shared-ui
 ng generate library data-access
 ```
 
-### Workspace structure
+### Workspace Structure
 
 ```
 my-workspace/
@@ -497,7 +529,7 @@ my-workspace/
 └── package.json
 ```
 
-### Build a specific project
+### Build Specific Project
 
 ```bash
 ng build main-app
@@ -505,7 +537,7 @@ ng build shared-ui
 ng serve admin-app
 ```
 
-### Library configuration
+### Library Configuration
 
 ```json
 // projects/shared-ui/ng-package.json
@@ -518,7 +550,7 @@ ng serve admin-app
 }
 ```
 
-### Using a library in an app
+### Using Library in App
 
 ```typescript
 // After building library: ng build shared-ui
@@ -531,7 +563,7 @@ import { Button } from 'shared-ui';
 export class App {}
 ```
 
-## CI configuration
+## CI/CD Configuration
 
 ### GitHub Actions
 
@@ -548,27 +580,32 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    
     steps:
       - uses: actions/checkout@v4
-
+      
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-
+      
       - name: Install dependencies
         run: npm ci
-
+      
       - name: Lint
         run: npm run lint
-
+      
       - name: Test
         run: npm run test -- --watch=false --browsers=ChromeHeadless --code-coverage
-
+      
       - name: Build
         run: npm run build -- -c production
+      
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./coverage/lcov.info
 ```
 
 ### GitLab CI
@@ -607,7 +644,7 @@ build:
       - dist/
 ```
 
-## Path aliases
+## Path Aliases
 
 ### Configure tsconfig.json
 
@@ -636,9 +673,9 @@ import { User } from '../../../core/services/user.service';
 import { User } from '@core/services/user.service';
 ```
 
-## Proxy configuration
+## Proxy Configuration
 
-### Development proxy
+### Development Proxy
 
 ```json
 // proxy.conf.json
@@ -676,13 +713,11 @@ import { User } from '@core/services/user.service';
 ng serve --proxy-config proxy.conf.json
 ```
 
-## Custom builders
+## Custom Builders
 
-### Using esbuild (default for new projects since v17)
+### Using esbuild (Default for new projects since v17)
 
-The `application` builder uses esbuild by default. Existing projects may
-still use `@angular-builders/custom-webpack` or
-`@angular-devkit/build-angular:browser`. Both remain supported.
+> **Note:** The `application` builder uses esbuild by default. Existing projects may still use `@angular-builders/custom-webpack` or `@angular-devkit/build-angular:browser`. Both remain supported.
 
 ```json
 {
@@ -697,7 +732,7 @@ still use `@angular-builders/custom-webpack` or
 }
 ```
 
-### SSR configuration
+### SSR Configuration
 
 ```bash
 # Add SSR
@@ -722,7 +757,7 @@ ng add @angular/ssr
 
 ## Debugging
 
-### Source maps
+### Source Maps
 
 ```json
 {
@@ -742,14 +777,14 @@ ng add @angular/ssr
 }
 ```
 
-### Verbose logging
+### Verbose Logging
 
 ```bash
 ng build --verbose
 ng serve --verbose
 ```
 
-### Debug tests
+### Debug Tests
 
 ```bash
 # Run tests with debugging
@@ -758,7 +793,7 @@ ng test --browsers=Chrome
 # In Chrome DevTools, open Sources tab and set breakpoints
 ```
 
-## Package scripts
+## Package Scripts
 
 ```json
 {
@@ -775,3 +810,8 @@ ng test --browsers=Chrome
   }
 }
 ```
+<!-- base:end -->
+
+**In INSPIRE:** the `application` builder uses esbuild by default. Existing projects may
+still use `@angular-builders/custom-webpack` or `@angular-devkit/build-angular:browser`;
+both remain supported.

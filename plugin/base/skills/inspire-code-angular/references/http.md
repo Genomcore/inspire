@@ -5,11 +5,21 @@ versions, the signal-based `resource()` and `httpResource()`. Detect the
 Angular version in use from `@angular/core` in `package.json` before
 recommending version-gated APIs.
 
-## httpResource() — signal-based HTTP
+The sections between `base:start` and `base:end` markers are the development team's
+Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
+outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
+differs from an imported section, INSPIRE's text wins.
 
-`httpResource()` was introduced in Angular 19.2 (developer preview) and is
-stable since Angular 22. In v19–v21 the API may differ — verify for the
-Angular version in use.
+<!-- base:start angular/angular-http/SKILL.md sha256:917d9c527dc935749eed9029591ada4d60f66c391fce22bfa9b9320eb0c48c42 -->
+# Angular HTTP & Data Fetching
+
+Fetch data in Angular using the traditional `HttpClient`, and optionally the signal-based `resource()` and `httpResource()`.
+
+> **Version awareness:** Detect the Angular version in use from `@angular/core` in `package.json` before recommending version-gated APIs.
+
+## httpResource() - Signal-Based HTTP
+
+> **Note:** `httpResource()` was introduced in Angular 19.2 (developer preview) and is **stable since Angular 22**. In v19–v21 the API may differ — verify for the Angular version in use.
 
 `httpResource()` wraps HttpClient with signal-based state management:
 
@@ -39,13 +49,13 @@ interface User {
 })
 export class UserProfile {
   userId = signal('123');
-
+  
   // Reactive HTTP resource - refetches when userId changes
   userResource = httpResource<User>(() => `/api/users/${this.userId()}`);
 }
 ```
 
-### httpResource options
+### httpResource Options
 
 ```typescript
 // Simple GET request
@@ -71,7 +81,7 @@ userResource = httpResource<User>(() => {
 });
 ```
 
-### Resource state
+### Resource State
 
 ```typescript
 // Status signals
@@ -87,11 +97,9 @@ userResource.set(value)   // Set local value
 userResource.update(fn)   // Update local value
 ```
 
-## resource() — generic async data
+## resource() - Generic Async Data
 
-`resource()` was introduced in Angular 19 (developer preview) and is stable
-since Angular 22. In v19–v21 the API may differ — verify for the Angular
-version in use.
+> **Note:** `resource()` was introduced in Angular 19 (developer preview) and is **stable since Angular 22**. In v19–v21 the API may differ — verify for the Angular version in use.
 
 For non-HTTP async operations or custom fetch logic:
 
@@ -101,15 +109,15 @@ import { resource, signal } from '@angular/core';
 @Component({...})
 export class Search {
   query = signal('');
-
+  
   searchResource = resource({
     // Reactive params - triggers reload when changed
     params: () => ({ q: this.query() }),
-
+    
     // Async loader function
     loader: async ({ params, abortSignal }) => {
       if (!params.q) return [];
-
+      
       const response = await fetch(`/api/search?q=${params.q}`, {
         signal: abortSignal,
       });
@@ -119,7 +127,7 @@ export class Search {
 }
 ```
 
-### Resource with default value
+### Resource with Default Value
 
 ```typescript
 todosResource = resource({
@@ -134,7 +142,7 @@ todosResource = resource({
 // value() returns Todo[] (never undefined)
 ```
 
-### Conditional loading
+### Conditional Loading
 
 ```typescript
 const userId = signal<string | null>(null);
@@ -152,9 +160,9 @@ userResource = resource({
 // Status is 'idle' when params returns undefined
 ```
 
-## HttpClient — traditional approach
+## HttpClient - Traditional Approach
 
-For complex scenarios or when Observable operators are needed:
+For complex scenarios or when you need Observable operators:
 
 ```typescript
 import { Component, inject } from '@angular/core';
@@ -164,19 +172,19 @@ import { toSignal } from '@angular/core/rxjs-interop';
 @Component({...})
 export class Users {
   private http = inject(HttpClient);
-
+  
   // Convert Observable to Signal
   users = toSignal(
     this.http.get<User[]>('/api/users'),
     { initialValue: [] }
   );
-
+  
   // Or use Observable directly
   users$ = this.http.get<User[]>('/api/users');
 }
 ```
 
-### HTTP methods
+### HTTP Methods
 
 ```typescript
 private http = inject(HttpClient);
@@ -207,7 +215,7 @@ deleteUser(id: string) {
 }
 ```
 
-### Request options
+### Request Options
 
 ```typescript
 this.http.get<User[]>('/api/users', {
@@ -227,7 +235,7 @@ this.http.get<User[]>('/api/users', {
 
 ## Interceptors
 
-### Functional interceptor (recommended)
+### Functional Interceptor (Recommended)
 
 ```typescript
 // auth.interceptor.ts
@@ -237,13 +245,13 @@ import { inject } from '@angular/core';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(Auth);
   const token = authService.token();
-
+  
   if (token) {
     req = req.clone({
       setHeaders: { Authorization: `Bearer ${token}` },
     });
   }
-
+  
   return next(req);
 };
 
@@ -271,7 +279,7 @@ export const loggingInterceptor: HttpInterceptorFn = (req, next) => {
 };
 ```
 
-### Register interceptors
+### Register Interceptors
 
 ```typescript
 // app.config.ts
@@ -290,7 +298,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-## Error handling
+## Error Handling
 
 ### With httpResource
 
@@ -307,7 +315,7 @@ export const appConfig: ApplicationConfig = {
 })
 export class UserCmpt {
   userResource = httpResource<User>(() => `/api/users/${this.userId()}`);
-
+  
   getErrorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       return error.error?.message || `Error ${error.status}: ${error.statusText}`;
@@ -333,7 +341,7 @@ getUser(id: string) {
 }
 ```
 
-## Loading states pattern
+## Loading States Pattern
 
 ```typescript
 @Component({
@@ -353,9 +361,9 @@ getUser(id: string) {
         <app-data [data]="dataResource.value()" />
       }
       @case ('error') {
-        <app-error
-          [error]="dataResource.error()"
-          (retry)="dataResource.reload()"
+        <app-error 
+          [error]="dataResource.error()" 
+          (retry)="dataResource.reload()" 
         />
       }
     }
@@ -363,20 +371,34 @@ getUser(id: string) {
 })
 export class Data {
   query = signal('');
-  dataResource = httpResource<Data[]>(() =>
+  dataResource = httpResource<Data[]>(() => 
     this.query() ? `/api/search?q=${this.query()}` : undefined
   );
 }
 ```
 
-## Service layer pattern
+For advanced patterns, see the patterns further down this file.
+<!-- base:end -->
+
+<!-- base:start angular/angular-http/references/http-patterns.md sha256:a447dcc2f4dfeae5efe509b5aff1bbb0968dc252776ea42657bef2fe60f64dc7 -->
+# Angular HTTP Patterns
+
+## Table of Contents
+- [Service Layer Pattern](#service-layer-pattern)
+- [Caching Strategies](#caching-strategies)
+- [Pagination](#pagination)
+- [File Upload](#file-upload)
+- [Request Cancellation](#request-cancellation)
+- [Testing HTTP](#testing-http)
+
+## Service Layer Pattern
 
 Encapsulate HTTP logic in services:
 
 ```typescript
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { httpResource } from '@angular/common/http';
+import { httpResource } from '@angular/common/http'; // Introduced in Angular 19.2, stable since Angular 22
 
 export interface User {
   id: string;
@@ -388,47 +410,47 @@ export interface User {
 export class User {
   private http = inject(HttpClient);
   private baseUrl = '/api/users';
-
+  
   // Current user ID for reactive fetching
   private currentUserId = signal<string | null>(null);
-
+  
   // Reactive resource that updates when currentUserId changes
   currentUser = httpResource<User>(() => {
     const id = this.currentUserId();
     return id ? `${this.baseUrl}/${id}` : undefined;
   });
-
+  
   // Set current user to fetch
   selectUser(id: string) {
     this.currentUserId.set(id);
   }
-
+  
   // CRUD operations
   getAll() {
     return this.http.get<User[]>(this.baseUrl);
   }
-
+  
   getById(id: string) {
     return this.http.get<User>(`${this.baseUrl}/${id}`);
   }
-
+  
   create(user: Omit<User, 'id'>) {
     return this.http.post<User>(this.baseUrl, user);
   }
-
+  
   update(id: string, user: Partial<User>) {
     return this.http.patch<User>(`${this.baseUrl}/${id}`, user);
   }
-
+  
   delete(id: string) {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }
 ```
 
-## Caching strategies
+## Caching Strategies
 
-### Simple in-memory cache
+### Simple In-Memory Cache
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -436,21 +458,21 @@ export class CachedUser {
   private http = inject(HttpClient);
   private cache = new Map<string, { data: User; timestamp: number }>();
   private cacheDuration = 5 * 60 * 1000; // 5 minutes
-
+  
   getUser(id: string): Observable<User> {
     const cached = this.cache.get(id);
-
+    
     if (cached && Date.now() - cached.timestamp < this.cacheDuration) {
       return of(cached.data);
     }
-
+    
     return this.http.get<User>(`/api/users/${id}`).pipe(
       tap(user => {
         this.cache.set(id, { data: user, timestamp: Date.now() });
       })
     );
   }
-
+  
   invalidateCache(id?: string) {
     if (id) {
       this.cache.delete(id);
@@ -461,37 +483,37 @@ export class CachedUser {
 }
 ```
 
-### Signal-based cache
+### Signal-Based Cache
 
 ```typescript
 @Injectable({ providedIn: 'root' })
 export class UserCache {
   private http = inject(HttpClient);
-
+  
   // Cache as signal
   private usersCache = signal<Map<string, User>>(new Map());
-
+  
   // Computed for easy access
   users = computed(() => Array.from(this.usersCache().values()));
-
+  
   getUser(id: string): User | undefined {
     return this.usersCache().get(id);
   }
-
+  
   async fetchUser(id: string): Promise<User> {
     const cached = this.getUser(id);
     if (cached) return cached;
-
+    
     const user = await firstValueFrom(
       this.http.get<User>(`/api/users/${id}`)
     );
-
+    
     this.usersCache.update(cache => {
       const newCache = new Map(cache);
       newCache.set(id, user);
       return newCache;
     });
-
+    
     return user;
   }
 }
@@ -499,7 +521,7 @@ export class UserCache {
 
 ## Pagination
 
-### Paginated resource
+### Paginated Resource
 
 ```typescript
 interface PaginatedResponse<T> {
@@ -520,17 +542,17 @@ interface PaginatedResponse<T> {
           <li>{{ user.name }}</li>
         }
       </ul>
-
+      
       <div class="pagination">
-        <button
-          (click)="prevPage()"
+        <button 
+          (click)="prevPage()" 
           [disabled]="page() === 1"
         >Previous</button>
-
+        
         <span>Page {{ page() }} of {{ usersResource.value().totalPages }}</span>
-
-        <button
-          (click)="nextPage()"
+        
+        <button 
+          (click)="nextPage()" 
           [disabled]="page() >= usersResource.value().totalPages"
         >Next</button>
       </div>
@@ -540,7 +562,7 @@ interface PaginatedResponse<T> {
 export class UsersList {
   page = signal(1);
   pageSize = signal(10);
-
+  
   usersResource = httpResource<PaginatedResponse<User>>(() => ({
     url: '/api/users',
     params: {
@@ -548,18 +570,18 @@ export class UsersList {
       pageSize: this.pageSize().toString(),
     },
   }));
-
+  
   nextPage() {
     this.page.update(p => p + 1);
   }
-
+  
   prevPage() {
     this.page.update(p => Math.max(1, p - 1));
   }
 }
 ```
 
-### Infinite scroll
+### Infinite Scroll
 
 ```typescript
 @Component({
@@ -569,11 +591,11 @@ export class UsersList {
         <li>{{ user.name }}</li>
       }
     </ul>
-
+    
     @if (isLoading()) {
       <app-spinner />
     }
-
+    
     @if (hasMore()) {
       <button (click)="loadMore()">Load More</button>
     }
@@ -581,33 +603,33 @@ export class UsersList {
 })
 export class InfiniteUsers {
   private http = inject(HttpClient);
-
+  
   private page = signal(1);
   private users = signal<User[]>([]);
   private totalPages = signal(1);
-
+  
   allUsers = this.users.asReadonly();
   isLoading = signal(false);
   hasMore = computed(() => this.page() < this.totalPages());
-
+  
   constructor() {
     this.loadPage(1);
   }
-
+  
   loadMore() {
     this.loadPage(this.page() + 1);
   }
-
+  
   private async loadPage(page: number) {
     this.isLoading.set(true);
-
+    
     try {
       const response = await firstValueFrom(
         this.http.get<PaginatedResponse<User>>('/api/users', {
           params: { page: page.toString(), pageSize: '20' },
         })
       );
-
+      
       this.users.update(users => [...users, ...response.data]);
       this.page.set(page);
       this.totalPages.set(response.totalPages);
@@ -618,15 +640,15 @@ export class InfiniteUsers {
 }
 ```
 
-## File upload
+## File Upload
 
-### Single file upload
+### Single File Upload
 
 ```typescript
 @Component({
   template: `
     <input type="file" (change)="onFileSelected($event)" />
-
+    
     @if (uploadProgress() !== null) {
       <progress [value]="uploadProgress()" max="100"></progress>
     }
@@ -634,16 +656,16 @@ export class InfiniteUsers {
 })
 export class FileUpload {
   private http = inject(HttpClient);
-
+  
   uploadProgress = signal<number | null>(null);
-
+  
   onFileSelected(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
-
+    
     const formData = new FormData();
     formData.append('file', file);
-
+    
     this.http.post('/api/upload', formData, {
       reportProgress: true,
       observe: 'events',
@@ -659,21 +681,21 @@ export class FileUpload {
 }
 ```
 
-### Multiple files
+### Multiple Files
 
 ```typescript
 uploadFiles(files: FileList) {
   const formData = new FormData();
-
+  
   for (let i = 0; i < files.length; i++) {
     formData.append('files', files[i]);
   }
-
+  
   return this.http.post<{ urls: string[] }>('/api/upload-multiple', formData);
 }
 ```
 
-## Request cancellation
+## Request Cancellation
 
 ### With resource()
 
@@ -697,16 +719,16 @@ searchResource = resource({
 export class Search implements OnDestroy {
   private http = inject(HttpClient);
   private destroyRef = inject(DestroyRef);
-
+  
   query = signal('');
   results = signal<Result[]>([]);
-
+  
   private searchSubscription?: Subscription;
-
+  
   search() {
     // Cancel previous request
     this.searchSubscription?.unsubscribe();
-
+    
     this.searchSubscription = this.http
       .get<Result[]>(`/api/search?q=${this.query()}`)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -715,15 +737,15 @@ export class Search implements OnDestroy {
 }
 ```
 
-### Debounced search
+### Debounced Search
 
 ```typescript
 @Component({...})
 export class SearchDebounced {
   query = signal('');
-
+  
   private http = inject(HttpClient);
-
+  
   results = toSignal(
     toObservable(this.query).pipe(
       debounceTime(300),
@@ -739,45 +761,45 @@ export class SearchDebounced {
 
 ## Testing HTTP
 
-### Testing httpResource
+### Testing httpResource (Developer Preview)
 
 ```typescript
 describe('UserCmpt', () => {
   let component: UserCmpt;
   let httpMock: HttpTestingController;
-
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [UserCmpt],
       providers: [provideHttpClientTesting()],
     });
-
+    
     component = TestBed.createComponent(UserCmpt).componentInstance;
     httpMock = TestBed.inject(HttpTestingController);
   });
-
+  
   it('should load user', () => {
     component.userId.set('123');
-
+    
     const req = httpMock.expectOne('/api/users/123');
     req.flush({ id: '123', name: 'Test User' });
-
+    
     expect(component.userResource.value()?.name).toBe('Test User');
   });
-
+  
   afterEach(() => {
     httpMock.verify();
   });
 });
 ```
 
-### Testing services
+### Testing Services
 
 ```typescript
 describe('User', () => {
   let service: User;
   let httpMock: HttpTestingController;
-
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -786,24 +808,29 @@ describe('User', () => {
         provideHttpClientTesting(),
       ],
     });
-
+    
     service = TestBed.inject(User);
     httpMock = TestBed.inject(HttpTestingController);
   });
-
+  
   it('should create user', () => {
     const newUser = { name: 'Test', email: 'test@example.com' };
-
+    
     service.create(newUser).subscribe(user => {
       expect(user.id).toBeDefined();
       expect(user.name).toBe('Test');
     });
-
+    
     const req = httpMock.expectOne('/api/users');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(newUser);
-
+    
     req.flush({ id: '1', ...newUser });
   });
 });
 ```
+<!-- base:end -->
+
+**In INSPIRE:** `httpResource()` was introduced in Angular 19.2 and `resource()` in Angular
+19, both as developer previews, and are stable since Angular 22. In v19–v21 the API may
+differ: verify it for the Angular version in use.

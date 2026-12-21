@@ -4,7 +4,17 @@
 provider types, service patterns, hierarchical injection, cleanup with
 `DestroyRef`, and testing with DI.
 
-## Basic injection
+The sections between `base:start` and `base:end` markers are the development team's
+Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
+outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
+differs from an imported section, INSPIRE's text wins.
+
+<!-- base:start angular/angular-di/SKILL.md sha256:50c5bc893f02af78626311cc553f6d253cda9b0b7b52251d1f2695e9e1e89023 -->
+# Angular Dependency Injection
+
+Configure and use dependency injection in Angular with `inject()` and providers.
+
+## Basic Injection
 
 ### Using inject()
 
@@ -23,13 +33,13 @@ export class UserList {
   // Inject dependencies
   private http = inject(HttpClient);
   private userService = inject(User);
-
+  
   // Can use immediately
   users = this.userService.getUsers();
 }
 ```
 
-### Injectable services
+### Injectable Services
 
 ```typescript
 import { Injectable, inject, signal } from '@angular/core';
@@ -40,10 +50,10 @@ import { HttpClient } from '@angular/common/http';
 })
 export class User {
   private http = inject(HttpClient);
-
+  
   private users = signal<User[]>([]);
   readonly users$ = this.users.asReadonly();
-
+  
   async loadUsers() {
     const users = await firstValueFrom(
       this.http.get<User[]>('/api/users')
@@ -53,9 +63,9 @@ export class User {
 }
 ```
 
-## Provider scopes
+## Provider Scopes
 
-### Root level (singleton)
+### Root Level (Singleton)
 
 ```typescript
 // Recommended: providedIn
@@ -72,7 +82,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-### Component level (instance per component)
+### Component Level (Instance per Component)
 
 ```typescript
 @Component({
@@ -85,7 +95,7 @@ export class Editor {
 }
 ```
 
-### Route level
+### Route Level
 
 ```typescript
 export const routes: Routes = [
@@ -100,9 +110,9 @@ export const routes: Routes = [
 ];
 ```
 
-## Injection tokens
+## Injection Tokens
 
-### Creating tokens
+### Creating Tokens
 
 ```typescript
 import { InjectionToken } from '@angular/core';
@@ -133,7 +143,7 @@ export const LOCAL_STORAGE = new InjectionToken<Storage>('LocalStorage', {
 });
 ```
 
-### Providing token values
+### Providing Token Values
 
 ```typescript
 // app.config.ts
@@ -151,7 +161,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-### Injecting tokens
+### Injecting Tokens
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -159,14 +169,14 @@ export class Api {
   private apiUrl = inject(API_URL);
   private config = inject(APP_CONFIG);
   private window = inject(WINDOW);
-
+  
   getBaseUrl(): string {
     return this.apiUrl;
   }
 }
 ```
 
-## Provider types
+## Provider Types
 
 ### useClass
 
@@ -226,16 +236,16 @@ providers: [
 ]
 ```
 
-## Injection options
+## Injection Options
 
-### Optional injection
+### Optional Injection
 
 ```typescript
 @Component({...})
 export class My {
   // Returns null if not provided
   private analytics = inject(Analytics, { optional: true });
-
+  
   trackEvent(name: string) {
     this.analytics?.track(name);
   }
@@ -263,9 +273,9 @@ export class Child {
 }
 ```
 
-## Multi providers
+## Multi Providers
 
-Collect multiple values for the same token:
+Collect multiple values for same token:
 
 ```typescript
 // Token for multiple validators
@@ -282,7 +292,7 @@ providers: [
 @Injectable()
 export class Validation {
   private validators = inject(VALIDATORS); // Validator[]
-
+  
   validate(value: string): ValidationError[] {
     return this.validators
       .map(v => v.validate(value))
@@ -291,7 +301,7 @@ export class Validation {
 }
 ```
 
-### HTTP interceptors (multi provider)
+### HTTP Interceptors (Multi Provider)
 
 ```typescript
 // Interceptors use multi providers internally
@@ -308,9 +318,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-## App initializers
+## App Initializers
 
-Run async code before the app starts using `provideAppInitializer`:
+Run async code before app starts using `provideAppInitializer`:
 
 ```typescript
 import { provideAppInitializer, inject } from '@angular/core';
@@ -326,7 +336,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-### Multiple initializers
+### Multiple Initializers
 
 ```typescript
 providers: [
@@ -341,7 +351,7 @@ providers: [
 ]
 ```
 
-## Environment injector
+## Environment Injector
 
 Create injectors programmatically:
 
@@ -351,7 +361,7 @@ import { createEnvironmentInjector, EnvironmentInjector, inject } from '@angular
 @Injectable({ providedIn: 'root' })
 export class Plugin {
   private parentInjector = inject(EnvironmentInjector);
-
+  
   loadPlugin(providers: Provider[]): EnvironmentInjector {
     return createEnvironmentInjector(providers, this.parentInjector);
   }
@@ -360,7 +370,7 @@ export class Plugin {
 
 ## runInInjectionContext
 
-Run code with an injection context:
+Run code with injection context:
 
 ```typescript
 import { runInInjectionContext, EnvironmentInjector, inject } from '@angular/core';
@@ -368,7 +378,7 @@ import { runInInjectionContext, EnvironmentInjector, inject } from '@angular/cor
 @Injectable({ providedIn: 'root' })
 export class Utility {
   private injector = inject(EnvironmentInjector);
-
+  
   executeWithDI<T>(fn: () => T): T {
     return runInInjectionContext(this.injector, fn);
   }
@@ -381,9 +391,23 @@ utilityService.executeWithDI(() => {
 });
 ```
 
-## Service patterns
+For advanced patterns, see the patterns further down this file.
+<!-- base:end -->
 
-### Facade service
+<!-- base:start angular/angular-di/references/di-patterns.md sha256:82a96864d1bc95d2cadac94ad888b147edb5d66d24c76510fbd215983fdcf903 -->
+# Angular Dependency Injection Patterns
+
+## Table of Contents
+- [Service Patterns](#service-patterns)
+- [Abstract Classes as Tokens](#abstract-classes-as-tokens)
+- [Hierarchical Injection](#hierarchical-injection)
+- [Dynamic Providers](#dynamic-providers)
+- [Testing with DI](#testing-with-di)
+- [DestroyRef and Cleanup](#destroyref-and-cleanup)
+
+## Service Patterns
+
+### Facade Service
 
 Combine multiple services into a single API:
 
@@ -393,12 +417,12 @@ export class ShopFacade {
   private productService = inject(Product);
   private cartService = inject(Cart);
   private orderService = inject(Order);
-
+  
   // Expose combined state
   readonly products = this.productService.products;
   readonly cart = this.cartService.items;
   readonly cartTotal = this.cartService.total;
-
+  
   // Unified actions
   addToCart(productId: string, quantity: number) {
     const product = this.productService.getById(productId);
@@ -406,7 +430,7 @@ export class ShopFacade {
       this.cartService.add(product, quantity);
     }
   }
-
+  
   async checkout() {
     const items = this.cartService.items();
     const order = await this.orderService.create(items);
@@ -416,7 +440,7 @@ export class ShopFacade {
 }
 ```
 
-### State service pattern
+### State Service Pattern
 
 ```typescript
 interface UserState {
@@ -432,33 +456,33 @@ export class UserState {
     loading: false,
     error: null,
   });
-
+  
   // Selectors
   readonly user = computed(() => this.state().user);
   readonly loading = computed(() => this.state().loading);
   readonly error = computed(() => this.state().error);
   readonly isAuthenticated = computed(() => this.state().user !== null);
-
+  
   // Actions
   setUser(user: User) {
     this.state.update(s => ({ ...s, user, loading: false, error: null }));
   }
-
+  
   setLoading() {
     this.state.update(s => ({ ...s, loading: true, error: null }));
   }
-
+  
   setError(error: string) {
     this.state.update(s => ({ ...s, loading: false, error }));
   }
-
+  
   clear() {
     this.state.set({ user: null, loading: false, error: null });
   }
 }
 ```
 
-### Repository pattern
+### Repository Pattern
 
 ```typescript
 // Generic repository interface
@@ -475,11 +499,11 @@ export abstract class Repository<T extends { id: string }> {
 export class HttpUserRepo extends Repository<User> {
   private http = inject(HttpClient);
   private apiUrl = inject(API_URL);
-
+  
   async getAll(): Promise<User[]> {
     return firstValueFrom(this.http.get<User[]>(`${this.apiUrl}/users`));
   }
-
+  
   async getById(id: string): Promise<User | null> {
     return firstValueFrom(
       this.http.get<User>(`${this.apiUrl}/users/${id}`).pipe(
@@ -487,15 +511,15 @@ export class HttpUserRepo extends Repository<User> {
       )
     );
   }
-
+  
   async create(user: Omit<User, 'id'>): Promise<User> {
     return firstValueFrom(this.http.post<User>(`${this.apiUrl}/users`, user));
   }
-
+  
   async update(id: string, user: Partial<User>): Promise<User> {
     return firstValueFrom(this.http.patch<User>(`${this.apiUrl}/users/${id}`, user));
   }
-
+  
   async delete(id: string): Promise<void> {
     await firstValueFrom(this.http.delete(`${this.apiUrl}/users/${id}`));
   }
@@ -505,9 +529,9 @@ export class HttpUserRepo extends Repository<User> {
 { provide: Repository, useClass: HttpUserRepo }
 ```
 
-## Abstract classes as tokens
+## Abstract Classes as Tokens
 
-Use abstract classes for better type safety than interface + string token:
+Use abstract classes for better type safety:
 
 ```typescript
 // Abstract service definition
@@ -523,11 +547,11 @@ export class ConsoleLog extends Logger {
   log(message: string) {
     console.log(`[LOG] ${message}`);
   }
-
+  
   error(message: string, error?: Error) {
     console.error(`[ERROR] ${message}`, error);
   }
-
+  
   warn(message: string) {
     console.warn(`[WARN] ${message}`);
   }
@@ -537,19 +561,19 @@ export class ConsoleLog extends Logger {
 @Injectable()
 export class RemoteLog extends Logger {
   private http = inject(HttpClient);
-
+  
   log(message: string) {
     this.send('log', message);
   }
-
+  
   error(message: string, error?: Error) {
     this.send('error', message, error);
   }
-
+  
   warn(message: string) {
     this.send('warn', message);
   }
-
+  
   private send(level: string, message: string, error?: Error) {
     this.http.post('/api/logs', { level, message, error: error?.message }).subscribe();
   }
@@ -573,9 +597,9 @@ export class User {
 }
 ```
 
-## Hierarchical injection
+## Hierarchical Injection
 
-### Component tree injection
+### Component Tree Injection
 
 ```typescript
 // Parent provides service
@@ -624,7 +648,7 @@ export class FormField {
   // viewProviders: Available to component AND view children only
   // NOT available to content children (<ng-content>)
   viewProviders: [InternalTabs],
-
+  
   template: `
     <div class="tabs">
       <ng-content /> <!-- Content children can't access viewProviders -->
@@ -634,9 +658,9 @@ export class FormField {
 export class Tabs {}
 ```
 
-## Dynamic providers
+## Dynamic Providers
 
-### Feature flags
+### Feature Flags
 
 ```typescript
 export const FEATURE_FLAGS = new InjectionToken<FeatureFlags>('FeatureFlags');
@@ -660,12 +684,12 @@ interface FeatureFlags {
 @Component({...})
 export class Dashboard {
   private features = inject(FEATURE_FLAGS);
-
+  
   showNewDashboard = this.features.newDashboard;
 }
 ```
 
-### Platform-specific services
+### Platform-Specific Services
 
 ```typescript
 export abstract class Storage {
@@ -706,16 +730,16 @@ import { PLATFORM_ID, isPlatformBrowser } from '@angular/common';
 
 ## Testing with DI
 
-### Mocking services
+### Mocking Services
 
 ```typescript
 describe('UserCmpt', () => {
   let userServiceSpy: jasmine.SpyObj<User>;
-
+  
   beforeEach(async () => {
     userServiceSpy = jasmine.createSpyObj('User', ['getUser', 'updateUser']);
     userServiceSpy.getUser.and.returnValue(of({ id: '1', name: 'Test' }));
-
+    
     await TestBed.configureTestingModule({
       imports: [UserCmpt],
       providers: [
@@ -723,17 +747,17 @@ describe('UserCmpt', () => {
       ],
     }).compileComponents();
   });
-
+  
   it('should load user', () => {
     const fixture = TestBed.createComponent(UserCmpt);
     fixture.detectChanges();
-
+    
     expect(userServiceSpy.getUser).toHaveBeenCalled();
   });
 });
 ```
 
-### Overriding providers
+### Overriding Providers
 
 ```typescript
 describe('with different config', () => {
@@ -749,7 +773,7 @@ describe('with different config', () => {
 });
 ```
 
-### Testing injection tokens
+### Testing Injection Tokens
 
 ```typescript
 describe('API_URL token', () => {
@@ -759,16 +783,16 @@ describe('API_URL token', () => {
         { provide: API_URL, useValue: 'https://api.test.com' },
       ],
     });
-
+    
     const apiUrl = TestBed.inject(API_URL);
     expect(apiUrl).toBe('https://api.test.com');
   });
 });
 ```
 
-## DestroyRef and cleanup
+## DestroyRef and Cleanup
 
-### Automatic cleanup
+### Automatic Cleanup
 
 ```typescript
 import { DestroyRef, inject } from '@angular/core';
@@ -778,7 +802,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class Data {
   private destroyRef = inject(DestroyRef);
   private dataService = inject(DataSvc);
-
+  
   constructor() {
     // Auto-unsubscribe when component destroys
     this.dataService.data$
@@ -787,11 +811,11 @@ export class Data {
         console.log(data);
       });
   }
-
+  
   // Or use DestroyRef directly
   ngOnInit() {
     const subscription = this.dataService.updates$.subscribe();
-
+    
     this.destroyRef.onDestroy(() => {
       subscription.unsubscribe();
       console.log('Cleaned up!');
@@ -800,27 +824,27 @@ export class Data {
 }
 ```
 
-### In services
+### In Services
 
 ```typescript
 @Injectable()
 export class WebSocket {
   private destroyRef = inject(DestroyRef);
   private socket: WebSocket | null = null;
-
+  
   constructor() {
     this.destroyRef.onDestroy(() => {
       this.socket?.close();
     });
   }
-
+  
   connect(url: string) {
     this.socket = new WebSocket(url);
   }
 }
 ```
 
-### takeUntilDestroyed outside the constructor
+### takeUntilDestroyed Outside Constructor
 
 ```typescript
 @Component({...})
@@ -836,7 +860,7 @@ export class My {
 }
 ```
 
-## Injection context utilities
+## Injection Context Utilities
 
 ### assertInInjectionContext
 
@@ -859,13 +883,13 @@ export class My2 {
 }
 ```
 
-### Custom inject functions
+### Custom inject Functions
 
 ```typescript
 // Create reusable injection utilities
 export function injectRouteParam(param: string): Signal<string | null> {
   assertInInjectionContext(injectRouteParam);
-
+  
   const route = inject(ActivatedRoute);
   return toSignal(
     route.paramMap.pipe(map(params => params.get(param))),
@@ -875,7 +899,7 @@ export function injectRouteParam(param: string): Signal<string | null> {
 
 export function injectQueryParam(param: string): Signal<string | null> {
   assertInInjectionContext(injectQueryParam);
-
+  
   const route = inject(ActivatedRoute);
   return toSignal(
     route.queryParamMap.pipe(map(params => params.get(param))),
@@ -890,3 +914,4 @@ export class UserCmpt {
   tab = injectQueryParam('tab');
 }
 ```
+<!-- base:end -->

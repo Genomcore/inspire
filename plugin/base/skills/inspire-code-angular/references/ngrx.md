@@ -4,9 +4,19 @@ Applies when the project uses NgRx; skip otherwise. Redux-pattern reactive
 state management: actions, reducers, selectors, effects, ComponentStore for
 local state, persistence via meta-reducers, and NgRx tests.
 
+The sections between `base:start` and `base:end` markers are the development team's
+Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
+outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
+differs from an imported section, INSPIRE's text wins.
+
+<!-- base:start angular/angular-ngrx/SKILL.md sha256:1365dd54dd4d9743570fd49c883f30606aca1c8ec0b4f04a3eda904c406f86bb -->
+# NgRx State Management
+
+NgRx provides reactive state management for Angular using Redux patterns with RxJS.
+
 ## Actions (createAction)
 
-### Basic actions
+### Basic Actions
 
 ```typescript
 import { createAction, props } from '@ngrx/store';
@@ -21,7 +31,7 @@ export const LoadItems = createAction(
 );
 ```
 
-### Async action triplet (Request/Success/Error)
+### Async Action Triplet (Request/Success/Error)
 
 ```typescript
 // Standard async pattern
@@ -41,12 +51,11 @@ export const FetchDocumentsError = createAction(
 );
 ```
 
-**Naming convention:** `[Domain] Action Name` with Request/Success/Error
-suffixes for async operations.
+**Naming convention:** `[Domain] Action Name` with Request/Success/Error suffixes for async operations.
 
 ## Reducers (createReducer)
 
-### State interface and initial state
+### State Interface and Initial State
 
 ```typescript
 export interface FeatureState {
@@ -64,7 +73,7 @@ export const initialState: FeatureState = {
 };
 ```
 
-### Reducer with on() handlers
+### Reducer with on() Handlers
 
 ```typescript
 import { createReducer, on, Action } from '@ngrx/store';
@@ -95,10 +104,10 @@ const _featureReducer = createReducer(
     selectedId: id,
   })),
 
-  // Reset on logout or context swap
+  // Reset on logout or project swap
   on(
-    AuthActions.LogoutRequest,
-    WorkspaceActions.SwapWorkspaceSuccess,
+    ActorActions.ActorLogoutRequest,
+    ProjectActions.SwapProjectSuccess,
     () => initialState,
   ),
 );
@@ -108,7 +117,7 @@ export const featureReducer = (state: FeatureState | undefined, action: Action) 
 };
 ```
 
-### RequestType utility
+### RequestType Utility
 
 For consistent async state tracking:
 
@@ -143,7 +152,7 @@ export const initialState: RecordState = {
 
 ## Selectors (createSelector)
 
-### Feature selector
+### Feature Selector
 
 ```typescript
 import { createFeatureSelector, createSelector } from '@ngrx/store';
@@ -153,7 +162,7 @@ export const sliceName = 'Feature';
 const selectFeatureState = createFeatureSelector<FeatureState>(sliceName);
 ```
 
-### Basic selectors
+### Basic Selectors
 
 ```typescript
 export const selectItems = createSelector(
@@ -172,7 +181,7 @@ export const selectSelectedId = createSelector(
 );
 ```
 
-### Composed selectors
+### Composed Selectors
 
 ```typescript
 // Derive data from multiple selectors
@@ -188,7 +197,7 @@ export const selectItemCount = createSelector(
 );
 ```
 
-### Parameterized selectors (props-based)
+### Parameterized Selectors (Props-Based)
 
 ```typescript
 export const selectItemsByCategory = (props: { category: string }) =>
@@ -203,7 +212,7 @@ this.store.select(selectItemsByCategory({ category: 'reports' }));
 
 ## Effects (createEffect)
 
-### Standard effect pattern
+### Standard Effect Pattern
 
 ```typescript
 import { Injectable } from '@angular/core';
@@ -232,7 +241,7 @@ export class FeatureEffects {
 }
 ```
 
-### Non-dispatching effect (side effects)
+### Non-Dispatching Effect (Side Effects)
 
 ```typescript
 // Error notification effect
@@ -249,7 +258,7 @@ fetchItemsError$ = createEffect(
 );
 ```
 
-### Effect with store access
+### Effect with Store Access
 
 ```typescript
 updateItem$ = createEffect(() => {
@@ -270,7 +279,7 @@ updateItem$ = createEffect(() => {
 });
 ```
 
-### Effect with dialog
+### Effect with Dialog
 
 ```typescript
 showError$ = createEffect(
@@ -291,12 +300,12 @@ showError$ = createEffect(
 ```
 
 **Operator guidelines:**
-- `mergeMap` — independent parallel operations
-- `switchMap` — cancel previous on new request (search, navigation)
-- `concatMap` — sequential order matters (create, update)
-- `exhaustMap` — ignore new until current completes (login, submit)
+- `mergeMap` - Independent parallel operations
+- `switchMap` - Cancel previous on new request (search, navigation)
+- `concatMap` - Sequential order matters (create, update)
+- `exhaustMap` - Ignore new until current completes (login, submit)
 
-## ComponentStore (local state)
+## ComponentStore (Local State)
 
 For component-scoped state management:
 
@@ -371,7 +380,7 @@ export class DetailStore extends ComponentStore<DetailState> {
 }
 ```
 
-### Using ComponentStore in components
+### Using ComponentStore in Components
 
 ```typescript
 @Component({
@@ -400,9 +409,9 @@ export class EntityDetailComponent implements OnInit {
 }
 ```
 
-## Store registration
+## Store Registration
 
-### Feature store module
+### Feature Store Module
 
 ```typescript
 import { StoreModule } from '@ngrx/store';
@@ -417,7 +426,7 @@ import { EffectsModule } from '@ngrx/effects';
 export class FeatureStoreModule {}
 ```
 
-### Root store with meta-reducers
+### Root Store with Meta-Reducers
 
 ```typescript
 @NgModule({
@@ -442,9 +451,9 @@ export class FeatureStoreModule {}
 export class RootStoreModule {}
 ```
 
-## Component usage
+## Component Usage
 
-### Dispatching actions
+### Dispatching Actions
 
 ```typescript
 @Component({...})
@@ -477,7 +486,22 @@ export class FeatureListComponent implements OnInit, OnDestroy {
 }
 ```
 
-## localStorage persistence
+For advanced patterns including localStorage persistence, meta-reducers, and entity merging, see the patterns further down this file.
+<!-- base:end -->
+
+<!-- base:start angular/angular-ngrx/references/ngrx-patterns.md sha256:1d6159743ea3e30616a10f5ff20e04f9d32add14f9404c15f3b0815d56512528 -->
+# NgRx Advanced Patterns
+
+## Table of Contents
+- [LocalStorage Persistence](#localstorage-persistence)
+- [Meta-Reducers](#meta-reducers)
+- [Entity Merging](#entity-merging)
+- [Cross-Tab Synchronization](#cross-tab-synchronization)
+- [Action Tracking in ComponentStore](#action-tracking-in-componentstore)
+- [Multiple Feature Stores Composition](#multiple-feature-stores-composition)
+- [Testing NgRx](#testing-ngrx)
+
+## LocalStorage Persistence
 
 Persist specific state slices to localStorage using meta-reducers:
 
@@ -520,30 +544,30 @@ export const persisterFactory = (
 };
 ```
 
-### Registering persistence
+### Registering Persistence
 
 ```typescript
 // In state file, define which keys to persist
-export const localStorageValues = ['session', 'preferences'];
+export const localStorageValues = ['organization', 'attributes'];
 
 // In root store module
 export const getMetaReducers = (localStorageService: LocalStorageService) => {
   return [
     persisterFactory(
-      AuthSelectors.sliceName,
-      AuthStates.localStorageValues,
+      ActorSelectors.sliceName,
+      ActorStates.localStorageValues,
       localStorageService,
     ),
     persisterFactory(
-      WorkspaceSelectors.sliceName,
-      WorkspaceStates.localStorageValues,
+      ProjectSelectors.sliceName,
+      ProjectStates.localStorageValues,
       localStorageService,
     ),
   ];
 };
 ```
 
-## Meta-reducers
+## Meta-Reducers
 
 Meta-reducers wrap existing reducers with additional behavior:
 
@@ -565,12 +589,12 @@ export function logger(reducer: ActionReducer<any>): ActionReducer<any> {
 export const metaReducers = !environment.production ? [logger] : [];
 ```
 
-### Reset state meta-reducer
+### Reset State Meta-Reducer
 
 ```typescript
 export function resetState(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state, action) => {
-    if (action.type === AuthActions.LogoutRequest.type) {
+    if (action.type === ActorActions.ActorLogoutRequest.type) {
       // Reset entire app state on logout
       return reducer(undefined, action);
     }
@@ -579,10 +603,9 @@ export function resetState(reducer: ActionReducer<any>): ActionReducer<any> {
 }
 ```
 
-## Entity merging
+## Entity Merging
 
-Custom utility for intelligent entity merging when the same entity arrives at
-different levels of detail (a list fetch vs a detail fetch):
+Custom utility for intelligent entity merging:
 
 ```typescript
 export enum InfoLevel {
@@ -625,7 +648,7 @@ function infoLevelRank(level?: InfoLevel): number {
 }
 ```
 
-### Usage in reducers
+### Usage in Reducers
 
 ```typescript
 on(RecordActions.FetchRecordsSuccess, (state, { records }) => ({
@@ -639,7 +662,7 @@ on(RecordActions.FetchRecordsSuccess, (state, { records }) => ({
 })),
 ```
 
-## Cross-tab synchronization
+## Cross-Tab Synchronization
 
 Sync state across browser tabs using storage events:
 
@@ -653,7 +676,7 @@ export class RootStoreModule {
   constructor(private store: Store) {
     // Listen for storage changes from other tabs
     window.addEventListener('storage', (event) => {
-      if (event.key && ['Auth', 'Workspace'].includes(event.key)) {
+      if (event.key && ['Actor', 'Project'].includes(event.key)) {
         this.store.dispatch(LocalStorageChanged());
       }
     });
@@ -661,7 +684,7 @@ export class RootStoreModule {
 }
 ```
 
-## Action tracking in ComponentStore
+## Action Tracking in ComponentStore
 
 Track loading/success/error states for multiple operations:
 
@@ -725,7 +748,7 @@ export class DetailStore extends ComponentStore<DetailState> {
 }
 ```
 
-## Multiple feature stores composition
+## Multiple Feature Stores Composition
 
 Combine selectors from different feature stores:
 
@@ -746,13 +769,13 @@ navigateToRecord$ = createEffect(() => {
   return this.actions$.pipe(
     ofType(RecordActions.SelectRecord),
     withLatestFrom(
-      this.store.select(WorkspaceSelectors.selectCurrentWorkspace),
-      this.store.select(AuthSelectors.selectAccount),
+      this.store.select(ProjectSelectors.selectCurrentProject),
+      this.store.select(ActorSelectors.selectOrganization),
     ),
-    map(([{ recordId }, workspace, account]) => {
+    map(([{ recordId }, project, organization]) => {
       this.router.navigate([
-        '/accounts', account.id,
-        '/workspaces', workspace.id,
+        '/organization', organization.id,
+        '/project', project.id,
         '/records', recordId,
       ]);
     }),
@@ -760,7 +783,7 @@ navigateToRecord$ = createEffect(() => {
 }, { dispatch: false });
 ```
 
-## Keyed state (dynamic collections)
+## Keyed State (Dynamic Collections)
 
 Manage collections keyed by dynamic identifiers:
 
@@ -797,7 +820,7 @@ export const selectItemsByCategory = (props: { category: string }) =>
 
 ## Testing NgRx
 
-### Testing reducers
+### Testing Reducers
 
 ```typescript
 describe('featureReducer', () => {
@@ -820,7 +843,7 @@ describe('featureReducer', () => {
 
   it('should reset on logout', () => {
     const loadedState = { ...initialState, items: [{ id: '1' }], loading: true };
-    const action = AuthActions.LogoutRequest();
+    const action = ActorActions.ActorLogoutRequest();
     const state = featureReducer(loadedState, action);
 
     expect(state).toEqual(initialState);
@@ -828,7 +851,7 @@ describe('featureReducer', () => {
 });
 ```
 
-### Testing selectors
+### Testing Selectors
 
 ```typescript
 describe('Feature Selectors', () => {
@@ -860,7 +883,7 @@ describe('Feature Selectors', () => {
 });
 ```
 
-### Testing effects
+### Testing Effects
 
 ```typescript
 describe('FeatureEffects', () => {
@@ -937,3 +960,4 @@ describe('DetailStore', () => {
   });
 });
 ```
+<!-- base:end -->

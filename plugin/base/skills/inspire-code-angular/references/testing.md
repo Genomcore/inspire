@@ -5,7 +5,17 @@ component harnesses, signal-based component tests, and E2E with Playwright.
 Where the project adopts Cypress component testing, its conventions are in
 the last section.
 
-## Basic component test
+The sections between `base:start` and `base:end` markers are the development team's
+Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
+outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
+differs from an imported section, INSPIRE's text wins.
+
+<!-- base:start angular/angular-testing/SKILL.md sha256:542755a636c99439cdee744bd3983fef6a2349b66fc0a334de440f0b71f63c3d -->
+# Angular Testing
+
+Test Angular applications with Jasmine/Karma, focusing on signal-based components and modern patterns.
+
+## Basic Component Test
 
 ```typescript
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -47,9 +57,9 @@ describe('Counter', () => {
 });
 ```
 
-## Testing signals
+## Testing Signals
 
-### Direct signal testing
+### Direct Signal Testing
 
 ```typescript
 import { signal, computed } from '@angular/core';
@@ -70,7 +80,7 @@ describe('Signal logic', () => {
 });
 ```
 
-### Testing component signals
+### Testing Component Signals
 
 ```typescript
 @Component({
@@ -141,7 +151,7 @@ describe('TodoList', () => {
 });
 ```
 
-## Testing OnPush components
+## Testing OnPush Components
 
 OnPush components require explicit change detection:
 
@@ -173,9 +183,9 @@ describe('OnPushCmpt', () => {
 });
 ```
 
-## Testing services
+## Testing Services
 
-### Basic service test
+### Basic Service Test
 
 ```typescript
 import { TestBed } from '@angular/core/testing';
@@ -223,7 +233,7 @@ describe('CounterSvc', () => {
 });
 ```
 
-### Service with HTTP dependencies
+### Service with HTTP Dependencies
 
 ```typescript
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -272,9 +282,9 @@ describe('UserService', () => {
 });
 ```
 
-## Mocking dependencies
+## Mocking Dependencies
 
-### Using Jasmine spies
+### Using Jasmine Spies
 
 ```typescript
 describe('ComponentWithDependency', () => {
@@ -301,7 +311,7 @@ describe('ComponentWithDependency', () => {
 });
 ```
 
-### Mock signal-based service
+### Mock Signal-Based Service
 
 ```typescript
 // Create mock with signal
@@ -331,7 +341,7 @@ it('should show content when authenticated', () => {
 });
 ```
 
-## Testing inputs and outputs
+## Testing Inputs and Outputs
 
 ```typescript
 @Component({
@@ -369,7 +379,7 @@ describe('ItemCmpt', () => {
 });
 ```
 
-## Testing async operations
+## Testing Async Operations
 
 ### Using fakeAsync
 
@@ -410,11 +420,59 @@ it('should load data', waitForAsync(() => {
 }));
 ```
 
-## Component harnesses
+## Testing Reactive Forms
 
-Use Angular CDK component harnesses for more maintainable tests.
+```typescript
+describe('ProfileForm', () => {
+  it('should validate form', () => {
+    const fixture = TestBed.createComponent(ProfileForm);
+    const component = fixture.componentInstance;
 
-### Creating a harness
+    expect(component.form.valid).toBeFalse();
+
+    component.form.patchValue({
+      name: 'John',
+      email: 'john@example.com',
+    });
+
+    expect(component.form.valid).toBeTrue();
+  });
+
+  it('should show validation errors', () => {
+    const fixture = TestBed.createComponent(ProfileForm);
+    fixture.detectChanges();
+
+    const emailControl = fixture.componentInstance.form.controls.email;
+    emailControl.setValue('invalid');
+    emailControl.markAsTouched();
+    fixture.detectChanges();
+
+    const errorElement = fixture.nativeElement.querySelector('.error');
+    expect(errorElement.textContent).toContain('Invalid email');
+  });
+});
+```
+
+For advanced testing patterns, see the patterns further down this file.
+<!-- base:end -->
+
+<!-- base:start angular/angular-testing/references/testing-patterns.md sha256:8b82c922acbd20cf88a2cf5a9fe30470df206b70705cbb6be702261f14171d55 -->
+# Angular Testing Patterns
+
+## Table of Contents
+- [Component Harnesses](#component-harnesses)
+- [Testing Router](#testing-router)
+- [Testing Forms](#testing-forms)
+- [Testing Directives](#testing-directives)
+- [Testing Pipes](#testing-pipes)
+- [Test Utilities](#test-utilities)
+- [E2E Testing Setup](#e2e-testing-setup)
+
+## Component Harnesses
+
+Use Angular CDK component harnesses for more maintainable tests:
+
+### Creating a Harness
 
 ```typescript
 import { ComponentHarness, HarnessPredicate } from '@angular/cdk/testing';
@@ -455,7 +513,7 @@ export class CounterHarness extends ComponentHarness {
 }
 ```
 
-### Using harnesses in tests
+### Using Harnesses in Tests
 
 ```typescript
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -497,7 +555,7 @@ describe('Counter with Harness', () => {
 });
 ```
 
-## Testing the router
+## Testing Router
 
 ### RouterTestingHarness
 
@@ -535,7 +593,7 @@ describe('Router Navigation', () => {
 });
 ```
 
-### Testing guards
+### Testing Guards
 
 ```typescript
 describe('AuthGuard', () => {
@@ -579,9 +637,9 @@ describe('AuthGuard', () => {
 });
 ```
 
-## Testing forms
+## Testing Forms
 
-### Testing reactive forms
+### Testing Reactive Forms
 
 ```typescript
 describe('ProfileForm', () => {
@@ -676,7 +734,7 @@ describe('OrderForm', () => {
 });
 ```
 
-### Testing custom ControlValueAccessor
+### Testing Custom ControlValueAccessor
 
 ```typescript
 describe('RatingComponent', () => {
@@ -725,9 +783,9 @@ describe('RatingComponent', () => {
 });
 ```
 
-## Testing directives
+## Testing Directives
 
-### Attribute directive
+### Attribute Directive
 
 ```typescript
 @Directive({
@@ -757,7 +815,7 @@ describe('HighlightDirective', () => {
 });
 ```
 
-### Structural directive
+### Structural Directive
 
 ```typescript
 @Directive({
@@ -799,7 +857,7 @@ describe('IfDirective', () => {
 });
 ```
 
-## Testing pipes
+## Testing Pipes
 
 ```typescript
 @Pipe({ name: 'truncate' })
@@ -833,9 +891,9 @@ describe('TruncatePipe', () => {
 });
 ```
 
-## Test utilities
+## Test Utilities
 
-### Custom test helpers
+### Custom Test Helpers
 
 ```typescript
 // test-utils.ts
@@ -876,9 +934,7 @@ it('should load data', async () => {
 });
 ```
 
-### Test fixtures / factories
-
-Use factory functions so each test sets only the significant fields:
+### Test Fixtures / Factories
 
 ```typescript
 // Shared test fixtures
@@ -911,19 +967,9 @@ describe('OrderCmpt', () => {
 });
 ```
 
-### Shared test data
+## E2E Testing Setup
 
-- Small data (1-2 lines): local variable in the `describe` block.
-- Larger shared data: extract to `*.spec.data.ts` in the same folder.
-- Never duplicate identical values across spec files.
-- Don't hardcode expected user-facing text — assert against the centralized
-  constants / i18n keys the code uses.
-- Trace calculations — never guess expected values.
-- Verify aria-labels match actual values.
-
-## E2E testing setup
-
-### Playwright configuration
+### Playwright Configuration
 
 ```typescript
 // playwright.config.ts
@@ -948,7 +994,7 @@ export default defineConfig({
 });
 ```
 
-### E2E test example
+### E2E Test Example
 
 ```typescript
 // e2e/login.spec.ts
@@ -978,15 +1024,61 @@ test.describe('Login', () => {
   });
 });
 ```
+<!-- base:end -->
 
-## Cypress component testing
+<!-- base:start angular/tdd/SKILL.md#Testing Strategy sha256:a9c2912fd3c90a35e2c8d7023f9038de4e0749fb6dc42e0d2e05984d086f9fde -->
+## Testing Strategy
+<!-- base:end -->
 
-Applies when the project adopts Cypress component testing alongside (or
-instead of) TestBed component specs; skip otherwise.
+<!-- base:start angular/tdd/SKILL.md#Testing Strategy/Component Tests (Cypress — new standard) sha256:947a46e5e7c489225ff00d8c109fb7cfa0564799fb48fbbdabad29e5f919cbad -->
+### Component Tests (Cypress — new standard)
+- File: `*.cy.ts` alongside the component
+- Visual and interaction testing
+- Use `@cypress/angular` for mounting
+- Test: user interactions, visual states, emitted events
+<!-- base:end -->
 
-- File: `*.cy.ts` alongside the component; services keep Jasmine `*.spec.ts`.
-- Use `@cypress/angular` for mounting.
-- Test user interactions, visual states, and emitted events — component tests
-  own the visual/interaction level; business logic stays in service specs.
-- Run: `npm test` (Karma/Jasmine) · `npm run cy:test-components` (Cypress
-  component tests) — or the project's equivalents.
+**In INSPIRE:** component tests are TestBed specs by default, as above. Cypress component
+testing applies only when the project adopts it, alongside or instead of TestBed component
+specs; services keep their Jasmine specs either way.
+
+<!-- base:start angular/tdd/SKILL.md#Testing Strategy/Service/Logic Tests (Karma/Jasmine) sha256:dee0e26025adc3f40c8cd67f91d0cc8e6a65d0a56df7a66f5e546c4458e0ffa4 -->
+### Service/Logic Tests (Karma/Jasmine)
+- File: `*.spec.ts` alongside the service
+- Test: business logic, transformations, calculations
+- Use `TestBed` for Angular DI
+- Spy on dependencies: `spyOn(service, 'method').and.returnValue(of(data))`
+<!-- base:end -->
+
+<!-- base:start angular/tdd/SKILL.md#Testing Strategy/Shared Test Data sha256:be016874dad7a706a1ff86e24386a36f9593727c1346fe1eff7280453807153b -->
+### Shared Test Data
+- Small data (1-2 lines): local variable in `describe` block
+- Larger shared data: extract to `*.spec.data.ts` in same folder
+- Never duplicate identical values across spec files
+<!-- base:end -->
+
+<!-- base:start angular/tdd/SKILL.md#Test Rules sha256:343ac7362895a9ed85ee06a34627b2d55a25c4e3e5ed23d295aeea4895af14d8 -->
+## Test Rules
+
+- Arrange-Act-Assert / GIVEN-WHEN-THEN pattern
+- Test behavior, not implementation
+- Edge cases: empty, null, undefined, zero, boundaries
+- Check centralized constants — don't hardcode expected text
+- Trace calculations — don't guess expected values
+- Verify aria-labels match actual values
+<!-- base:end -->
+
+**In INSPIRE:** use factory functions so each test sets only the significant fields.
+
+<!-- base:start angular/tdd/SKILL.md#Anti-Patterns to Reject sha256:4c0091ce30f9b49b37ad16da3d46aefaa247eeed8fea37455189968198da90d8 -->
+## Anti-Patterns to Reject
+
+| Never | Instead |
+|-------|---------|
+| Implementation first | Tests first |
+| Snapshot without purpose | Test specific behaviors |
+| Internal state checks | Observable behavior |
+| Excessive mocking | Mock only boundaries |
+| Tests without assertions | Meaningful `expect()` |
+| Hardcoded user-facing text | Use centralized constants |
+<!-- base:end -->

@@ -5,7 +5,17 @@ directives, structural directives (for portals and dynamic insertion — never
 for control flow, which native `@if`/`@for`/`@switch` owns), host directives,
 and the composition API.
 
-## Attribute directives
+The sections between `base:start` and `base:end` markers are the development team's
+Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
+outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
+differs from an imported section, INSPIRE's text wins.
+
+<!-- base:start angular/angular-directives/SKILL.md sha256:2680437acd17619f00af101ccb6c99be0d226c92f32b0d004889bd50d57b800b -->
+# Angular Directives
+
+Create custom directives for reusable DOM manipulation and behavior in Angular.
+
+## Attribute Directives
 
 Modify the appearance or behavior of an element:
 
@@ -17,10 +27,10 @@ import { Directive, input, effect, inject, ElementRef } from '@angular/core';
 })
 export class Highlight {
   private el = inject(ElementRef<HTMLElement>);
-
+  
   // Input with alias matching selector
   color = input('yellow', { alias: 'appHighlight' });
-
+  
   constructor() {
     effect(() => {
       this.el.nativeElement.style.backgroundColor = this.color();
@@ -32,7 +42,7 @@ export class Highlight {
 // Usage: <p appHighlight>Default yellow highlight</p>
 ```
 
-### Using the host property
+### Using host Property
 
 Prefer `host` over `@HostBinding`/`@HostListener`:
 
@@ -48,11 +58,11 @@ Prefer `host` over `@HostBinding`/`@HostListener`:
 export class Tooltip {
   text = input.required<string>({ alias: 'appTooltip' });
   position = input<'top' | 'bottom' | 'left' | 'right'>('top');
-
+  
   tooltipId = `tooltip-${crypto.randomUUID()}`;
   private tooltipEl: HTMLElement | null = null;
   private el = inject(ElementRef<HTMLElement>);
-
+  
   show() {
     this.tooltipEl = document.createElement('div');
     this.tooltipEl.id = this.tooltipId;
@@ -62,12 +72,12 @@ export class Tooltip {
     document.body.appendChild(this.tooltipEl);
     this.positionTooltip();
   }
-
+  
   hide() {
     this.tooltipEl?.remove();
     this.tooltipEl = null;
   }
-
+  
   private positionTooltip() {
     // Position logic based on this.position() and this.el
   }
@@ -76,7 +86,7 @@ export class Tooltip {
 // Usage: <button appTooltip="Click to save" position="bottom">Save</button>
 ```
 
-### Class and style manipulation
+### Class and Style Manipulation
 
 ```typescript
 @Directive({
@@ -100,7 +110,7 @@ export class Button {
 // Usage: <button appButton variant="primary" size="large">Click</button>
 ```
 
-### Event handling
+### Event Handling
 
 ```typescript
 @Directive({
@@ -111,9 +121,9 @@ export class Button {
 })
 export class ClickOutside {
   private el = inject(ElementRef<HTMLElement>);
-
+  
   clickOutside = output<void>();
-
+  
   onDocumentClick(event: MouseEvent) {
     if (!this.el.nativeElement.contains(event.target as Node)) {
       this.clickOutside.emit();
@@ -124,7 +134,7 @@ export class ClickOutside {
 // Usage: <div appClickOutside (clickOutside)="closeMenu()">...</div>
 ```
 
-### Keyboard shortcuts
+### Keyboard Shortcuts
 
 ```typescript
 @Directive({
@@ -138,15 +148,15 @@ export class Shortcut {
   ctrl = input(false, { transform: booleanAttribute });
   shift = input(false, { transform: booleanAttribute });
   alt = input(false, { transform: booleanAttribute });
-
+  
   triggered = output<KeyboardEvent>();
-
+  
   onKeydown(event: KeyboardEvent) {
     const keyMatch = event.key.toLowerCase() === this.key().toLowerCase();
     const ctrlMatch = this.ctrl() ? event.ctrlKey || event.metaKey : !event.ctrlKey && !event.metaKey;
     const shiftMatch = this.shift() ? event.shiftKey : !event.shiftKey;
     const altMatch = this.alt() ? event.altKey : !event.altKey;
-
+    
     if (keyMatch && ctrlMatch && shiftMatch && altMatch) {
       event.preventDefault();
       this.triggered.emit(event);
@@ -157,13 +167,11 @@ export class Shortcut {
 // Usage: <button appShortcut="s" ctrl (triggered)="save()">Save (Ctrl+S)</button>
 ```
 
-## Structural directives
+## Structural Directives
 
-Use structural directives for DOM manipulation beyond control flow (portals,
-overlays, dynamic insertion points). For conditionals and loops, use native
-`@if`, `@for`, `@switch`.
+Use structural directives for DOM manipulation beyond control flow (portals, overlays, dynamic insertion points). For conditionals and loops, use native `@if`, `@for`, `@switch`.
 
-### Portal directive
+### Portal Directive
 
 Render content in a different DOM location:
 
@@ -177,10 +185,10 @@ export class Portal implements OnInit, OnDestroy {
   private templateRef = inject(TemplateRef<any>);
   private viewContainerRef = inject(ViewContainerRef);
   private viewRef: EmbeddedViewRef<any> | null = null;
-
+  
   // Target container selector or element
   target = input<string | HTMLElement>('body', { alias: 'appPortal' });
-
+  
   ngOnInit() {
     const container = this.getContainer();
     if (container) {
@@ -188,11 +196,11 @@ export class Portal implements OnInit, OnDestroy {
       this.viewRef.rootNodes.forEach(node => container.appendChild(node));
     }
   }
-
+  
   ngOnDestroy() {
     this.viewRef?.destroy();
   }
-
+  
   private getContainer(): HTMLElement | null {
     const target = this.target();
     if (typeof target === 'string') {
@@ -208,9 +216,9 @@ export class Portal implements OnInit, OnDestroy {
 // </div>
 ```
 
-### Lazy render directive
+### Lazy Render Directive
 
-Defer rendering until a condition is met (one-time):
+Defer rendering until condition is met (one-time):
 
 ```typescript
 @Directive({
@@ -220,9 +228,9 @@ export class LazyRender {
   private templateRef = inject(TemplateRef<any>);
   private viewContainer = inject(ViewContainerRef);
   private rendered = false;
-
+  
   condition = input.required<boolean>({ alias: 'appLazyRender' });
-
+  
   constructor() {
     effect(() => {
       // Only render once when condition becomes true
@@ -240,7 +248,7 @@ export class LazyRender {
 // </div>
 ```
 
-### Template outlet with context
+### Template Outlet with Context
 
 ```typescript
 interface TemplateContext<T> {
@@ -255,17 +263,17 @@ interface TemplateContext<T> {
 export class TemplateOutlet<T> {
   private viewContainer = inject(ViewContainerRef);
   private currentView: EmbeddedViewRef<TemplateContext<T>> | null = null;
-
+  
   template = input.required<TemplateRef<TemplateContext<T>>>({ alias: 'appTemplateOutlet' });
   context = input.required<T>({ alias: 'appTemplateOutletContext' });
   index = input(0, { alias: 'appTemplateOutletIndex' });
-
+  
   constructor() {
     effect(() => {
       const template = this.template();
       const context = this.context();
       const index = this.index();
-
+      
       if (this.currentView) {
         this.currentView.context.$implicit = context;
         this.currentView.context.item = context;
@@ -286,12 +294,12 @@ export class TemplateOutlet<T> {
 // <ng-template #itemTemplate let-item let-i="index">
 //   <div>{{ i }}: {{ item.name }}</div>
 // </ng-template>
-// <ng-container
+// <ng-container 
 //   *appTemplateOutlet="itemTemplate; context: item; index: i"
 // />
 ```
 
-## Host directives
+## Host Directives
 
 Compose directives on components or other directives:
 
@@ -308,7 +316,7 @@ Compose directives on components or other directives:
 })
 export class Focusable {
   isFocused = signal(false);
-
+  
   onFocus() { this.isFocused.set(true); }
   onBlur() { this.isFocused.set(false); }
 }
@@ -344,9 +352,9 @@ export class Disableable {
 })
 export class CustomButton {
   private disableable = inject(Disableable);
-
+  
   clicked = output<void>();
-
+  
   onClick(event: Event) {
     if (!this.disableable.disabled()) {
       this.clicked.emit();
@@ -357,7 +365,7 @@ export class CustomButton {
 // Usage: <app-custom-button disabled>Click me</app-custom-button>
 ```
 
-### Exposing host directive outputs
+### Exposing Host Directive Outputs
 
 ```typescript
 @Directive({
@@ -370,14 +378,14 @@ export class CustomButton {
 })
 export class Hoverable {
   isHovered = signal(false);
-
+  
   hoverChange = output<boolean>();
-
+  
   onEnter() {
     this.isHovered.set(true);
     this.hoverChange.emit(true);
   }
-
+  
   onLeave() {
     this.isHovered.set(false);
     this.hoverChange.emit(false);
@@ -399,7 +407,7 @@ export class Card {}
 // Usage: <app-card (hoverChange)="onHover($event)">...</app-card>
 ```
 
-## Directive composition API
+## Directive Composition API
 
 Combine multiple behaviors:
 
@@ -434,9 +442,23 @@ export class Elevation {
 export class MaterialButton {}
 ```
 
-## DOM manipulation patterns
+For advanced patterns, see the patterns further down this file.
+<!-- base:end -->
 
-### Auto-focus directive
+<!-- base:start angular/angular-directives/references/directive-patterns.md sha256:399465cefcfea352c0a1ad709df7959298b3c2ec160cd6453cf850aaccce9f3a -->
+# Angular Directive Patterns
+
+## Table of Contents
+- [DOM Manipulation](#dom-manipulation)
+- [Form Directives](#form-directives)
+- [Intersection Observer](#intersection-observer)
+- [Resize Observer](#resize-observer)
+- [Drag and Drop](#drag-and-drop)
+- [Permission Directive](#permission-directive)
+
+## DOM Manipulation
+
+### Auto-Focus Directive
 
 ```typescript
 @Directive({
@@ -444,10 +466,10 @@ export class MaterialButton {}
 })
 export class AutoFocus {
   private el = inject(ElementRef<HTMLElement>);
-
+  
   enabled = input(true, { alias: 'appAutoFocus', transform: booleanAttribute });
   delay = input(0);
-
+  
   constructor() {
     afterNextRender(() => {
       if (this.enabled()) {
@@ -463,7 +485,7 @@ export class AutoFocus {
 // Usage: <input [appAutoFocus]="shouldFocus()" [delay]="100" />
 ```
 
-### Text selection directive
+### Text Selection Directive
 
 ```typescript
 @Directive({
@@ -475,12 +497,12 @@ export class AutoFocus {
 })
 export class SelectAll {
   private el = inject(ElementRef<HTMLInputElement>);
-
+  
   onFocus() {
     // Delay to ensure value is set
     setTimeout(() => this.el.nativeElement.select(), 0);
   }
-
+  
   onClick(event: MouseEvent) {
     // Select all on first click if not already focused
     if (document.activeElement !== this.el.nativeElement) {
@@ -492,7 +514,7 @@ export class SelectAll {
 // Usage: <input appSelectAll value="Select me on focus" />
 ```
 
-### Copy to clipboard
+### Copy to Clipboard
 
 ```typescript
 @Directive({
@@ -504,10 +526,10 @@ export class SelectAll {
 })
 export class CopyToClipboard {
   text = input.required<string>({ alias: 'appCopyToClipboard' });
-
+  
   copied = output<void>();
   error = output<Error>();
-
+  
   async copy() {
     try {
       await navigator.clipboard.writeText(this.text());
@@ -518,15 +540,15 @@ export class CopyToClipboard {
   }
 }
 
-// Usage:
+// Usage: 
 // <button [appCopyToClipboard]="textToCopy" (copied)="showToast('Copied!')">
 //   Copy
 // </button>
 ```
 
-## Form directives
+## Form Directives
 
-### Trim input
+### Trim Input
 
 ```typescript
 @Directive({
@@ -538,11 +560,11 @@ export class CopyToClipboard {
 export class Trim {
   private el = inject(ElementRef<HTMLInputElement | HTMLTextAreaElement>);
   private ngControl = inject(NgControl, { optional: true, self: true });
-
+  
   onBlur() {
     const value = this.el.nativeElement.value;
     const trimmed = value.trim();
-
+    
     if (value !== trimmed) {
       this.el.nativeElement.value = trimmed;
       this.ngControl?.control?.setValue(trimmed);
@@ -553,7 +575,7 @@ export class Trim {
 // Usage: <input appTrim formControlName="name" />
 ```
 
-### Input mask
+### Input Mask
 
 ```typescript
 @Directive({
@@ -565,49 +587,49 @@ export class Trim {
 })
 export class Mask {
   private el = inject(ElementRef<HTMLInputElement>);
-
+  
   // Mask pattern: 9 = digit, A = letter, * = any
   mask = input.required<string>({ alias: 'appMask' });
-
+  
   onInput(event: InputEvent) {
     const input = this.el.nativeElement;
     const value = input.value;
     const masked = this.applyMask(value);
-
+    
     if (value !== masked) {
       input.value = masked;
     }
   }
-
+  
   onKeydown(event: KeyboardEvent) {
     // Allow navigation keys
     if (['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(event.key)) {
       return;
     }
-
+    
     const input = this.el.nativeElement;
     const position = input.selectionStart ?? 0;
     const maskChar = this.mask()[position];
-
+    
     if (!maskChar) {
       event.preventDefault();
       return;
     }
-
+    
     if (!this.isValidChar(event.key, maskChar)) {
       event.preventDefault();
     }
   }
-
+  
   private applyMask(value: string): string {
     const mask = this.mask();
     let result = '';
     let valueIndex = 0;
-
+    
     for (let i = 0; i < mask.length && valueIndex < value.length; i++) {
       const maskChar = mask[i];
       const inputChar = value[valueIndex];
-
+      
       if (maskChar === '9' || maskChar === 'A' || maskChar === '*') {
         if (this.isValidChar(inputChar, maskChar)) {
           result += inputChar;
@@ -623,10 +645,10 @@ export class Mask {
         }
       }
     }
-
+    
     return result;
   }
-
+  
   private isValidChar(char: string, maskChar: string): boolean {
     switch (maskChar) {
       case '9': return /\d/.test(char);
@@ -640,7 +662,7 @@ export class Mask {
 // Usage: <input appMask="(999) 999-9999" placeholder="(555) 123-4567" />
 ```
 
-### Character counter
+### Character Counter
 
 ```typescript
 @Directive({
@@ -648,18 +670,18 @@ export class Mask {
 })
 export class CharCount {
   private el = inject(ElementRef<HTMLInputElement | HTMLTextAreaElement>);
-
+  
   maxLength = input.required<number>({ alias: 'appCharCount' });
-
+  
   currentLength = signal(0);
   remaining = computed(() => this.maxLength() - this.currentLength());
   isOverLimit = computed(() => this.remaining() < 0);
-
+  
   constructor() {
     effect(() => {
       this.currentLength.set(this.el.nativeElement.value.length);
     });
-
+    
     // Listen for input changes
     afterNextRender(() => {
       this.el.nativeElement.addEventListener('input', () => {
@@ -676,7 +698,7 @@ export class CharCount {
 
 ## Intersection Observer
 
-### Lazy load directive
+### Lazy Load Directive
 
 ```typescript
 @Directive({
@@ -685,18 +707,18 @@ export class CharCount {
 export class LazyLoad implements OnDestroy {
   private el = inject(ElementRef<HTMLElement>);
   private observer: IntersectionObserver | null = null;
-
+  
   src = input.required<string>({ alias: 'appLazyLoad' });
   placeholder = input('/assets/placeholder.png');
-
+  
   loaded = output<void>();
-
+  
   constructor() {
     afterNextRender(() => {
       this.setupObserver();
     });
   }
-
+  
   private setupObserver() {
     this.observer = new IntersectionObserver(
       (entries) => {
@@ -709,18 +731,18 @@ export class LazyLoad implements OnDestroy {
       },
       { rootMargin: '50px' }
     );
-
+    
     this.observer.observe(this.el.nativeElement);
-
+    
     // Set placeholder
     if (this.el.nativeElement instanceof HTMLImageElement) {
       this.el.nativeElement.src = this.placeholder();
     }
   }
-
+  
   private loadImage() {
     const element = this.el.nativeElement;
-
+    
     if (element instanceof HTMLImageElement) {
       element.src = this.src();
       element.onload = () => this.loaded.emit();
@@ -729,7 +751,7 @@ export class LazyLoad implements OnDestroy {
       this.loaded.emit();
     }
   }
-
+  
   ngOnDestroy() {
     this.observer?.disconnect();
   }
@@ -738,7 +760,7 @@ export class LazyLoad implements OnDestroy {
 // Usage: <img [appLazyLoad]="imageUrl" alt="Lazy loaded image" />
 ```
 
-### Infinite scroll
+### Infinite Scroll
 
 ```typescript
 @Directive({
@@ -747,17 +769,17 @@ export class LazyLoad implements OnDestroy {
 export class InfiniteScroll implements OnDestroy {
   private el = inject(ElementRef<HTMLElement>);
   private observer: IntersectionObserver | null = null;
-
+  
   threshold = input(0.1);
   disabled = input(false);
-
+  
   scrolled = output<void>();
-
+  
   constructor() {
     afterNextRender(() => {
       this.setupObserver();
     });
-
+    
     effect(() => {
       if (this.disabled()) {
         this.observer?.disconnect();
@@ -766,10 +788,10 @@ export class InfiniteScroll implements OnDestroy {
       }
     });
   }
-
+  
   private setupObserver() {
     this.observer?.disconnect();
-
+    
     this.observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !this.disabled()) {
@@ -778,10 +800,10 @@ export class InfiniteScroll implements OnDestroy {
       },
       { threshold: this.threshold() }
     );
-
+    
     this.observer.observe(this.el.nativeElement);
   }
-
+  
   ngOnDestroy() {
     this.observer?.disconnect();
   }
@@ -807,27 +829,27 @@ export class InfiniteScroll implements OnDestroy {
 export class Resize implements OnDestroy {
   private el = inject(ElementRef<HTMLElement>);
   private observer: ResizeObserver | null = null;
-
+  
   width = signal(0);
   height = signal(0);
-
+  
   resized = output<{ width: number; height: number }>();
-
+  
   constructor() {
     afterNextRender(() => {
       this.observer = new ResizeObserver((entries) => {
         const entry = entries[0];
         const { width, height } = entry.contentRect;
-
+        
         this.width.set(width);
         this.height.set(height);
         this.resized.emit({ width, height });
       });
-
+      
       this.observer.observe(this.el.nativeElement);
     });
   }
-
+  
   ngOnDestroy() {
     this.observer?.disconnect();
   }
@@ -839,7 +861,7 @@ export class Resize implements OnDestroy {
 // </div>
 ```
 
-## Drag and drop
+## Drag and Drop
 
 ```typescript
 @Directive({
@@ -854,23 +876,23 @@ export class Resize implements OnDestroy {
 export class Draggable {
   data = input<any>(null, { alias: 'appDraggable' });
   effectAllowed = input<DataTransfer['effectAllowed']>('move');
-
+  
   isDragging = signal(false);
-
+  
   dragStart = output<DragEvent>();
   dragEnd = output<DragEvent>();
-
+  
   onDragStart(event: DragEvent) {
     this.isDragging.set(true);
-
+    
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = this.effectAllowed();
       event.dataTransfer.setData('application/json', JSON.stringify(this.data()));
     }
-
+    
     this.dragStart.emit(event);
   }
-
+  
   onDragEnd(event: DragEvent) {
     this.isDragging.set(false);
     this.dragEnd.emit(event);
@@ -888,22 +910,22 @@ export class Draggable {
 })
 export class DropZone {
   isDragOver = signal(false);
-
+  
   dropped = output<any>();
-
+  
   onDragOver(event: DragEvent) {
     event.preventDefault();
     this.isDragOver.set(true);
   }
-
+  
   onDragLeave(event: DragEvent) {
     this.isDragOver.set(false);
   }
-
+  
   onDrop(event: DragEvent) {
     event.preventDefault();
     this.isDragOver.set(false);
-
+    
     const data = event.dataTransfer?.getData('application/json');
     if (data) {
       this.dropped.emit(JSON.parse(data));
@@ -916,7 +938,7 @@ export class DropZone {
 // <div appDropZone (dropped)="onItemDropped($event)">Drop here</div>
 ```
 
-## Permission directive
+## Permission Directive
 
 ```typescript
 @Directive({
@@ -927,14 +949,14 @@ export class HasPermission {
   private viewContainer = inject(ViewContainerRef);
   private authService = inject(Auth);
   private hasView = false;
-
+  
   permission = input.required<string | string[]>({ alias: 'appHasPermission' });
   mode = input<'any' | 'all'>('any');
-
+  
   constructor() {
     effect(() => {
       const hasPermission = this.checkPermission();
-
+      
       if (hasPermission && !this.hasView) {
         this.viewContainer.createEmbeddedView(this.templateRef);
         this.hasView = true;
@@ -944,16 +966,16 @@ export class HasPermission {
       }
     });
   }
-
+  
   private checkPermission(): boolean {
     const required = this.permission();
     const permissions = Array.isArray(required) ? required : [required];
     const userPermissions = this.authService.permissions();
-
+    
     if (this.mode() === 'all') {
       return permissions.every(p => userPermissions.includes(p));
     }
-
+    
     return permissions.some(p => userPermissions.includes(p));
   }
 }
@@ -963,7 +985,7 @@ export class HasPermission {
 // <div *appHasPermission="['edit', 'delete']; mode: 'all'">Edit & Delete</div>
 ```
 
-## Export directive reference
+## Export Directive Reference
 
 ```typescript
 @Directive({
@@ -972,15 +994,15 @@ export class HasPermission {
 })
 export class Toggle {
   isOpen = signal(false);
-
+  
   toggle() {
     this.isOpen.update(v => !v);
   }
-
+  
   open() {
     this.isOpen.set(true);
   }
-
+  
   close() {
     this.isOpen.set(false);
   }
@@ -994,3 +1016,8 @@ export class Toggle {
 //   }
 // </div>
 ```
+<!-- base:end -->
+
+**In INSPIRE:** use structural directives for DOM manipulation beyond control flow (portals,
+overlays, dynamic insertion points). For conditionals and loops, use native `@if`, `@for`,
+`@switch`.

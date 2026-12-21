@@ -11,6 +11,22 @@
     {
       "pattern": "ADR-[0-9]+",
       "reason": "the base's decision records do not travel; the rule is stated on its own or the section is excluded"
+    },
+    {
+      "pattern": "[Bb]iomed",
+      "reason": "the product's name: the sync's neutral-terms table replaces it"
+    },
+    {
+      "pattern": "\\bgc-[a-z]",
+      "reason": "the product's CSS class prefix: the sync's neutral-terms table replaces it"
+    },
+    {
+      "pattern": "web-ui-base",
+      "reason": "the team's design-system package"
+    },
+    {
+      "pattern": "\\b[Ss]tud(y|ies)\\b|[Gg]enomic|pathogenic",
+      "reason": "the team's genomics domain: a greenfield entry adapts it"
     }
   ],
   "stacks": [
@@ -364,8 +380,377 @@
       "stack": "angular",
       "base": "angular",
       "skill": "inspire-code-angular",
-      "greenfield": [],
-      "exclude": []
+      "greenfield": [
+        {
+          "from": "app-genomics-study-list",
+          "to": "app-document-list",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "Studies",
+          "to": "Documents",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "studies",
+          "to": "documents",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "Study",
+          "to": "Document",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "study",
+          "to": "document",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "./genomics/genomics.module",
+          "to": "./reports/reports.module",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "GenomicsModule",
+          "to": "ReportsModule",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "path: 'genomics'",
+          "to": "path: 'reports'",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "category: 'genomics'",
+          "to": "category: 'reports'",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "app-variant-detail [variantId]",
+          "to": "app-item-detail [itemId]",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "app-variant-grid",
+          "to": "app-order-grid",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "./variant-grid.component.html",
+          "to": "./order-grid.component.html",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "VariantGridComponent",
+          "to": "OrderGridComponent",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "{ field: 'gene', headerName: 'Gene' }",
+          "to": "{ field: 'reference', headerName: 'Reference' }",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "{ field: 'variant', headerName: 'Variant' }",
+          "to": "{ field: 'status', headerName: 'Status' }",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "{ field: 'classification', headerName: 'Classification' }",
+          "to": "{ field: 'category', headerName: 'Category' }",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "VariantActions.FetchVariants",
+          "to": "OrderActions.FetchOrders",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "'tabs.variants'",
+          "to": "'tabs.items'",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "app-variant-list",
+          "to": "app-item-list",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "payload.variants",
+          "to": "payload.items",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "payload.minQuality",
+          "to": "payload.minScore",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "payload.genes.includes(v.gene)",
+          "to": "payload.categories.includes(v.category)",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "v.quality",
+          "to": "v.score",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "computeVariantStatistics",
+          "to": "computeItemStatistics",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "(variants: any[])",
+          "to": "(items: any[])",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "variants.length",
+          "to": "items.length",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "byClassification: groupBy(variants, 'classification')",
+          "to": "byCategory: groupBy(items, 'category')",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "qualityDistribution: computeDistribution(variants, 'quality')",
+          "to": "scoreDistribution: computeDistribution(items, 'score')",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "filterVariants(",
+          "to": "filterItems(",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "variants: Variant[],",
+          "to": "items: Item[],",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "minQuality: number,",
+          "to": "minScore: number,",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "genes: string[],",
+          "to": "categories: string[],",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "Observable<Variant[]>",
+          "to": "Observable<Item[]>",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "of(variants.filter(v =>",
+          "to": "of(items.filter(v =>",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "minQuality && genes.includes(v.gene)",
+          "to": "minScore && categories.includes(v.category)",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "{ variants, minQuality, genes }",
+          "to": "{ items, minScore, categories }",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "field: 'gene',",
+          "to": "field: 'category',",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "$width-patient-data",
+          "to": "$width-content",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "(from web-ui-base)",
+          "to": "(from the design-system package)",
+          "reason": "names the team's design-system package; INSPIRE's design system lives in the project's KB"
+        },
+        {
+          "from": "[references/component-patterns.md](references/component-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/di-patterns.md](references/di-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/directive-patterns.md](references/directive-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/form-patterns.md](references/form-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/formvalueControl-patterns.md](references/formvalueControl-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/http-patterns.md](references/http-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/ngrx-patterns.md](references/ngrx-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/performance-patterns.md](references/performance-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/routing-patterns.md](references/routing-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/signal-patterns.md](references/signal-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/ssr-patterns.md](references/ssr-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/style-patterns.md](references/style-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/testing-patterns.md](references/testing-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/tooling-patterns.md](references/tooling-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        }
+      ],
+      "exclude": [
+        {
+          "key": "angular/tdd/SKILL.md#",
+          "reason": "the base skill's one-line framing"
+        },
+        {
+          "key": "angular/tdd/SKILL.md#Workflow",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself"
+        },
+        {
+          "key": "angular/angular-styles/SKILL.md#",
+          "reason": "the base skill's framing; styles.md has INSPIRE's, which points at the project's design system in the KB"
+        },
+        {
+          "key": "angular/angular-styles/references/style-patterns.md#",
+          "reason": "a table of contents of the base file; INSPIRE's styles.md is one file"
+        },
+        {
+          "key": "angular/angular-styles/SKILL.md#Color System/Primary & Semantic Colors (from globals)",
+          "reason": "the team's brand values; INSPIRE lists token roles, and the project's design system in the KB holds the values"
+        },
+        {
+          "key": "angular/angular-styles/SKILL.md#Color System/Palette Colors (from web-ui-base)",
+          "reason": "the team's palette values from its own package; INSPIRE lists token roles"
+        },
+        {
+          "key": "angular/angular-styles/SKILL.md#Color System/Data Visualization Colors (from globals)",
+          "reason": "the team's values; INSPIRE lists token roles"
+        },
+        {
+          "key": "angular/angular-styles/references/style-patterns.md#Data Visualization Colors/Classification Badge Colors",
+          "reason": "badges for genomic variant classifications; INSPIRE shows severity badges"
+        }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "angular/angular-components/SKILL.md",
+            "angular/angular-components/references/component-patterns.md"
+          ],
+          "decision": "Material, ag-Grid and translation sections apply only when the project uses them; the selector and class prefix is the project's own (components.md note)"
+        },
+        {
+          "keys": [
+            "angular/tdd/SKILL.md#Testing Strategy/Component Tests (Cypress — new standard)"
+          ],
+          "decision": "component tests are TestBed specs by default; Cypress only when the project adopts it (testing.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-styles/SKILL.md#Color System",
+            "angular/angular-styles/references/style-patterns.md#Data Visualization Colors/Chart Color Palette"
+          ],
+          "decision": "colors are token roles; the values live in the project's design system in the KB (styles.md)"
+        },
+        {
+          "keys": [
+            "angular/angular-http/SKILL.md"
+          ],
+          "decision": "resource() and httpResource() are version-gated: detect the Angular version first (http.md intro and note)"
+        },
+        {
+          "keys": [
+            "angular/angular-directives/SKILL.md"
+          ],
+          "decision": "structural directives only beyond control flow; @if/@for/@switch own conditionals and loops (directives.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-tooling/SKILL.md"
+          ],
+          "decision": "the application builder uses esbuild; webpack builders remain supported (tooling.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-ngrx/SKILL.md",
+            "angular/angular-ssr/SKILL.md",
+            "angular/angular-performance/SKILL.md"
+          ],
+          "decision": "NgRx, SSR, ag-Grid and ECharts apply only when the project uses them (intros)"
+        },
+        {
+          "keys": [
+            "angular/angular-forms/references/form-patterns.md",
+            "angular/angular-forms/references/formvalueControl-patterns.md"
+          ],
+          "decision": "Material integration applies only when the project uses Angular Material (forms.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-styles/SKILL.md#Material Design Overrides",
+            "angular/angular-styles/references/style-patterns.md#Material Component Overrides",
+            "angular/angular-styles/references/style-patterns.md#ag-Grid Theming"
+          ],
+          "decision": "Material overrides and ag-Grid theming apply only when the project uses them (styles.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-signals/SKILL.md",
+            "angular/angular-signals/references/signal-patterns.md"
+          ],
+          "decision": "resource() is version-gated: stable since Angular 22 (signals.md note)"
+        }
+      ]
     },
     {
       "stack": "ios",
