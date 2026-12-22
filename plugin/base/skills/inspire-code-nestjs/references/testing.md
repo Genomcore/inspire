@@ -293,19 +293,19 @@ Full worked examples (read fixtures, mappers, matcher helpers, `expectXInDb`, cr
 In expected objects and arguments use the enum, not its raw value: `type: ContactType.INTERNAL` (not `'internal'`), `status: ConversationStatus.OPEN` (not `'open'`). String literals drift silently when the enum changes.
 <!-- base:end -->
 
-<!-- base:start nestjs/testing/SKILL.md#Assertions/Always capture and assert the awaited result sha256:8aaa5efbbdbcbe17936bd4024e7ea14f1e1e836e2c44fd002ebf04f519c2aad6 -->
+<!-- base:start nestjs/testing/SKILL.md#Assertions/Always capture and assert the awaited result sha256:5773b9dc80f7d0ec5681aed446f60d99d1352512a116498d9ce4cf20fb52cf35 -->
 ### Always capture and assert the awaited result
 
 Never write a bare `await service.method(...)` line. Capture the value into `const result = await ...` and assert it — even when the return type is `Promise<void>`:
 
 ```typescript
 // Wrong — return value silently dropped
-await variantObservationBatchMessagePublisherService.publishProcess(message);
+await orderBatchMessagePublisherService.publishProcess(message);
 
 expect(producerService.sendMessage).toHaveBeenCalledTimes(1);
 
 // Right — contract is verified
-const result = await variantObservationBatchMessagePublisherService.publishProcess(message);
+const result = await orderBatchMessagePublisherService.publishProcess(message);
 
 expect(result).toBeUndefined();
 

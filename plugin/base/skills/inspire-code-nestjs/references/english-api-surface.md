@@ -1,4 +1,4 @@
-<!-- base:start nestjs/coding-standards/references/english-api-surface.md sha256:41b5e739a9b85d52e7c072fe08edd41767bc53f9630adf9d92a2b457236257e5 -->
+<!-- base:start nestjs/coding-standards/references/english-api-surface.md sha256:5730aecf3699bff64df2d1a388da93c59fdfae8659eaffedf5eb327e65e655e4 -->
 # English on the HTTP surface
 
 This file covers only what is specific to a NestJS API:
@@ -33,7 +33,7 @@ class InformeController {
 }
 
 class FirmarInformeDto {
-  @ApiProperty({ example: 'Informe firmado por el facultativo' })
+  @ApiProperty({ example: 'Informe firmado por el responsable' })
   comentario: string;
 }
 
@@ -45,15 +45,15 @@ class ReportController {
 }
 
 class ReportSignDto {
-  @ApiProperty({ example: 'Report signed by the clinician' })
+  @ApiProperty({ example: 'Report signed by the manager' })
   comment: string;
 }
 ```
 
 ## The upstream-term exception, applied here
 
-A regulatory or upstream term with no accurate English equivalent (`CIP`, `TSI`, an upstream field
-named `historiaClinica`) is kept verbatim **at the boundary only**. The adapter that reads it maps
+A regulatory or upstream term with no accurate English equivalent (`NIF`, an upstream field
+named `razonSocial`) is kept verbatim **at the boundary only**. The adapter that reads it maps
 it to a domain name; it never reaches a DTO the platform publishes. See "Upstream and transport
 vocabulary stays out of the domain" in the skill.
 <!-- base:end -->

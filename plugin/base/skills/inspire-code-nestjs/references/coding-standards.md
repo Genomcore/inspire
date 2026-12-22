@@ -393,7 +393,7 @@ This is not licence to do less than asked. Implement the ticket **in full**; the
 boundary of the change, not its depth.
 <!-- base:end -->
 
-<!-- base:start nestjs/coding-standards/SKILL.md#The API surface ships in English sha256:65ba6f03100fc62f55c27d28f4cc147c7fc38b30ea901dc41ee576f7989c5fe2 -->
+<!-- base:start nestjs/coding-standards/SKILL.md#The API surface ships in English sha256:a18d4fad37d73f34cf0b5627b63992f707c79ef09ee1aba2410ce20ffc5eac81 -->
 ## The API surface ships in English
 
 Everything is in English. What is specific here is the surface other systems bind to, where a rename is a
@@ -405,7 +405,7 @@ breaking change rather than a commit:
       a client copies into their integration
 - [ ] Kafka topic names, event type names and the keys inside an event payload
 
-Exception: an upstream or regulatory term with no English equivalent (`CIP`, `historiaClinica`) is
+Exception: an upstream or regulatory term with no English equivalent (`NIF`, `razonSocial`) is
 kept verbatim **at the boundary** and mapped to a domain name before it reaches a published DTO.
 
 Reasoning, worked example and the full list: see [`english-api-surface.md`](english-api-surface.md).

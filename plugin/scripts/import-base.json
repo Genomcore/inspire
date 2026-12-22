@@ -25,8 +25,8 @@
       "reason": "the team's design-system package"
     },
     {
-      "pattern": "\\b[Ss]tud(y|ies)\\b|[Gg]enomic|pathogenic",
-      "reason": "the team's genomics domain: a greenfield entry adapts it"
+      "pattern": "\\b[Ss]tud(y|ies)\\b|[Gg]enomic|[Pp]athogenic|VARIANTS|[Vv]ariantObservation|[Cc]lini[ck]|[Pp]atient",
+      "reason": "the team's clinical and genomics domain: a greenfield entry adapts it"
     }
   ],
   "stacks": [
@@ -164,6 +164,36 @@
           "from": " A versioned controller keeps its version (`upload.v2.controller.e2e-spec.ts`).",
           "to": "",
           "reason": "routes carry no version: ## Bindings derives them from the action id"
+        },
+        {
+          "from": "variantObservationBatch",
+          "to": "orderBatch",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "(`CIP`, `historiaClinica`)",
+          "to": "(`NIF`, `razonSocial`)",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "(`CIP`, `TSI`, an upstream field",
+          "to": "(`NIF`, an upstream field",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "named `historiaClinica`)",
+          "to": "named `razonSocial`)",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "Informe firmado por el facultativo",
+          "to": "Informe firmado por el responsable",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "Report signed by the clinician",
+          "to": "Report signed by the manager",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
         }
       ],
       "exclude": [
@@ -645,6 +675,11 @@
           "from": "[references/tooling-patterns.md](references/tooling-patterns.md)",
           "to": "the patterns further down this file",
           "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "FILTER_VARIANTS",
+          "to": "FILTER_ITEMS",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
         }
       ],
       "exclude": [

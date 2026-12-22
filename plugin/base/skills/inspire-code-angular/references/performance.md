@@ -466,7 +466,7 @@ import { NgOptimizedImage } from '@angular/common';
 For advanced patterns including profiling techniques, web workers, and SSR performance, see the patterns further down this file.
 <!-- base:end -->
 
-<!-- base:start angular/angular-performance/references/performance-patterns.md sha256:728b1a6aaa34b2a8a590c6e0a795407cd2620f043e4fa865e6ac1f2af8a3c08d -->
+<!-- base:start angular/angular-performance/references/performance-patterns.md sha256:2fd36bdcf2588b39f13600738e57ab56f7be9cae443926e52c4b316e6424a50a -->
 # Angular Performance Advanced Patterns
 
 ## Table of Contents
@@ -560,7 +560,7 @@ addEventListener('message', ({ data }) => {
   const { type, payload } = data;
 
   switch (type) {
-    case 'FILTER_VARIANTS': {
+    case 'FILTER_ITEMS': {
       const filtered = payload.items.filter((v: any) =>
         v.score >= payload.minScore &&
         payload.categories.includes(v.category)
@@ -624,7 +624,7 @@ export class DataProcessorService {
 
       this.worker!.addEventListener('message', handler);
       this.worker!.postMessage({
-        type: 'FILTER_VARIANTS',
+        type: 'FILTER_ITEMS',
         payload: { items, minScore, categories },
       });
     });
