@@ -1,5 +1,5 @@
 {
-  "commit": "59cec8aecee9229b1e841a0bb7a7e59854c7a5ed",
+  "commit": "243b354a81b416bbc0765e7440c30ab2d39c228d",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -57,7 +57,7 @@
     ".claude/skills/inspire-code-ios/SKILL.md": "6d60051727e1f62609398d1a882fab5e1c3afbc956658b3982fbc4c801665a95",
     ".claude/skills/inspire-code-ios/references/testing.md": "50a31ae746811ea3d6c142c57aa2b11bee70ddb7d1544afeb3dc48b51ecc9c7f",
     ".claude/skills/inspire-code-nestjs/SKILL.md": "4be916275d0db69d2d5ea760099cdafd11556692cf19068d1598be40a3a1969d",
-    ".claude/skills/inspire-code-nestjs/references/coding-standards.md": "184325779fef85e0dd89adcd624ed6a014ac4cc96004344609a97f4226b51bff",
+    ".claude/skills/inspire-code-nestjs/references/coding-standards.md": "429baddc2fa75b66a52b4a5d28cbf866a02827f9e9e0b11462ea81020e8e86d1",
     ".claude/skills/inspire-code-nestjs/references/commands.md": "5e0a9af97b992fe83134ff83144ec40c8ea140e303443e8c9890a4e75252f4e7",
     ".claude/skills/inspire-code-nestjs/references/db-assertions.md": "08c688cfc373e3ce20d9487988c3a2db95519498b635f3a9aa6a763a9ec95088",
     ".claude/skills/inspire-code-nestjs/references/english-api-surface.md": "fc7553742cd918f9caeb641e1c2ffe39cd87c5a353fcee4aa28d4d172d3e2a72",
