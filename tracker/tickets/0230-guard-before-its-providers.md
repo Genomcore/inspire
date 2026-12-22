@@ -2,7 +2,7 @@
 id: 0230-guard-before-its-providers
 title: "0230 — A guarded action is planned before the units its guard reads"
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-22
 reporter: "@djessy.czaplicki"
 closed_by: null
 closed_at: null
@@ -111,10 +111,10 @@ calls another lists it in `requires:`, and the team has added it.
 
 ## Notes
 
-- **Factory.** The edge is added by the deriver, which still lives in the INSPIRE Factory
-  until D-INV-2 moves it into the spec. Its reading of the table, its fixtures and a test
-  that a guarded action's `requires` holds the providers are filed in the Factory's tracker
-  when this lands. That release ships before INSPIRE's or with it.
+- **Factory.** The edge is added by the deriver, which lives in this repository since 0.30.0
+  (`plugin/deriver-src/`). Its reading of the table, its fixtures and a test that a guarded
+  action's `requires` holds the providers are part of this ticket. The Factory then pins the
+  `deriver.js` of the release that ships it.
 - **Run length.** Each guarded action waits for the providers, so the plan's critical path
   grows by their depth, once, at the start of a first build. They are real dependencies.
   Today the run pays for them with stopped units instead.

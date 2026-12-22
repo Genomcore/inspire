@@ -2,7 +2,7 @@
 id: FB2-kb-contradiction-check
 title: "FB2 — a KB that contradicts itself reaches the Factory"
 created: 2026-11-06
-updated: 2026-11-25
+updated: 2026-12-22
 reporter: "@dario.blasco"
 closed_by: null
 closed_at: null
@@ -57,11 +57,9 @@ ladder, and no rule says they are not authority.
 - Mechanical where a script can find it; a review where only judgment can.
 - `authority.md` says that tracker tickets and open questions are not authority.
 - **A KB the deriver refuses is a contradiction too.** The same check derives the contract of
-  every unit the plan holds, and reports each refusal with its remedy. A spec that passes
-  `review.sh` but that the Factory refuses contradicts the Factory's rules, and a run finds it
-  only when the unit starts. When a Factory checkout is configured, the attended check (for
-  example `/inspire-config review`) runs the Factory's `derive` over the units. Without one, it
-  says the check was skipped.
+  every unit the plan holds, and reports each refusal with its remedy, so that no run finds it
+  when the unit starts. Since 0.30.1 the review derives every unit in its scope through
+  `derive-refusals.sh`, with no Factory checkout. The check runs that rule over the plan's units.
 
 ### Open questions
 
@@ -76,8 +74,8 @@ ladder, and no rule says they are not authority.
 - [ ] A KB with a planted contradiction of each kind above is reported, and a KB without one
       passes.
 - [ ] `authority.md` states that tracker tickets and open questions are not authority.
-- [ ] With a Factory checkout configured, the check reports every unit the deriver refuses,
-      with its class and remedy. Without one, it says the derive step was skipped.
+- [ ] Before a plan is queued, the check reports every unit the deriver refuses, with its
+      class and remedy, through `derive-refusals.sh`. It needs no Factory checkout.
 
 ## Notes
 
