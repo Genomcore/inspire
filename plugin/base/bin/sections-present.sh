@@ -610,7 +610,7 @@ check_layout() {
     while IFS= read -r known; do
       [ -z "$known" ] && continue
       [ "$known" = "$label" ] && continue 2
-      printf '%s\n' "$labels" | grep -qxF -- "$known" && continue
+      case $'\n'"$labels"$'\n' in *$'\n'"$known"$'\n'*) continue ;; esac
       dist="$(edit_distance "$label" "$known")"
       if [ "$dist" -le 2 ] && [ -z "$close" ]; then close="$known"; fi
     done <<< "$LAYOUT_HEADER_LINES"
