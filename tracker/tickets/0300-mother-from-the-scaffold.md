@@ -2,7 +2,7 @@
 id: 0300-mother-from-the-scaffold
 title: "0300 — the first unit that needs the shared Mother<T> writes it, so units built in parallel each write their own"
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-22
 reporter: "@irene.gonzalez"
 closed_by: null
 closed_at: null
@@ -48,7 +48,8 @@ built in parallel, several of them are that first unit.
   first-unit rule goes.
 - A project that already exists and has no `Mother<T>` gets it from an update migration, on the
   operator's yes, so no unit has to write it.
-- `0290-stack-skills-track-team-base`'s greenfield entry for `Mother<T>` points to the scaffold.
+- The greenfield entry for `Mother<T>` in `plugin/scripts/import-base.json` points to the
+  scaffold.
 
 The scaffold is the Factory's, so this change ships with a Factory change built in parallel.
 
