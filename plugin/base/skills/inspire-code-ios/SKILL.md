@@ -19,7 +19,7 @@ not the answer.
   `#require` ends the test instead of cascading nil crashes.
 - Arrange-Act-Assert structure; test behavior, never implementation.
 - Parameterized cases via `@Test(arguments:)` instead of copy-pasted bodies. Worked
-  examples and the team's test rules: [`references/testing.md`](references/testing.md).
+  examples and the finer test rules: [`references/testing.md`](references/testing.md).
 - Edge cases are part of the derived list: empty strings, nil, boundaries, and —
   specific to this stack — different locales.
 - Keep tests fast (< 1 second each); slowness here is a design smell, not a fixture

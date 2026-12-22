@@ -115,7 +115,7 @@ when a scoped form exists; a face is verified by its own project going
 green.
 
 ## References
-Deep material under [`references/`](references/), read on demand. Each file holds the team's Angular rules in marked zones, with INSPIRE's text around them:
+Deep material under [`references/`](references/), read on demand. Each file holds imported rules in marked zones, with INSPIRE's text around them:
 - [components.md](references/components.md) — component declaration, smart/dumb, OnPush, control flow, Material/ag-Grid patterns, communication, component tests.
 - [di.md](references/di.md) — `inject()`, provider scopes, tokens, abstract-class contracts, DestroyRef cleanup, testing with DI.
 - [directives.md](references/directives.md) — attribute/structural/host directives, composition API, observer-based directives.

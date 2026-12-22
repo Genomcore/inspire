@@ -34,8 +34,9 @@ is asked about each file both sides changed, as for any shipped file.
 - **The five framework skills keep imported rules apart from INSPIRE's own.** An imported
   section sits between `base:start` and `base:end` comments in `references/`, and the
   skill's `base:` field names the version it came from. INSPIRE's text and `SKILL.md` win
-  where they differ from it. The contract sections of every `SKILL.md` are unchanged, so
-  what INSPIRE Factory reads from them is too. A project may still edit its copy anywhere.
+  where they differ from it. No rule of a `SKILL.md` changes: its `## Bindings`, review and
+  forbidden-pattern sections, which INSPIRE Factory reads, are the same, and only the code
+  examples of the iOS and Android ones move to `references/`. A project may still edit its copy anywhere.
   `_references/stack-skills.md` § Imported rules describes the format.
 - **The references are longer**: about 10,000 tokens more in NestJS and in Angular, and
   6,000 in React, read on demand by topic.
