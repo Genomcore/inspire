@@ -617,7 +617,7 @@ check_layout() {
 
     if [ -n "$close" ]; then
       sdd_finding "error" "sections-present" "$file" \
-        "layout header line $label: is not one the layout format defines and looks like $close: misspelt, which the layout does not carry: fix the label (a layout takes $taken)"
+        "layout header line $label: is not one the layout format defines and looks like $close: misspelt, which the layout does not carry: fix the label, or add the missing $close: line (a layout takes $taken)"
       sdd_count_error
     else
       sdd_finding "warning" "sections-present" "$file" \
