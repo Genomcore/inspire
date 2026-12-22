@@ -2,7 +2,7 @@
 name: inspire-code-react
 description: "React stack conventions: layering, tests, forbidden patterns, quality gates, build commands and seed conventions. Use when writing or testing code in a React package."
 stack: react
-base: inspire-skills@31ecb78
+base: inspire-skills@5a26688
 layer: frontend
 language: typescript
 ---

@@ -2,7 +2,7 @@
 name: inspire-code-nestjs
 description: "NestJS stack conventions: layering, tests, forbidden patterns, quality gates, build commands and seed conventions. Use when writing or testing code in a NestJS package."
 stack: nestjs
-base: inspire-skills@31ecb78
+base: inspire-skills@5a26688
 layer: backend
 language: typescript
 

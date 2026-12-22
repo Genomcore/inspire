@@ -2,6 +2,7 @@
 name: inspire-code-angular
 description: "Angular stack conventions: layering, tests, forbidden patterns, quality gates, build commands and seed conventions. Use when writing or testing code in a Angular package."
 stack: angular
+base: inspire-skills@5a26688
 layer: frontend
 language: typescript
 ---

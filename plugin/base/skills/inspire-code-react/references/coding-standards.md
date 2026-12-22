@@ -136,11 +136,12 @@ any other client state.
   `rel="noopener noreferrer"`
 <!-- base:end -->
 
-<!-- base:start react/coding-standards/SKILL.md#Libraries are the repository's sha256:c6d60c4fa0a0fcc924fbc827e72b3d45786b35dfc5a15dd40473ebbbfa8a2d52 -->
+<!-- base:start react/coding-standards/SKILL.md#Libraries are the repository's sha256:14d39b7507180eda98d455207fd5c7f9534a146a811e01a064efa8f87ab99800 -->
 ## Libraries are the repository's
 
 `package.json` holds package and version, the repository's `CLAUDE.md` holds what it cannot say, the
-pull request holds the reasoning. Read real versions, never from a list carried here. **One icon set per application, never two**, and
+pull request holds the reasoning. Read real versions from `package.json`,
+never from a list carried here. **One icon set per application, never two**, and
 it must still be maintained. A choice is reopened only for a reason the pull request that changes it states.
 
 <!-- base:end -->
