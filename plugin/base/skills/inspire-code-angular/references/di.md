@@ -4,10 +4,10 @@
 provider types, service patterns, hierarchical injection, cleanup with
 `DestroyRef`, and testing with DI.
 
-The sections between `base:start` and `base:end` markers are the development team's
-Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
-outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
-differs from an imported section, INSPIRE's text wins.
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
 <!-- base:start angular/angular-di/SKILL.md sha256:50c5bc893f02af78626311cc553f6d253cda9b0b7b52251d1f2695e9e1e89023 -->
 # Angular Dependency Injection

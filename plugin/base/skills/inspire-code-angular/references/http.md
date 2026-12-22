@@ -5,10 +5,10 @@ versions, the signal-based `resource()` and `httpResource()`. Detect the
 Angular version in use from `@angular/core` in `package.json` before
 recommending version-gated APIs.
 
-The sections between `base:start` and `base:end` markers are the development team's
-Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
-outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
-differs from an imported section, INSPIRE's text wins.
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
 <!-- base:start angular/angular-http/SKILL.md sha256:917d9c527dc935749eed9029591ada4d60f66c391fce22bfa9b9320eb0c48c42 -->
 # Angular HTTP & Data Fetching

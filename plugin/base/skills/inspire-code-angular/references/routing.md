@@ -4,10 +4,10 @@ Router configuration with lazy loading, functional guards, resolvers,
 signal-based route parameters, nested routes, auxiliary outlets, preloading
 strategies, and route animations.
 
-The sections between `base:start` and `base:end` markers are the development team's
-Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
-outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
-differs from an imported section, INSPIRE's text wins.
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
 <!-- base:start angular/angular-routing/SKILL.md sha256:0a2b21196937aa44a2d2ed92d59c47d0f199024ad2a41eb6ca5df6298d5ef340 -->
 # Angular Routing

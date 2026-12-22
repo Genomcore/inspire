@@ -3,10 +3,10 @@
 Conventions the toolchain cannot fully enforce, referenced from `## Forbidden patterns`
 in [`SKILL.md`](../SKILL.md).
 
-The sections between `base:start` and `base:end` markers are the development team's
-NestJS coding rules, imported by `plugin/scripts/import-base.sh` and never edited by
-hand. Text outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where
-either differs from an imported section, INSPIRE's text wins.
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
 <!-- base:start nestjs/coding-standards/SKILL.md#Never silence the toolchain sha256:3962de16525bc23a531877da332bb628923477aea39493e121acd47404bdac6c -->
 ## Never silence the toolchain

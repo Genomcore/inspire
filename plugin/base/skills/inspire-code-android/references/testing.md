@@ -2,10 +2,10 @@
 
 The authoring detail behind `## Test conventions` in [`SKILL.md`](../SKILL.md).
 
-The sections between `base:start` and `base:end` markers are the development team's
-Android testing rules, imported by `plugin/scripts/import-base.sh` and never edited by hand.
-Text outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where
-either differs from an imported section, INSPIRE's text wins.
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
 <!-- base:start android/tdd/SKILL.md#Test Structure: GIVEN / WHEN / THEN sha256:faa2138b13051cb5ee042281f4d00c90ff9979c5020270ee167fa5a15b414182 -->
 ## Test Structure: GIVEN / WHEN / THEN

@@ -5,10 +5,10 @@ FormControl, FormArray): typed controls, validation, dynamic forms, state
 management, and custom form controls via ControlValueAccessor. Reactive Forms
 are the production-stable choice; template-driven forms are not used.
 
-The sections between `base:start` and `base:end` markers are the development team's
-Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
-outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
-differs from an imported section, INSPIRE's text wins.
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
 <!-- base:start angular/angular-forms/SKILL.md sha256:eef78c6c3493eb40d0b5a2c874942a305207aaed68447c210d5ad3621dcd2dc3 -->
 # Angular Reactive Forms

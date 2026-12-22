@@ -4,10 +4,10 @@ Applies when the project uses NgRx; skip otherwise. Redux-pattern reactive
 state management: actions, reducers, selectors, effects, ComponentStore for
 local state, persistence via meta-reducers, and NgRx tests.
 
-The sections between `base:start` and `base:end` markers are the development team's
-Angular rules, imported by `plugin/scripts/import-base.sh` and never edited by hand. Text
-outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where either
-differs from an imported section, INSPIRE's text wins.
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
 <!-- base:start angular/angular-ngrx/SKILL.md sha256:1365dd54dd4d9743570fd49c883f30606aca1c8ec0b4f04a3eda904c406f86bb -->
 # NgRx State Management

@@ -3,10 +3,10 @@
 The fine-grained authoring rules behind `## Test conventions` in
 [`SKILL.md`](../SKILL.md): how a spec is *written* once the level is chosen.
 
-The sections between `base:start` and `base:end` markers are the development team's
-NestJS testing rules, imported by `plugin/scripts/import-base.sh` and never edited by
-hand. Text outside the markers is INSPIRE's own, and so is [`SKILL.md`](../SKILL.md): where
-either differs from an imported section, INSPIRE's text wins.
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
 The helpers named here (`Mother`, `convertToHttpResponse`,
 `Expect.throwStrictEqualError`, `Expect.arrayIsEqualIndistinctOrder`) come from no
