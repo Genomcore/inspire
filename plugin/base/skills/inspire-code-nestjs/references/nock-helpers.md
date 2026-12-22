@@ -1,3 +1,4 @@
+<!-- base:start nestjs/testing/references/nock-helpers.md sha256:5128678c14604a893dd21658aa7ff643f246c56740da607f90aae41d67311b8a -->
 # Nock Helpers (E2E)
 
 Static helper class per external API. Each method returns `nock.Scope`; tests call `mockScope.done()` to verify the request was made.
@@ -82,3 +83,4 @@ afterEach(() => {
   nock.cleanAll();
 });
 ```
+<!-- base:end -->

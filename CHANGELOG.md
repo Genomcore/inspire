@@ -9,6 +9,38 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.33.0 — 2026-12-22
+
+Upgrade with `/inspire:update`. The framework stack skills carry more coding rules, so new
+code in a NestJS, React, Angular, iOS or Android package is written and reviewed against
+them; code already built is not rebuilt for it. A project that edited one of those skills
+is asked about each file both sides changed, as for any shipped file.
+
+### Added
+
+- **The React, iOS and Android skills gain the coding rules they lacked.**
+  `inspire-code-react` had one reference, on tests. It now covers layering, props
+  contracts, component organisation, client state, effects, rendering and UI states,
+  accessibility and security, with worked examples. `inspire-code-ios` and
+  `inspire-code-android` gain a testing reference.
+- **`inspire-code-nestjs` gains rules on production code**: comments, one object parameter
+  per method, environment variables, naming, an English API surface, and an e2e spec for
+  every message consumer and scheduled job, not only for controllers. Its testing reference
+  adds the matchers a spec never uses and asks each spec to account for every injected
+  collaborator.
+
+### Changed
+
+- **The five framework skills keep imported rules apart from INSPIRE's own.** An imported
+  section sits between `base:start` and `base:end` comments in `references/`, and the
+  skill's `base:` field names the version it came from. INSPIRE's text and `SKILL.md` win
+  where they differ from it. No rule of a `SKILL.md` changes: its `## Bindings`, review and
+  forbidden-pattern sections, which INSPIRE Factory reads, are the same, and only the code
+  examples of the iOS and Android ones move to `references/`. A project may still edit its copy anywhere.
+  `_references/stack-skills.md` § Imported rules describes the format.
+- **The references are longer**: about 10,000 tokens more in NestJS and in Angular, and
+  6,000 in React, read on demand by topic.
+
 ## 0.32.0 — 2026-12-15
 
 Upgrade with `/inspire:update`. A layout can now name the components it draws on a
