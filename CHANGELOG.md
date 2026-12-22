@@ -14,7 +14,10 @@ the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 Upgrade with `/inspire:update`. The framework stack skills carry more coding rules, so new
 code in a NestJS, React, Angular, iOS or Android package is written and reviewed against
 them; code already built is not rebuilt for it. A project that edited one of those skills
-is asked about each file both sides changed, as for any shipped file.
+is asked about each file both sides changed, as for any shipped file. The review now
+reports a layout header line that nothing reads: move its content into the layout's
+description or a section, or delete it; a misspelt label such as `**Component:**` is an
+error, and its fix is the label the format defines.
 
 ### Added
 
@@ -28,6 +31,16 @@ is asked about each file both sides changed, as for any shipped file.
   every message consumer and scheduled job, not only for controllers. Its testing reference
   adds the matchers a spec never uses and asks each spec to account for every injected
   collaborator.
+- **The review reports a layout header line that nothing reads.** A layout takes four
+  header lines, `**Purpose:**`, `**State:**`, `**Pattern:**` and `**Components:**`, between
+  its title and its first section. Any other `**Label:**` line there declared nothing and
+  passed the review, so an author who copied a line from a pattern or a screen learnt it
+  had no effect only when an INSPIRE Factory run failed. `sections-present.sh` now reports
+  it with its line number and the four lines a layout takes: a warning, or an error when
+  the label is within two edits of one of them, since the line it meant to be is missing.
+  The four lines are listed once, in `.inspire/bin/header-lines.tsv`, so a line added to
+  the format is accepted with no change to the rule. Lines inside sections, such as the
+  variant bullets of LAY5, are not header lines.
 
 ### Changed
 
