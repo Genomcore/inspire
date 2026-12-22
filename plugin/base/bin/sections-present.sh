@@ -49,8 +49,9 @@
 #     outside HTML comments and fences. The labels a layout takes are the
 #     `layout` rows of `header-lines.tsv` beside this script; any other label is
 #     read by nothing, and is a warning. A label within two edits of one the
-#     format takes, case aside (`**Component:**`, `**Patern:**`), is an error:
-#     it is a misspelling, and the line it meant to be is not there. Lines
+#     format takes, case aside (`**Component:**`, `**Patern:**`), is an error
+#     when the header lacks that one: a misspelling, and the line it meant to be
+#     is not there. Beside it (`**Date:**` under `**State:**`), only a warning. Lines
 #     inside sections, such as LAY5's variant bullets, are not header lines.
 #
 # Features and ADRs carry no `lifecycle:` field, so nothing there can
@@ -560,18 +561,14 @@ check_screen() {
 }
 
 # layout_header_lines <file>
-#   Each `**Label:**` line between the H1 and the first `##`, read outside
-#   frontmatter and fences, as `{line number}<TAB>{label}`. The file
-#   is the comment-stripped copy, whose line numbers are the original's.
+#   The label of each `**Label:**` line between the H1 and the first `##`, read
+#   outside frontmatter and fences, one per line, in document order.
 layout_header_lines() {
   awk \
     "${SDD_AWK_FM_READER}${SDD_AWK_FENCE_SKIP}"'
       /^## / { exit }
       /^# / { in_header = 1; next }
-      in_header && match($0, /^\*\*[^*]+:\*\*/) {
-        label = substr($0, 3, RLENGTH - 5)
-        print FNR "\t" label
-      }
+      in_header && match($0, /^\*\*[^*]+:\*\*/) { print substr($0, 3, RLENGTH - 5) }
     '"${SDD_AWK_FENCE_FUNCS}" "$1"
 }
 
@@ -593,31 +590,41 @@ edit_distance() {
   }'
 }
 
+# check_layout <file>
+#   A header line whose label the format does not define is a warning. It is an
+#   error when the label is within two edits of a defined one that the header
+#   does not carry: a misspelling, and the line it meant to be is missing. A
+#   label near one the header already has (`**Date:**` beside `**State:**`) is a
+#   word of its own, and only a warning. Messages name the label, never a line
+#   number: INSPIRE Factory compares review errors by their text, and a number
+#   would change whenever a line is added above.
 check_layout() {
-  local file="$1" lineno label known close dist taken
+  local file="$1" labels label known close dist taken
   sp_strip_to_tmp "$file" || return 0
   taken="$(printf '%s\n' "$LAYOUT_HEADER_LINES" | awk 'NF { printf "%s%s:", (n++ ? ", " : ""), $0 }')"
+  labels="$(layout_header_lines "$SP_TMP")"
 
-  while IFS=$'\t' read -r lineno label; do
-    [ -z "$lineno" ] && continue
+  while IFS= read -r label; do
+    [ -z "$label" ] && continue
     close=""
     while IFS= read -r known; do
       [ -z "$known" ] && continue
       [ "$known" = "$label" ] && continue 2
+      printf '%s\n' "$labels" | grep -qxF -- "$known" && continue
       dist="$(edit_distance "$label" "$known")"
       if [ "$dist" -le 2 ] && [ -z "$close" ]; then close="$known"; fi
     done <<< "$LAYOUT_HEADER_LINES"
 
     if [ -n "$close" ]; then
       sdd_finding "error" "sections-present" "$file" \
-        "layout header line $lineno, $label:, is not one the layout format defines and looks like $close: misspelt: fix the label (a layout takes $taken)"
+        "layout header line $label: is not one the layout format defines and looks like $close: misspelt, which the layout does not carry: fix the label (a layout takes $taken)"
       sdd_count_error
     else
       sdd_finding "warning" "sections-present" "$file" \
-        "layout header line $lineno, $label:, is not one the layout format defines, and nothing reads it: move its content into the description or a section, or delete the line (a layout takes $taken)"
+        "layout header line $label: is not one the layout format defines, and nothing reads it: rewrite it as prose, move it into a section, or delete the line (a layout takes $taken)"
       sdd_count_warning
     fi
-  done < <(layout_header_lines "$SP_TMP")
+  done <<< "$labels"
 }
 
 # ─────────────────────────────────────────────────────────────────────────────

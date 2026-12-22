@@ -15,9 +15,10 @@ Upgrade with `/inspire:update`. The framework stack skills carry more coding rul
 code in a NestJS, React, Angular, iOS or Android package is written and reviewed against
 them; code already built is not rebuilt for it. A project that edited one of those skills
 is asked about each file both sides changed, as for any shipped file. The review now
-reports a layout header line that nothing reads: move its content into the layout's
-description or a section, or delete it; a misspelt label such as `**Component:**` is an
-error, and its fix is the label the format defines.
+reports a layout header line that nothing reads: rewrite it as prose, move it into a
+section, or delete it. A misspelt label such as `**Component:**`, where the layout lacks
+`**Components:**`, is an error, and the pre-PR hook blocks `gh pr create` until the label
+is fixed.
 
 ### Added
 
@@ -36,8 +37,12 @@ error, and its fix is the label the format defines.
   its title and its first section. Any other `**Label:**` line there declared nothing and
   passed the review, so an author who copied a line from a pattern or a screen learnt it
   had no effect only when an INSPIRE Factory run failed. `sections-present.sh` now reports
-  it with its line number and the four lines a layout takes: a warning, or an error when
-  the label is within two edits of one of them, since the line it meant to be is missing.
+  it by its label, with the four lines a layout takes: a warning, or an error when the
+  label is within two edits of one of them that the header does not carry, a misspelling
+  whose line is missing. A word near one the header has, such as `**Date:**` beside
+  `**State:**`, is only a warning. The error blocks the pre-PR hook, and its text holds no
+  line number, so INSPIRE Factory, which compares review errors by text, does not take it
+  for a new one when a line is added above.
   The four lines are listed once, in `.inspire/bin/header-lines.tsv`, so a line added to
   the format is accepted with no change to the rule. Lines inside sections, such as the
   variant bullets of LAY5, are not header lines.

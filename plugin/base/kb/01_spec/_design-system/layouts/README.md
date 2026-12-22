@@ -30,7 +30,8 @@ These four are the header lines a layout takes, between its title and its first 
 `**Purpose:**`, `**State:**`, `**Pattern:**` and `**Components:**`. They are listed once, in
 `.inspire/bin/header-lines.tsv`. Nothing reads any other `**Label:**` line there, so the
 review reports it: a warning, or an error when the label is a misspelling of one of the
-four (`**Component:**`), since the line it meant to be is missing.
+four that the layout lacks (`**Component:**` with no `**Components:**`), since the line it
+meant to be is missing. The error blocks the pre-PR hook.
 
 ## The shell binds data
 

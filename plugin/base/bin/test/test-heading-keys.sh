@@ -167,10 +167,20 @@ mkdir -p "$LKB/01_spec/_design-system/layouts"
 printf '# Layout: shell\n\n**Purpose:** the frame\n**State:** to-extract\n**Pattern:** —\n**Owner:** the platform team\n\n## LAY1: Frame\n\n1. Top bar\n' \
   > "$LKB/01_spec/_design-system/layouts/shell.layout.md"
 before="$(SDD_KB_ROOT="$LKB" SDD_SPEC_ROOT="$LKB/01_spec" "$LBIN/bin/sections-present.sh" 2>&1 >/dev/null)"
-has "an undefined layout header line is reported" "layout header line 6, Owner:" "$before"
+has "an undefined layout header line is reported" "layout header line Owner:" "$before"
 printf 'layout\tOwner\n' >> "$LBIN/bin/header-lines.tsv"
 after="$(SDD_KB_ROOT="$LKB" SDD_SPEC_ROOT="$LKB/01_spec" "$LBIN/bin/sections-present.sh" 2>&1 >/dev/null)"
 hasnt "a line added to header-lines.tsv is accepted with no change to the rule" "layout header line" "$after"
+
+# A misspelt label is an error whose text does not move with the line: INSPIRE Factory
+# compares review errors by text, so a line added above must not make it look new.
+LAYOUT="$LKB/01_spec/_design-system/layouts/shell.layout.md"
+printf '# Layout: shell\n\n**Purpose:** the frame\n**State:** to-extract\n**Patern:** —\n\n## LAY1: Frame\n' > "$LAYOUT"
+first="$(SDD_KB_ROOT="$LKB" SDD_SPEC_ROOT="$LKB/01_spec" "$LBIN/bin/sections-present.sh" 2>&1 >/dev/null | jq -r 'select(.severity == "error") | .message')"
+has "a misspelt label whose line is missing is an error" "looks like Pattern: misspelt" "$first"
+printf '<!-- a note -->\n' | cat - "$LAYOUT" > "$LAYOUT.new" && mv "$LAYOUT.new" "$LAYOUT"
+shifted="$(SDD_KB_ROOT="$LKB" SDD_SPEC_ROOT="$LKB/01_spec" "$LBIN/bin/sections-present.sh" 2>&1 >/dev/null | jq -r 'select(.severity == "error") | .message')"
+eq "the error reads the same after a line is added above" "$shifted" "$first"
 rm -rf "$LBIN"
 
 echo ""
