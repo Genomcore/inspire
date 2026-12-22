@@ -1,5 +1,5 @@
 {
-  "commit": "43b46bbdef1a57ee31c15c011447889cab1e4fa6",
+  "commit": "7d14a24aff4217a80c28a62058dd828b91d3e99e",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -14,7 +14,7 @@
     ".claude/skills/_references/conventions/rest.md": "66072451ad25ddb34e626960b2d596349afb38ae9793764e21647824ece6fc04",
     ".claude/skills/_references/derived-contract.md": "19a690164d3e2cbf3c0105dce2442d730f25205c256a8e78b116115cd8e6e083",
     ".claude/skills/_references/face-scope.md": "bb9fd24c693ba7c65749af80bb3a0071d6c4551bf3c6d4906ff27332b2c512e7",
-    ".claude/skills/_references/findings-format.md": "7a1b01e82b46458df4b28fe33d0726247e9ca91016eda19f59d5b3cbb00f11c0",
+    ".claude/skills/_references/findings-format.md": "7b2e45f69661bb9eb25be8d301be05123257fda3ca50bf193c8634c38c747f8f",
     ".claude/skills/_references/git-conventions.md": "989a6b0646d222ffa52c2ae91e60f5efa146268e1cacc2bc61584e2c4b459cee",
     ".claude/skills/_references/kb-links.md": "467bf5e37845ee56831a4ac739a73c25b5996ca0ebbbc25f2fc4d34e34e4ff23",
     ".claude/skills/_references/keyed-heads.md": "4cec00a292efbcb85662fdb1af379ea1e3ff5e562644aefd6ed878ec4f627a4b",
@@ -198,7 +198,7 @@
     ".inspire/bin/screen-coherence.sh": "5e95c93e841d051f77574ae1e0855019f811c05050a1aea1a17f2aa5217e945b",
     ".inspire/bin/screen-presentation.sh": "7d676aeff4811736b73574e306c787d3e32b4a9019358dd88fe5736833665430",
     ".inspire/bin/section-ids.tsv": "af913c899492a817a44e84350d77041d2f192cf1798b5cff2c50dc4a95424c2b",
-    ".inspire/bin/sections-present.sh": "846333c5533d690b12920ccbae85a7340cf232e2fa059219284700c01caf711c",
+    ".inspire/bin/sections-present.sh": "b40323a61bcb22a17478f7bad95086ec0db993cbc26599b26f29ca1f6b579a3e",
     ".inspire/bin/spec-identity.sh": "f3a57bd8c32f26dbd879905bb9b5377c0d26af4e56f3eb6558496b1cd0e9516a",
     ".inspire/bin/stable-blockers.sh": "4dc31f66901620de6231a5e9f66f160fa75da7dd5de45e624320c1e5069f5dd3",
     ".inspire/bin/stack-prose.sh": "c43782f1da61024830df0383a3b3ce79ce58ae675492ff5b293fcbf3cb15831a",
