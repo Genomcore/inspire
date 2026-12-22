@@ -1,0 +1,14 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "rule": "sections-present",
+      "severity": "error",
+      "message_substring": "layout header line Component: is not one the layout format defines and looks like Components: misspelt"
+    }
+  ],
+  "forbidden": [
+    "nothing reads it",
+    "header line 1"
+  ]
+}

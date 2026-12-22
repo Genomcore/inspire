@@ -128,6 +128,17 @@ warnings on every artifact type except entities and actions, screens included: a
 the rules that describe its contract — its shape, its identity, its bindings —
 never on the ones that read its prose.
 
+### Layouts — one severity at every moment
+
+A layout carries no `lifecycle:`, so nothing on a `*.layout.md` ramps:
+
+| Rule | Severity |
+|---|---|
+| `sections-present` (a header line, between the H1 and the first `##`, whose label `header-lines.tsv` does not list for `layout`: nothing reads it) | warning |
+| `sections-present` (the same, when the label is within two edits of a listed one the header does not carry: a misspelling, and the line it meant is missing) | error |
+
+The error blocks the pre-PR hook, which runs the whole review.
+
 ### Style — the mechanical subset of the writing contract
 
 | Rule | draft | accepted | stable | superseded |

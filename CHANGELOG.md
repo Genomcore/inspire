@@ -14,7 +14,11 @@ the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 Upgrade with `/inspire:update`. The framework stack skills carry more coding rules, so new
 code in a NestJS, React, Angular, iOS or Android package is written and reviewed against
 them; code already built is not rebuilt for it. A project that edited one of those skills
-is asked about each file both sides changed, as for any shipped file.
+is asked about each file both sides changed, as for any shipped file. The review now
+reports a layout header line that nothing reads: rewrite it as prose, move it into a
+section, or delete it. A misspelt label such as `**Component:**`, where the layout lacks
+`**Components:**`, is an error, and the pre-PR hook blocks `gh pr create` until the label
+is fixed.
 
 ### Added
 
@@ -28,6 +32,20 @@ is asked about each file both sides changed, as for any shipped file.
   every message consumer and scheduled job, not only for controllers. Its testing reference
   adds the matchers a spec never uses and asks each spec to account for every injected
   collaborator.
+- **The review reports a layout header line that nothing reads.** A layout takes four
+  header lines, `**Purpose:**`, `**State:**`, `**Pattern:**` and `**Components:**`, between
+  its title and its first section. Any other `**Label:**` line there declared nothing and
+  passed the review, so an author who copied a line from a pattern or a screen learnt it
+  had no effect only when an INSPIRE Factory run failed. `sections-present.sh` now reports
+  it by its label, with the four lines a layout takes: a warning, or an error when the
+  label is within two edits of one of them that the header does not carry, a misspelling
+  whose line is missing. A word near one the header has, such as `**Date:**` beside
+  `**State:**`, is only a warning. The error blocks the pre-PR hook, and its text holds no
+  line number, so INSPIRE Factory, which compares review errors by text, does not take it
+  for a new one when a line is added above.
+  The four lines are listed once, in `.inspire/bin/header-lines.tsv`, so a line added to
+  the format is accepted with no change to the rule. Lines inside sections, such as the
+  variant bullets of LAY5, are not header lines.
 
 ### Changed
 
