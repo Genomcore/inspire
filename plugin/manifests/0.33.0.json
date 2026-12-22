@@ -1,5 +1,5 @@
 {
-  "commit": "7e381178154bbac49d13318f1deca70a2c468823",
+  "commit": "18670e3b907afb0da5c96f5e4ef76f599bddaa04",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -40,7 +40,7 @@
     ".claude/skills/inspire-bootstrap/references/bootstrap-theme-interview.md": "087f4e95f982a48d2a007aaa5e2d1a584d1f81db5d65a2514b52f21cde9332a3",
     ".claude/skills/inspire-code-android/SKILL.md": "6ead63fc553b06f5d4f1242a053cbd2f152b53e1965feef51fa6900784cbf3b4",
     ".claude/skills/inspire-code-android/references/testing.md": "a46dc7a260d5de2af630eb5ebaa0e5bfed427d47b20949c5dadafbac137d9eb8",
-    ".claude/skills/inspire-code-angular/SKILL.md": "51da67181fac38d491982cdd1f67dc900770a883c302fccbe3c7f8e8415282ab",
+    ".claude/skills/inspire-code-angular/SKILL.md": "a2890cb77c289f7f1184f7d87a606afaaacf4b8c657a73cd0e9369d1c0840d98",
     ".claude/skills/inspire-code-angular/references/components.md": "f4441f0af02ae16ae770d2a3e0d596b1d625810912662df2b6cf52467a9ffebe",
     ".claude/skills/inspire-code-angular/references/di.md": "8cbc560855970c73b92df49f3af5f94fdf35fb9005e7ddca8338c4025c8f236e",
     ".claude/skills/inspire-code-angular/references/directives.md": "d6f1be9bd8d0f8b5c60de5b696cc45a643957eea2f516e37029750678687e4d5",
@@ -54,7 +54,7 @@
     ".claude/skills/inspire-code-angular/references/styles.md": "e2b63351a8bd517a4ef78e5fe11165bb769de14fc8ecdabc836f7fbcbb2d9c3d",
     ".claude/skills/inspire-code-angular/references/testing.md": "81566b2cadf96128c4b77d10e5ae7b99885128eaad69217d3f772c6acaadf411",
     ".claude/skills/inspire-code-angular/references/tooling.md": "a649d59c2e6bf1dfe01ea79e48fc1f896b7e80f60ceafa5f1974c5dfe8fca621",
-    ".claude/skills/inspire-code-ios/SKILL.md": "0e02adf381c40f1b028f42d92b7c02b8e565b8dcf877bd6e8cdb7df5c02c0725",
+    ".claude/skills/inspire-code-ios/SKILL.md": "a1ba8e93cafcc69b6e212496f5054420801f475d5cc23345072d7a4ab204d427",
     ".claude/skills/inspire-code-ios/references/testing.md": "50a31ae746811ea3d6c142c57aa2b11bee70ddb7d1544afeb3dc48b51ecc9c7f",
     ".claude/skills/inspire-code-nestjs/SKILL.md": "b595a25e6b47144eb0e2461c25548b81d1391a4d7ea3cee949d11a090ac2dfea",
     ".claude/skills/inspire-code-nestjs/references/coding-standards.md": "811c4c38e62b7f4540256a88f1bbb1ef96c774503657dc415aa79ac762a834cc",
