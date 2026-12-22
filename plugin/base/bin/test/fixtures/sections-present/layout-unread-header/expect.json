@@ -1,0 +1,16 @@
+{
+  "exit": 0,
+  "findings": [
+    {
+      "rule": "sections-present",
+      "severity": "warning",
+      "message_substring": "layout header line 10, Owner:, is not one the layout format defines, and nothing reads it"
+    }
+  ],
+  "forbidden": [
+    "misspelt",
+    "header line 7,",
+    "header line 8,",
+    "header line 9,"
+  ]
+}

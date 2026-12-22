@@ -153,6 +153,26 @@ eq "a second run does nothing"       "$again" ""
 eq "and exits 0"                     "$rc" "0"
 eq "and leaves every file as it was" "$(cat "$ENTITY" "$ADR" "$SCREEN")" "$AFTER"
 
+# The header lines a layout takes live in header-lines.tsv. The layout template lists the
+# same ones, and a line added to the file is accepted with no change to the rule.
+tsv_layout="$(awk -F'\t' '$1 == "layout" { print $2 }' "$HERE/../header-lines.tsv")"
+template_layout="$(awk '/^## /{exit} /^# /{h=1; next} h && match($0, /^\*\*[^*]+:\*\*/) { print substr($0, 3, RLENGTH - 5) }' \
+  "$SKILLS/inspire-screens/templates/layout.template.md")"
+eq "the layout template lists the header lines of header-lines.tsv" "$template_layout" "$tsv_layout"
+
+LBIN="$(mktemp -d -t inspire-header-lines-test.XXXXXX)" || exit 1
+cp -R "$HERE/.." "$LBIN/bin"
+LKB="$LBIN/kb"
+mkdir -p "$LKB/01_spec/_design-system/layouts"
+printf '# Layout: shell\n\n**Purpose:** the frame\n**State:** to-extract\n**Pattern:** —\n**Owner:** the platform team\n\n## LAY1: Frame\n\n1. Top bar\n' \
+  > "$LKB/01_spec/_design-system/layouts/shell.layout.md"
+before="$(SDD_KB_ROOT="$LKB" SDD_SPEC_ROOT="$LKB/01_spec" "$LBIN/bin/sections-present.sh" 2>&1 >/dev/null)"
+has "an undefined layout header line is reported" "layout header line 6, Owner:" "$before"
+printf 'layout\tOwner\n' >> "$LBIN/bin/header-lines.tsv"
+after="$(SDD_KB_ROOT="$LKB" SDD_SPEC_ROOT="$LKB/01_spec" "$LBIN/bin/sections-present.sh" 2>&1 >/dev/null)"
+hasnt "a line added to header-lines.tsv is accepted with no change to the rule" "layout header line" "$after"
+rm -rf "$LBIN"
+
 echo ""
 echo "Passed: $pass · Failed: $fail"
 [ "$fail" -eq 0 ]

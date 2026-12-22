@@ -44,6 +44,15 @@
 #     ## Instantiation is reported as a retired section — its declarations
 #     belong in keyed ## Bindings rows.
 #
+#   Layout — `*.layout.md` (severity: warning, or error for a likely typo)
+#     A header line is a `**Label:**` line between the H1 and the first `##`,
+#     outside HTML comments and fences. The labels a layout takes are the
+#     `layout` rows of `header-lines.tsv` beside this script; any other label is
+#     read by nothing, and is a warning. A label within two edits of one the
+#     format takes, case aside (`**Component:**`, `**Patern:**`), is an error:
+#     it is a misspelling, and the line it meant to be is not there. Lines
+#     inside sections, such as LAY5's variant bullets, are not header lines.
+#
 # Features and ADRs carry no `lifecycle:` field, so nothing there can
 # ramp: their findings are warnings at every moment of their life. The domain
 # layer's order check and every screen finding ramp with the checked object's own
@@ -109,6 +118,9 @@ ADR_DECISION_SECTIONS=("Decision")
 ADR_RATIONALE_SECTIONS=("Context" "Consequences" "Alternatives considered" \
                         "Related ADRs")
 SCREEN_SECTIONS=("Purpose" "Bindings")
+# The header lines a layout takes: the `layout` rows of the file beside this one,
+# its only home, so adding a line to the format changes no code here.
+LAYOUT_HEADER_LINES="$(awk -F '\t' '$1 == "layout" { print $2 }' "$SCRIPT_DIR/header-lines.tsv")"
 
 # The canonical orders are the section arrays themselves: the format specs
 # state one list, in order, and a second copy here could only drift from it.
@@ -547,6 +559,67 @@ check_screen() {
   check_foreign_ids "$tmp" "$file" "screen file" screen
 }
 
+# layout_header_lines <file>
+#   Each `**Label:**` line between the H1 and the first `##`, read outside
+#   frontmatter and fences, as `{line number}<TAB>{label}`. The file
+#   is the comment-stripped copy, whose line numbers are the original's.
+layout_header_lines() {
+  awk \
+    "${SDD_AWK_FM_READER}${SDD_AWK_FENCE_SKIP}"'
+      /^## / { exit }
+      /^# / { in_header = 1; next }
+      in_header && match($0, /^\*\*[^*]+:\*\*/) {
+        label = substr($0, 3, RLENGTH - 5)
+        print FNR "\t" label
+      }
+    '"${SDD_AWK_FENCE_FUNCS}" "$1"
+}
+
+# edit_distance <a> <b> — Levenshtein distance, case-insensitive.
+edit_distance() {
+  awk -v a="$1" -v b="$2" 'BEGIN {
+    a = tolower(a); b = tolower(b); la = length(a); lb = length(b)
+    for (i = 0; i <= la; i++) d[i, 0] = i
+    for (j = 0; j <= lb; j++) d[0, j] = j
+    for (i = 1; i <= la; i++)
+      for (j = 1; j <= lb; j++) {
+        c = (substr(a, i, 1) == substr(b, j, 1)) ? 0 : 1
+        v = d[i - 1, j] + 1
+        if (d[i, j - 1] + 1 < v) v = d[i, j - 1] + 1
+        if (d[i - 1, j - 1] + c < v) v = d[i - 1, j - 1] + c
+        d[i, j] = v
+      }
+    print d[la, lb]
+  }'
+}
+
+check_layout() {
+  local file="$1" lineno label known close dist taken
+  sp_strip_to_tmp "$file" || return 0
+  taken="$(printf '%s\n' "$LAYOUT_HEADER_LINES" | awk 'NF { printf "%s%s:", (n++ ? ", " : ""), $0 }')"
+
+  while IFS=$'\t' read -r lineno label; do
+    [ -z "$lineno" ] && continue
+    close=""
+    while IFS= read -r known; do
+      [ -z "$known" ] && continue
+      [ "$known" = "$label" ] && continue 2
+      dist="$(edit_distance "$label" "$known")"
+      if [ "$dist" -le 2 ] && [ -z "$close" ]; then close="$known"; fi
+    done <<< "$LAYOUT_HEADER_LINES"
+
+    if [ -n "$close" ]; then
+      sdd_finding "error" "sections-present" "$file" \
+        "layout header line $lineno, $label:, is not one the layout format defines and looks like $close: misspelt: fix the label (a layout takes $taken)"
+      sdd_count_error
+    else
+      sdd_finding "warning" "sections-present" "$file" \
+        "layout header line $lineno, $label:, is not one the layout format defines, and nothing reads it: move its content into the description or a section, or delete the line (a layout takes $taken)"
+      sdd_count_warning
+    fi
+  done < <(layout_header_lines "$SP_TMP")
+}
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Dispatch — one pass per layer, each over its own slice of the scope
 # ─────────────────────────────────────────────────────────────────────────────
@@ -555,6 +628,7 @@ DOMAIN_SCOPE="$(sdd_scope_intersect "$SCOPE" "$SDD_SPEC_ROOT")"
 FEATURE_SCOPE="$(sdd_scope_intersect "$SCOPE" "$SDD_SPEC_ROOT")"
 ADR_SCOPE="$(sdd_scope_intersect "$SCOPE" "$SDD_SPEC_ROOT")"
 SCREEN_SCOPE="$(sdd_scope_intersect "$SCOPE" "$SDD_SPEC_ROOT")"
+LAYOUT_SCOPE="$(sdd_scope_intersect "$SCOPE" "$SDD_SPEC_ROOT")"
 
 if [ -n "$DOMAIN_SCOPE" ]; then
   while IFS= read -r action; do
@@ -592,6 +666,13 @@ if [ -n "$SCREEN_SCOPE" ]; then
     [ -z "$screen" ] && continue
     check_screen "$screen"
   done < <(sdd_find_screens "$SCREEN_SCOPE")
+fi
+
+if [ -n "$LAYOUT_SCOPE" ]; then
+  while IFS= read -r layout; do
+    [ -z "$layout" ] && continue
+    check_layout "$layout"
+  done < <(sdd_find_catalog "$LAYOUT_SCOPE" layouts)
 fi
 
 sdd_exit_with_counters
