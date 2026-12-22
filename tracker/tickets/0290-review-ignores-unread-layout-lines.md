@@ -2,7 +2,7 @@
 id: 0290-review-ignores-unread-layout-lines
 title: "0290 — the review says nothing when a layout carries a header line nothing reads"
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-22
 reporter: "@irene.gonzalez"
 closed_by: null
 closed_at: null
@@ -11,7 +11,7 @@ size: S
 importance: Mid
 skills: [screens, workspace]
 status: Open
-blocked_by: [0290-layout-components-not-ordered]
+blocked_by: []
 related_to: [0290-layout-components-not-ordered]
 ---
 
@@ -70,7 +70,7 @@ and nothing told the author that the line had no effect until a Factory run fail
 
 ## Notes
 
-- Blocked by `0290-layout-components-not-ordered`, which adds `**Components:**` to the
-  layout format. Shipped before it, this rule would tell Vitacora Core to delete the line
-  that ticket makes work. It ships in the same release or a later one.
+- `0290-layout-components-not-ordered` shipped in INSPIRE 0.32.0: `**Components:**` is in
+  the layout format, so the allowed header lines include it and this rule no longer tells
+  Vitacora Core to delete it.
 - No INSPIRE Factory work: the Factory reads layouts through the deriver.
