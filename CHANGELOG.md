@@ -31,6 +31,8 @@ is asked about each file both sides changed, as for any shipped file.
 
 ### Changed
 
+- **The NestJS rule on deferred work shows a neutral example.** `TODO` and `FIXME` comments
+  still name an owner and a ticket or a trigger; the rule is now INSPIRE's own text.
 - **The five framework skills keep imported rules apart from INSPIRE's own.** An imported
   section sits between `base:start` and `base:end` comments in `references/`, and the
   skill's `base:` field names the version it came from. INSPIRE's text and `SKILL.md` win

@@ -236,6 +236,10 @@
         {
           "key": "nestjs/testing/references/entrypoint-e2e.md#Where the spec lives",
           "reason": "names the team's repositories and their two layouts; a greenfield project has the one layout ## Layering declares, and entrypoint-e2e.md states the file naming"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Never leave anonymous TODOs",
+          "reason": "INSPIRE states the same rule with a neutral example in references/coding-standards.md"
         }
       ],
       "guards": [

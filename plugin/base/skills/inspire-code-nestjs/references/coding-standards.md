@@ -177,25 +177,22 @@ Delete it. Git history is the archive. Commented-out blocks rot, mislead readers
 Exception: a single short comment explaining *why* a block was removed, when the reasoning is non-obvious and not captured in the commit message.
 <!-- base:end -->
 
-<!-- base:start nestjs/coding-standards/SKILL.md#Never leave anonymous TODOs sha256:4e7ab0a458d18b40def5487503176ba4573461d4a9fa2c5738134267cb313dc9 -->
 ## Never leave anonymous TODOs
 
-A bare `// TODO` or `// FIXME` is forbidden. Every deferred item must include:
-
-- An owner (`@username` or initials) **and**
-- A ticket reference (Jira/GitHub issue) **or** a concrete trigger that closes the loop
+A bare `// TODO` or `// FIXME` is forbidden. Every deferred item names an owner
+(`@username` or initials) and either a ticket or a concrete trigger that closes the loop:
 
 ```ts
 // Wrong
 // TODO: handle pagination
 
 // Right
-// TODO(@ruben, GC-1234): replace with cursor pagination once batch endpoint ships
-// FIXME(@ruben): remove after auth-v2 rollout (target 2026-Q3)
+// TODO(@username, PROJ-123): replace with cursor pagination once the batch endpoint ships
+// FIXME(@username): remove once every client sends the new header
 ```
 
-If you cannot name an owner or a trigger, the work is not deferred — it is forgotten. Do it now or open a ticket before writing the TODO.
-<!-- base:end -->
+If you cannot name an owner or a trigger, the work is not deferred, it is forgotten: do it
+now, or open a ticket before writing the TODO.
 
 <!-- base:start nestjs/coding-standards/SKILL.md#Validate input in the service, never in the repository sha256:b1ecacfb1334c3febd1e73fcaff11d51a04e72e1d718dbd65e29fbf9af338244 -->
 ## Validate input in the service, never in the repository
