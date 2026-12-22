@@ -48,8 +48,9 @@ phases below never restate a finding a validator already made.
   (`*.entity.md`) and actions (`*.action.md`) sit under its directory. Tools find
   them by extension, so placement is for people: run the placement checks in
   [`workspace-structure.md`](workspace-structure.md), never a second set here.
-- A module's screens live in faces, never in the module. A module whose actions no
-  face binds and no bundle exposes is reachable by nobody — `verify`.
+- A module's screens live in faces, never in the module. `action-reachable.sh` reports
+  each action nothing calls. Here, judge the pattern: every action of one module
+  reported usually means a missing bundle or face, not dead actions — `verify`.
 - ADRs are `*.adr.md`, each with its `*.adr.rationale.md` beside it. Read the
   decision for what binds.
 

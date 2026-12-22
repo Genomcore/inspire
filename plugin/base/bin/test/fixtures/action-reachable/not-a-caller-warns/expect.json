@@ -1,0 +1,29 @@
+{
+  "exit": 0,
+  "findings": [
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::commented ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::by_module_note ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls orders::order::close ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls menu::order::open ",
+      "severity": "warning"
+    }
+  ],
+  "finding_count": 4,
+  "forbidden": [
+    "shop::order::kept"
+  ]
+}

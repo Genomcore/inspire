@@ -49,18 +49,6 @@ gd_binding_profiles() {
   done < <(gd_profile_ids) | awk '!seen[$0]++'
 }
 
-gd_owner_lines() {
-  kh_strip_comments "$1" > "$GD_TMP"
-  sdd_body_section "$GD_TMP" "Bindings" | awk "${SDD_AWK_FENCE_SKIP}"'
-    function trim(v) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", v); return v }
-    index($0, "**Guard owner:**") == 1 {
-      rest = trim(substr($0, length("**Guard owner:**") + 1))
-      if (match(rest, /`[^`]*`/)) rest = substr(rest, RSTART + 1, RLENGTH - 2)
-      print "owner:" trim(rest)
-    }
-  '"${SDD_AWK_FENCE_FUNCS}"
-}
-
 gd_is_guarded() {
   local key head fseg line
   kh_strip_comments "$1" > "$GD_TMP"
@@ -172,7 +160,7 @@ while IFS= read -r action; do
 done < <(sdd_find_actions "$SCOPE")
 [ "${#GUARDED[@]}" -gt 0 ] || exit 0
 
-OWNERS="$(gd_owner_lines "$PROFILE")"
+OWNERS="$(kh_guard_owner_lines "$PROFILE")"
 COUNT=0
 [ -n "$OWNERS" ] && COUNT="$(printf '%s\n' "$OWNERS" | grep -c '')"
 OWNER="$(printf '%s\n' "$OWNERS" | head -1)"

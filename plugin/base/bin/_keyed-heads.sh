@@ -500,3 +500,17 @@ kh_strip_comments() {
       }
     '"${SDD_AWK_FENCE_FUNCS}" "$1"
 }
+
+# kh_guard_owner_lines <profile> — one `owner:{id}` row per `**Guard owner:**` line of
+#   the profile's `## Bindings`, comments and fenced examples aside. The prefix keeps a
+#   line that names nothing countable.
+kh_guard_owner_lines() {
+  sdd_body_section <(kh_strip_comments "$1") "Bindings" | awk "${SDD_AWK_FENCE_SKIP}"'
+      function trim(v) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", v); return v }
+      index($0, "**Guard owner:**") == 1 {
+        rest = trim(substr($0, length("**Guard owner:**") + 1))
+        if (match(rest, /`[^`]*`/)) rest = substr(rest, RSTART + 1, RLENGTH - 2)
+        print "owner:" trim(rest)
+      }
+    '"${SDD_AWK_FENCE_FUNCS}"
+}
