@@ -106,6 +106,14 @@ repo is both its source and its own marketplace.
     invoked by the model) uses it to move sections of an oversized `SKILL.md` into
     `references/`; `plugin/test/skills/02-skill-size.sh` holds the shipped skills to
     the hard limits.
+  - `plugin/scripts/import-base.sh` — maintainer tool: imports the development team's coding
+    rules (a checkout of `Genomcore/inspire-skills`, the base) into the framework stack skills,
+    every stack in one run. It writes only between the `base:start` / `base:end` markers of
+    their `references/`, and refuses the whole run when a zone was edited by hand.
+    `import-base.json` holds what differs per stack: text adaptations, exclusions and the
+    `guards` that name a changed zone beside an INSPIRE decision. Its header documents the
+    keys, the reports and the exit codes. An import always reaches the repo as a pull request
+    a person reviews. INSPIRE's own text goes outside the markers.
   - `plugin/base/` — the **inert payload**: materialized into a project by
     `/inspire:init`, never auto-loaded here because Claude Code only discovers a
     plugin's `skills/`, `hooks/`, `agents/` and `bin/` at its top level, not inside
@@ -175,6 +183,7 @@ repo is both its source and its own marketplace.
       `screen-coherence.sh` checks screen identity (`{face}.{slug}`), keyed bindings
       and the screen↔layout join; `spec-identity.sh`, `face-exposure.sh` and
       `process-shape.sh` check ids, the actions a face's bundles expose, and processes;
+      `action-reachable.sh` warns about an action nothing calls;
       `store-coherence.sh` checks a face's store and every screen and shell that reads
       or writes it ([docs/adr/adr-face-store.md](docs/adr/adr-face-store.md));
       `entity-datastore.sh` checks each entity's `datastore:` against `stack.md`'s

@@ -68,6 +68,7 @@ keys-present.sh \
 constraints-mechanics.sh \
 spec-identity.sh \
 face-exposure.sh \
+action-reachable.sh \
 process-shape.sh \
 store-coherence.sh \
 stack-prose.sh \

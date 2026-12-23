@@ -55,6 +55,7 @@ The quality gate (D24) — rule families across three severity tiers, plus the s
 | `entity-coherence` (field-conflict, write-on-external) | error | error | error | error |
 | `entity-coherence` (field-unsourced — the column is the highest lifecycle among the entity and every action reading the field) | warning | error | error | warning |
 | `entity-coherence` (field-orphan-write) | warning | warning | warning | warning |
+| `action-reachable` (something calls the action) | warning | warning | warning | exempt |
 | `entity-datastore` (datastore-missing, datastore-undeclared, datastore-default-undeclared, datastore-unserved, embedded-parent-missing, embedded-chain, embedded-datastore, embedded-constraint) | error | error | error | error |
 | `entity-datastore` (reference-crosses-datastore, embedded-reference) | warning | warning | warning | warning |
 | `guard-owner` (guard-owner-unknown, guard-owner-not-action, guard-owner-guarded, guard-owner-repeated, guard-owner-cycle) | error | error | error | error |
@@ -127,6 +128,17 @@ incompleteness. A contradiction blocks at every state.
 warnings on every artifact type except entities and actions, screens included: a screen ramps on
 the rules that describe its contract — its shape, its identity, its bindings —
 never on the ones that read its prose.
+
+### Layouts — one severity at every moment
+
+A layout carries no `lifecycle:`, so nothing on a `*.layout.md` ramps:
+
+| Rule | Severity |
+|---|---|
+| `sections-present` (a header line, between the H1 and the first `##`, whose label `header-lines.tsv` does not list for `layout`: nothing reads it) | warning |
+| `sections-present` (the same, when the label is within two edits of a listed one the header does not carry: a misspelling, and the line it meant is missing) | error |
+
+The error blocks the pre-PR hook, which runs the whole review.
 
 ### Style — the mechanical subset of the writing contract
 

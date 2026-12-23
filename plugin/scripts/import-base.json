@@ -1,0 +1,865 @@
+{
+  "forbid": [
+    {
+      "pattern": "[Gg]enomcore",
+      "reason": "INSPIRE names no organization: the sync's neutral-terms table or a greenfield entry must replace it"
+    },
+    {
+      "pattern": "gcLog",
+      "reason": "an internal logging API; a greenfield project has none"
+    },
+    {
+      "pattern": "ADR-[0-9]+",
+      "reason": "the base's decision records do not travel; the rule is stated on its own or the section is excluded"
+    },
+    {
+      "pattern": "[Bb]iomed",
+      "reason": "the product's name: the sync's neutral-terms table replaces it"
+    },
+    {
+      "pattern": "\\bgc-[a-z]",
+      "reason": "the product's CSS class prefix: the sync's neutral-terms table replaces it"
+    },
+    {
+      "pattern": "web-ui-base",
+      "reason": "the team's design-system package"
+    },
+    {
+      "pattern": "\\b[Ss]tud(y|ies)\\b|[Gg]enomic|[Pp]athogenic|VARIANTS|[Vv]ariantObservation|[Cc]lini[ck]|[Pp]atient",
+      "reason": "the team's clinical and genomics domain: a greenfield entry adapts it"
+    }
+  ],
+  "stacks": [
+    {
+      "stack": "nestjs",
+      "base": "nestjs",
+      "skill": "inspire-code-nestjs",
+      "greenfield": [
+        {
+          "from": "`Mother<T>` from `@genomcore/util` with faker.",
+          "to": "The project's single abstract `Mother<T>`, written once by the first unit that needs one, with `@faker-js/faker`.",
+          "reason": "greenfield: no internal utility package; who writes the Mother<T> is 0300-mother-from-the-scaffold's question, and until it ships the skill's current rule holds"
+        },
+        {
+          "from": "// Sync — Expect.throwStrictEqualError from @genomcore/util",
+          "to": "// Sync — Expect.throwStrictEqualError, the throw-capture helper in test/support/",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "Delegate to `convertToHttpResponse` from `@genomcore/util` (serializes",
+          "to": "Delegate to `convertToHttpResponse`, written once into the shared test support (serializes",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "from `@genomcore/util` (serializes dates",
+          "to": "from the shared test support, written once (serializes dates",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "import { convertToHttpResponse, HttpResponse } from '@genomcore/util';",
+          "to": "import { convertToHttpResponse, HttpResponse } from '../support/http-response';",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "For synchronous code, use the helper from `@genomcore/util`:",
+          "to": "For synchronous code, use the throw-capture helper written once into the shared test support:",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": "import { Expect } from '@genomcore/util';",
+          "to": "import { Expect } from '../support/expect';",
+          "reason": "a greenfield project has no internal utility package: the helper is written once into test/support/ by the first spec that needs it"
+        },
+        {
+          "from": ", or a legacy `gcLog` where one is still in use",
+          "to": "",
+          "reason": "a greenfield project has no legacy logger calls"
+        },
+        {
+          "from": "jest-mock-extended",
+          "to": "vitest-mock-extended",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "jest.fn()",
+          "to": "vi.fn()",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "jest.SpyInstance<",
+          "to": "MockInstance<",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "producerSendMessage = jest",
+          "to": "producerSendMessage = vi",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "Jest compares only the",
+          "to": "Vitest compares only the",
+          "reason": "INSPIRE's NestJS stack tests with Vitest (SKILL.md § Test conventions), the base with Jest"
+        },
+        {
+          "from": "`testing` skill",
+          "to": "[`testing.md`](testing.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the files it points to"
+        },
+        {
+          "from": "File layout per repo,",
+          "to": "File naming,",
+          "reason": "the layout of the team's repositories is excluded (entrypoint-e2e.md#Where the spec lives)"
+        },
+        {
+          "from": "ADR-0009 context and a worked spec",
+          "to": "why scheduled work is a CronJob, and a worked spec",
+          "reason": "the base's decision records do not travel; the rule is stated on its own"
+        },
+        {
+          "from": "the file layout, the ADR context and the",
+          "to": "the file naming and the",
+          "reason": "the base's decision records and repository layouts do not travel"
+        },
+        {
+          "from": "`references/db-assertions.md`",
+          "to": "[`db-assertions.md`](db-assertions.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/english-api-surface.md`",
+          "to": "[`english-api-surface.md`](english-api-surface.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/env-vars.md`",
+          "to": "[`env-vars.md`](env-vars.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/error-assertions.md`",
+          "to": "[`error-assertions.md`](error-assertions.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/nock-helpers.md`",
+          "to": "[`nock-helpers.md`](nock-helpers.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/entrypoint-e2e.md`",
+          "to": "[`entrypoint-e2e.md`](entrypoint-e2e.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "rules in `SKILL.md`.",
+          "to": "rules in [`testing.md`](testing.md).",
+          "reason": "the base's testing SKILL.md is INSPIRE's references/testing.md, and a path to a shipped file is a link"
+        },
+        {
+          "from": "mock/dependency verifications → logger verifications",
+          "to": "mock/dependency verifications → audit-event verifications",
+          "reason": "INSPIRE asserts audit events and never operational logging (testing.md, the audit assertion rule)"
+        },
+        {
+          "from": " A versioned controller keeps its version (`upload.v2.controller.e2e-spec.ts`).",
+          "to": "",
+          "reason": "routes carry no version: ## Bindings derives them from the action id"
+        },
+        {
+          "from": "variantObservationBatch",
+          "to": "orderBatch",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "(`CIP`, `historiaClinica`)",
+          "to": "(`NIF`, `razonSocial`)",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "(`CIP`, `TSI`, an upstream field",
+          "to": "(`NIF`, an upstream field",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "named `historiaClinica`)",
+          "to": "named `razonSocial`)",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "Informe firmado por el facultativo",
+          "to": "Informe firmado por el responsable",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        },
+        {
+          "from": "Report signed by the clinician",
+          "to": "Report signed by the manager",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        }
+      ],
+      "exclude": [
+        {
+          "key": "nestjs/coding-standards/SKILL.md#",
+          "reason": "the base skill's own framing (when it loads, how it relates to its sibling skills); references/coding-standards.md has INSPIRE's"
+        },
+        {
+          "key": "nestjs/testing/SKILL.md#",
+          "reason": "the base skill's own framing; references/testing.md has INSPIRE's"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Audit every write with the project's typed audit event",
+          "reason": "INSPIRE states the audit rule in full in references/coding-standards.md § Audit every meaningful domain mutation, which ## Forbidden patterns cites; two statements of one rule drift"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Audit every write with the project's typed audit event/Do not migrate existing `gcLog` calls",
+          "reason": "migrating a deprecated logger: a greenfield project has no legacy calls"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Endpoint versioning lives in one controller",
+          "reason": "conflicts with ## Bindings, which derives every route from the action id with no version segment"
+        },
+        {
+          "key": "nestjs/coding-standards/references/api-versioning.md",
+          "reason": "conflicts with ## Bindings, which derives every route from the action id with no version segment"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Where these are checked",
+          "reason": "says when the base skill loads; INSPIRE serves its stack skills by stack.md profiles"
+        },
+        {
+          "key": "nestjs/tdd/SKILL.md",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself, and the base's testing rules are imported"
+        },
+        {
+          "key": "nestjs/testing/references/entrypoint-e2e.md#ADR-0009 — new scheduled work is a CronJob, never `@Cron`",
+          "reason": "about the team's legacy services and its own decision record; a greenfield project has no in-process scheduler to cover"
+        },
+        {
+          "key": "nestjs/testing/references/entrypoint-e2e.md#Where the spec lives",
+          "reason": "names the team's repositories and their two layouts; a greenfield project has the one layout ## Layering declares, and entrypoint-e2e.md states the file naming"
+        },
+        {
+          "key": "nestjs/coding-standards/SKILL.md#Never leave anonymous TODOs",
+          "reason": "INSPIRE states the same rule with a neutral example in references/coding-standards.md"
+        }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Mothers (Test Data Builders)"
+          ],
+          "decision": "Mothers are MUST, every field random with faker, make/makeByList (testing.md note; SKILL.md § Test conventions)"
+        },
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Fixtures (Database Setup)",
+            "nestjs/testing/references/db-assertions.md"
+          ],
+          "decision": "read fixtures use the store ## Persistence declares, not the base's Mongoose (testing.md and db-assertions.md notes)"
+        },
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Mocking — `jest-mock-extended`",
+            "nestjs/testing/SKILL.md#Structure: GIVEN / WHEN / THEN"
+          ],
+          "decision": "audit assertions: the success event in every write test, the failure event only for attempt-audited flows, operational logging never (testing.md note)"
+        },
+        {
+          "keys": [
+            "nestjs/coding-standards/SKILL.md#Never silence the toolchain"
+          ],
+          "decision": "escape hatches are decided by the gates in quality-gates.md, not by a blanket ban (coding-standards.md note)"
+        },
+        {
+          "keys": [
+            "nestjs/coding-standards/SKILL.md#Naming and module surface",
+            "nestjs/testing/SKILL.md#Test Levels"
+          ],
+          "decision": "routes carry no version: ## Bindings derives them from the action id (coding-standards.md note, greenfield entries)"
+        },
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Test Levels",
+            "nestjs/testing/SKILL.md#Every entrypoint gets an e2e spec — HTTP is not the only one",
+            "nestjs/testing/SKILL.md#General Rules",
+            "nestjs/testing/references/entrypoint-e2e.md#"
+          ],
+          "decision": "test levels, layout and the level roll-call are SKILL.md § Test conventions; entrypoint specs keep the kind suffix (entrypoint-e2e.md note)"
+        },
+        {
+          "keys": [
+            "nestjs/testing/SKILL.md#Assertions/Errors — `toStrictEqual` with cause",
+            "nestjs/testing/SKILL.md#Assertions/Build the expected from the domain entity, never from the value under test",
+            "nestjs/testing/references/error-assertions.md"
+          ],
+          "decision": "test helpers come from no package: each is written once into test/support/ (testing.md introduction, greenfield entries)"
+        },
+        {
+          "keys": [
+            "nestjs/coding-standards/SKILL.md#Validate input in the service, never in the repository"
+          ],
+          "decision": "input is validated in the DTO with a controller, in the service without one, never in the repository (SKILL.md § Forbidden patterns)"
+        }
+      ]
+    },
+    {
+      "stack": "react",
+      "base": "react",
+      "skill": "inspire-code-react",
+      "greenfield": [
+        {
+          "from": "`references/props-contracts.md`",
+          "to": "[`props-contracts.md`](props-contracts.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/component-organisation.md`",
+          "to": "[`component-organisation.md`](component-organisation.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/effects-and-async.md`",
+          "to": "[`effects-and-async.md`](effects-and-async.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/rendering-and-ui-states.md`",
+          "to": "[`rendering-and-ui-states.md`](rendering-and-ui-states.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "`references/accessibility.md`",
+          "to": "[`accessibility.md`](accessibility.md)",
+          "reason": "the base's SKILL.md text lives in INSPIRE's references/, beside the file it points to, and a path to a shipped file is a link"
+        },
+        {
+          "from": "A choice is reopened on four triggers and **one of them is an ADR**:",
+          "to": "A choice is reopened only for a reason the pull request that changes it states.",
+          "reason": "library-choices.md is excluded: its triggers are the team's cross-repository register"
+        },
+        {
+          "from": "`references/library-choices.md`.",
+          "to": "",
+          "reason": "library-choices.md is excluded"
+        },
+        {
+          "from": "it may hold nothing but a setup file yet. The names below are the",
+          "to": "it may hold nothing but a setup file yet. The names below are an",
+          "reason": "the team's conventions page does not travel"
+        },
+        {
+          "from": "conventions page's illustration",
+          "to": "illustration",
+          "reason": "the team's conventions page does not travel"
+        }
+      ],
+      "exclude": [
+        {
+          "key": "react/coding-standards/SKILL.md#",
+          "reason": "the base skill's own framing: the team's conventions page as the authority, ESLint as the toolchain; references/coding-standards.md has INSPIRE's"
+        },
+        {
+          "key": "react/tdd/SKILL.md#",
+          "reason": "the base skill's precedence over the team's conventions page; references/testing.md has INSPIRE's framing"
+        },
+        {
+          "key": "react/tdd/SKILL.md#Workflow",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself"
+        },
+        {
+          "key": "react/coding-standards/references/library-choices.md",
+          "reason": "when to reopen a library across the team's repositories and its ADR register; in INSPIRE, stack.md and the seeds (## Store) name the libraries and a project edits them"
+        }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "react/coding-standards/SKILL.md#Layering"
+          ],
+          "decision": "## Layering in SKILL.md: a hook is the only caller of the api/ client, whose functions come from ## Bindings (coding-standards.md note)"
+        },
+        {
+          "keys": [
+            "react/coding-standards/SKILL.md#Client state"
+          ],
+          "decision": "the face's store is the ## Store seed, built from {face}.store.md (coding-standards.md note)"
+        },
+        {
+          "keys": [
+            "react/coding-standards/SKILL.md#Internationalisation"
+          ],
+          "decision": "user-facing strings go through the i18n layer (SKILL.md § Forbidden patterns)"
+        },
+        {
+          "keys": [
+            "react/coding-standards/SKILL.md#Libraries are the repository's"
+          ],
+          "decision": "stack.md and the seeds name the default libraries; a project edits the seed (coding-standards.md note)"
+        },
+        {
+          "keys": [
+            "react/tdd/SKILL.md#Mock Architecture",
+            "react/tdd/SKILL.md#Mock Architecture/Adding New Mocks"
+          ],
+          "decision": "the shared mock layer is tests/**/mocks/ (SKILL.md § Test conventions), with INSPIRE's layout for adding a mock (testing.md notes)"
+        },
+        {
+          "keys": [
+            "react/tdd/SKILL.md#Test Structure: GIVEN / WHEN / THEN/Rules"
+          ],
+          "decision": "queries go by role first and assert what the user sees (SKILL.md § Test conventions)"
+        }
+      ]
+    },
+    {
+      "stack": "angular",
+      "base": "angular",
+      "skill": "inspire-code-angular",
+      "greenfield": [
+        {
+          "from": "app-genomics-study-list",
+          "to": "app-document-list",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "Studies",
+          "to": "Documents",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "studies",
+          "to": "documents",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "Study",
+          "to": "Document",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "study",
+          "to": "document",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "./genomics/genomics.module",
+          "to": "./reports/reports.module",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "GenomicsModule",
+          "to": "ReportsModule",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "path: 'genomics'",
+          "to": "path: 'reports'",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "category: 'genomics'",
+          "to": "category: 'reports'",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "app-variant-detail [variantId]",
+          "to": "app-item-detail [itemId]",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "app-variant-grid",
+          "to": "app-order-grid",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "./variant-grid.component.html",
+          "to": "./order-grid.component.html",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "VariantGridComponent",
+          "to": "OrderGridComponent",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "{ field: 'gene', headerName: 'Gene' }",
+          "to": "{ field: 'reference', headerName: 'Reference' }",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "{ field: 'variant', headerName: 'Variant' }",
+          "to": "{ field: 'status', headerName: 'Status' }",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "{ field: 'classification', headerName: 'Classification' }",
+          "to": "{ field: 'category', headerName: 'Category' }",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "VariantActions.FetchVariants",
+          "to": "OrderActions.FetchOrders",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "'tabs.variants'",
+          "to": "'tabs.items'",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "app-variant-list",
+          "to": "app-item-list",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "payload.variants",
+          "to": "payload.items",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "payload.minQuality",
+          "to": "payload.minScore",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "payload.genes.includes(v.gene)",
+          "to": "payload.categories.includes(v.category)",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "v.quality",
+          "to": "v.score",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "computeVariantStatistics",
+          "to": "computeItemStatistics",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "(variants: any[])",
+          "to": "(items: any[])",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "variants.length",
+          "to": "items.length",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "byClassification: groupBy(variants, 'classification')",
+          "to": "byCategory: groupBy(items, 'category')",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "qualityDistribution: computeDistribution(variants, 'quality')",
+          "to": "scoreDistribution: computeDistribution(items, 'score')",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "filterVariants(",
+          "to": "filterItems(",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "variants: Variant[],",
+          "to": "items: Item[],",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "minQuality: number,",
+          "to": "minScore: number,",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "genes: string[],",
+          "to": "categories: string[],",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "Observable<Variant[]>",
+          "to": "Observable<Item[]>",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "of(variants.filter(v =>",
+          "to": "of(items.filter(v =>",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "minQuality && genes.includes(v.gene)",
+          "to": "minScore && categories.includes(v.category)",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "{ variants, minQuality, genes }",
+          "to": "{ items, minScore, categories }",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "field: 'gene',",
+          "to": "field: 'category',",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "$width-patient-data",
+          "to": "$width-content",
+          "reason": "the team's genomics domain does not travel: INSPIRE's examples use a neutral one (documents, items, categories, reports)"
+        },
+        {
+          "from": "(from web-ui-base)",
+          "to": "(from the design-system package)",
+          "reason": "names the team's design-system package; INSPIRE's design system lives in the project's KB"
+        },
+        {
+          "from": "[references/component-patterns.md](references/component-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/di-patterns.md](references/di-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/directive-patterns.md](references/directive-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/form-patterns.md](references/form-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/formvalueControl-patterns.md](references/formvalueControl-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/http-patterns.md](references/http-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/ngrx-patterns.md](references/ngrx-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/performance-patterns.md](references/performance-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/routing-patterns.md](references/routing-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/signal-patterns.md](references/signal-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/ssr-patterns.md](references/ssr-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/style-patterns.md](references/style-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/testing-patterns.md](references/testing-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "[references/tooling-patterns.md](references/tooling-patterns.md)",
+          "to": "the patterns further down this file",
+          "reason": "INSPIRE keeps each Angular topic in one reference file: the base's patterns file is the zone below its SKILL.md"
+        },
+        {
+          "from": "FILTER_VARIANTS",
+          "to": "FILTER_ITEMS",
+          "reason": "the team's clinical and genomics domain does not travel: INSPIRE's examples use a neutral one"
+        }
+      ],
+      "exclude": [
+        {
+          "key": "angular/tdd/SKILL.md#",
+          "reason": "the base skill's one-line framing"
+        },
+        {
+          "key": "angular/tdd/SKILL.md#Workflow",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself"
+        },
+        {
+          "key": "angular/angular-styles/SKILL.md#",
+          "reason": "the base skill's framing; styles.md has INSPIRE's, which points at the project's design system in the KB"
+        },
+        {
+          "key": "angular/angular-styles/references/style-patterns.md#",
+          "reason": "a table of contents of the base file; INSPIRE's styles.md is one file"
+        },
+        {
+          "key": "angular/angular-styles/SKILL.md#Color System/Primary & Semantic Colors (from globals)",
+          "reason": "the team's brand values; INSPIRE lists token roles, and the project's design system in the KB holds the values"
+        },
+        {
+          "key": "angular/angular-styles/SKILL.md#Color System/Palette Colors (from web-ui-base)",
+          "reason": "the team's palette values from its own package; INSPIRE lists token roles"
+        },
+        {
+          "key": "angular/angular-styles/SKILL.md#Color System/Data Visualization Colors (from globals)",
+          "reason": "the team's values; INSPIRE lists token roles"
+        },
+        {
+          "key": "angular/angular-styles/references/style-patterns.md#Data Visualization Colors/Classification Badge Colors",
+          "reason": "badges for genomic variant classifications; INSPIRE shows severity badges"
+        }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "angular/angular-components/SKILL.md",
+            "angular/angular-components/references/component-patterns.md"
+          ],
+          "decision": "Material, ag-Grid and translation sections apply only when the project uses them; the selector and class prefix is the project's own (components.md note)"
+        },
+        {
+          "keys": [
+            "angular/tdd/SKILL.md#Testing Strategy/Component Tests (Cypress — new standard)"
+          ],
+          "decision": "component tests are TestBed specs by default; Cypress only when the project adopts it (testing.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-styles/SKILL.md#Color System",
+            "angular/angular-styles/references/style-patterns.md#Data Visualization Colors/Chart Color Palette"
+          ],
+          "decision": "colors are token roles; the values live in the project's design system in the KB (styles.md)"
+        },
+        {
+          "keys": [
+            "angular/angular-http/SKILL.md"
+          ],
+          "decision": "resource() and httpResource() are version-gated: detect the Angular version first (http.md intro and note)"
+        },
+        {
+          "keys": [
+            "angular/angular-directives/SKILL.md"
+          ],
+          "decision": "structural directives only beyond control flow; @if/@for/@switch own conditionals and loops (directives.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-tooling/SKILL.md"
+          ],
+          "decision": "the application builder uses esbuild; webpack builders remain supported (tooling.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-ngrx/SKILL.md",
+            "angular/angular-ssr/SKILL.md",
+            "angular/angular-performance/SKILL.md"
+          ],
+          "decision": "NgRx, SSR, ag-Grid and ECharts apply only when the project uses them (intros)"
+        },
+        {
+          "keys": [
+            "angular/angular-forms/references/form-patterns.md",
+            "angular/angular-forms/references/formvalueControl-patterns.md"
+          ],
+          "decision": "Material integration applies only when the project uses Angular Material (forms.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-styles/SKILL.md#Material Design Overrides",
+            "angular/angular-styles/references/style-patterns.md#Material Component Overrides",
+            "angular/angular-styles/references/style-patterns.md#ag-Grid Theming"
+          ],
+          "decision": "Material overrides and ag-Grid theming apply only when the project uses them (styles.md note)"
+        },
+        {
+          "keys": [
+            "angular/angular-signals/SKILL.md",
+            "angular/angular-signals/references/signal-patterns.md"
+          ],
+          "decision": "resource() is version-gated: stable since Angular 22 (signals.md note)"
+        }
+      ]
+    },
+    {
+      "stack": "ios",
+      "base": "ios",
+      "skill": "inspire-code-ios",
+      "greenfield": [],
+      "exclude": [
+        {
+          "key": "ios/tdd/SKILL.md#",
+          "reason": "the base skill's one-line framing; INSPIRE's testing.md has its own"
+        },
+        {
+          "key": "ios/tdd/SKILL.md#TDD Cycle: Red -> Green -> Refactor",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself"
+        }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "ios/tdd/SKILL.md#Swift Testing Framework",
+            "ios/tdd/SKILL.md#Test Rules"
+          ],
+          "decision": "Swift Testing, not XCTest, for new suites; edge cases are part of the derived list (SKILL.md § Test conventions)"
+        },
+        {
+          "keys": [
+            "ios/tdd/SKILL.md#Commands"
+          ],
+          "decision": "the commands are SKILL.md § Build & verify"
+        }
+      ]
+    },
+    {
+      "stack": "android",
+      "base": "android",
+      "skill": "inspire-code-android",
+      "greenfield": [],
+      "exclude": [
+        {
+          "key": "android/tdd/SKILL.md#",
+          "reason": "the base skill's one-line framing; INSPIRE's testing.md has its own"
+        },
+        {
+          "key": "android/tdd/SKILL.md#Workflow",
+          "reason": "a generic test-first workflow; INSPIRE Factory runs the test phase before the code phase itself"
+        }
+      ],
+      "guards": [
+        {
+          "keys": [
+            "android/tdd/SKILL.md#Test Structure: GIVEN / WHEN / THEN",
+            "android/tdd/SKILL.md#Test Structure: GIVEN / WHEN / THEN/MockK example",
+            "android/tdd/SKILL.md#Test Structure: GIVEN / WHEN / THEN/Mockito example",
+            "android/tdd/SKILL.md#Testing Layers"
+          ],
+          "decision": "one mock framework per project, MockK or Mockito, never mixed in a suite; collaborator calls verified with exact counts (SKILL.md § Test conventions)"
+        },
+        {
+          "keys": [
+            "android/tdd/SKILL.md#Commands"
+          ],
+          "decision": "the commands are SKILL.md § Build & verify"
+        }
+      ]
+    }
+  ],
+  "exclude_folders": [
+    {
+      "folder": "react-native",
+      "reason": "INSPIRE has no React Native stack skill yet (FB1-react-native-profile)"
+    }
+  ]
+}

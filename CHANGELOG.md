@@ -9,6 +9,69 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.33.0 — 2026-12-22
+
+Upgrade with `/inspire:update`. The framework stack skills carry more coding rules, so new
+code in a NestJS, React, Angular, iOS or Android package is written and reviewed against
+them; code already built is not rebuilt for it. A project that edited one of those skills
+is asked about each file both sides changed, as for any shipped file. The review now
+reports a layout header line that nothing reads: rewrite it as prose, move it into a
+section, or delete it. A misspelt label such as `**Component:**`, where the layout lacks
+`**Components:**`, is an error, and the pre-PR hook blocks `gh pr create` until the label
+is fixed. The review also warns about each action that nothing calls; the warning blocks
+nothing.
+
+### Added
+
+- **The React, iOS and Android skills gain the coding rules they lacked.**
+  `inspire-code-react` had one reference, on tests. It now covers layering, props
+  contracts, component organisation, client state, effects, rendering and UI states,
+  accessibility and security, with worked examples. `inspire-code-ios` and
+  `inspire-code-android` gain a testing reference.
+- **`inspire-code-nestjs` gains rules on production code**: comments, one object parameter
+  per method, environment variables, naming, an English API surface, and an e2e spec for
+  every message consumer and scheduled job, not only for controllers. Its testing reference
+  adds the matchers a spec never uses and asks each spec to account for every injected
+  collaborator.
+- **The review reports a layout header line that nothing reads.** A layout takes four
+  header lines, `**Purpose:**`, `**State:**`, `**Pattern:**` and `**Components:**`, between
+  its title and its first section. Any other `**Label:**` line there declared nothing and
+  passed the review, so an author who copied a line from a pattern or a screen learnt it
+  had no effect only when an INSPIRE Factory run failed. `sections-present.sh` now reports
+  it by its label, with the four lines a layout takes: a warning, or an error when the
+  label is within two edits of one of them that the header does not carry, a misspelling
+  whose line is missing. A word near one the header has, such as `**Date:**` beside
+  `**State:**`, is only a warning. The error blocks the pre-PR hook, and its text holds no
+  line number, so INSPIRE Factory, which compares review errors by text, does not take it
+  for a new one when a line is added above.
+  The four lines are listed once, in `.inspire/bin/header-lines.tsv`, so a line added to
+  the format is accepted with no change to the rule. Lines inside sections, such as the
+  variant bullets of LAY5, are not header lines.
+- **The review warns about an action that nothing calls.** `action-reachable.sh` reports an
+  action that no bundle lists, by itself or through its whole module, that no screen,
+  shell, store, process or `**Guard owner:**` line uses, and that no reachable action
+  names in `requires:`. A private action that something calls is not reported, and an
+  action only mentioned, in a `Notes` cell or a paragraph, is not called. It is a
+  warning at every lifecycle, since an action is often written before the screen that
+  calls it. If something runs the action, declare it: list a command in a `cli` bundle, and
+  give queued, scheduled or start-up work a process that requires it. Delete the action
+  only if nothing runs it. A superseded action is not reported,
+  and a superseded artifact does not count as a caller.
+
+### Changed
+
+- **The NestJS rule on deferred work shows a neutral example.** `TODO` and `FIXME` comments
+  still name an owner and a ticket or a trigger; the rule is now INSPIRE's own text.
+- **The five framework skills keep imported rules apart from INSPIRE's own.** An imported
+  section sits between `base:start` and `base:end` comments in `references/`, and the
+  skill's `base:` field names the version it came from. INSPIRE's text and `SKILL.md` win
+  where they differ from it. No rule of a `SKILL.md` changes: its `## Bindings`, review and
+  forbidden-pattern sections, which INSPIRE Factory reads, are the same, and only the code
+  examples of the iOS and Android ones move to `references/`. A project may still edit its copy anywhere.
+  `_references/stack-skills.md` § Imported rules describes the format.
+- **The references are longer**: about 10,000 tokens more in NestJS and in Angular, and
+  6,000 in React, read on demand by topic.
+
 ## 0.32.0 — 2026-12-15
 
 Upgrade with `/inspire:update`. A layout can now name the components it draws on a

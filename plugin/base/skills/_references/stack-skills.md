@@ -71,6 +71,7 @@ guarantee that no declared type is ever a rendering hole.
 name: <skill name>
 description: "<Framework> stack conventions. Use when writing or testing code in a <Framework> package."
 stack: <id>                # matches the id used in stack.md `profiles:`
+base: <source>@<commit>    # optional — written by INSPIRE's import, never by hand (§ Imported rules)
 layer: frontend | backend | data | tooling
 language: <language id>    # the language skill this one composes with
 ---
@@ -171,6 +172,27 @@ The recipe: how this language emits signatures without bodies.
 A language skill carries **no** `## Layering`, `## Test conventions`,
 `## Forbidden patterns`, `## Review focus` or `## Build & verify` — those are
 architecture, and architecture is the framework skill's.
+
+## Imported rules
+
+A shipped framework skill may carry coding rules INSPIRE imports from an upstream
+collection, kept as written there. Each imported section sits between two marker
+comments, and the skill's `base:` field names the upstream commit they came from:
+
+```markdown
+<!-- base:start nestjs/testing/SKILL.md#Assertions/Never these matchers sha256:<hash> -->
+…the imported section…
+<!-- base:end -->
+```
+
+- **Text outside the markers is INSPIRE's**: the contract sections above, overrides and
+  guardrails. Where it and an imported section differ, INSPIRE's text wins, and so does
+  the skill's `SKILL.md`.
+- **The markers are INSPIRE's bookkeeping**, not a rule for the project. A project may edit
+  its copy anywhere, inside a zone included: `/inspire:update` treats the file like any
+  other shipped file, so an edited file is kept or asked about, never overwritten.
+- **Imported text never lands in the contract sections** a reader looks up by name
+  (`## Review focus`, `## Forbidden patterns` and the seeds); it lives in `references/`.
 
 ## Seeds
 

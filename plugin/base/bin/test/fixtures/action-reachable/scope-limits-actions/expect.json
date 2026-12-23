@@ -1,0 +1,18 @@
+{
+  "exit": 0,
+  "args": [
+    "spec/kb/01_spec/_modules/shop"
+  ],
+  "findings": [
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::alone ",
+      "severity": "warning"
+    }
+  ],
+  "finding_count": 1,
+  "forbidden": [
+    "billing::",
+    "shop::order::used"
+  ]
+}

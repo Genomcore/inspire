@@ -12,7 +12,9 @@
      template in the same turn, at **State:** to-extract. A layout that draws
      catalog components itself — the shell's avatar, its confirm dialog — names
      each on `**Components:**`, and INSPIRE Factory builds them before the layout;
-     a layout that draws none omits the line. -->
+     a layout that draws none omits the line. These four header lines are the ones
+     `.inspire/bin/header-lines.tsv` lists; nothing reads any other `**Label:**` line
+     above the first section, and the review reports it. -->
 # Layout: {layout-name}
 
 **Purpose:** {one-line description of the frame — first body line, greppable}

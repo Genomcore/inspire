@@ -2,6 +2,7 @@
 name: inspire-code-angular
 description: "Angular stack conventions: layering, tests, forbidden patterns, quality gates, build commands and seed conventions. Use when writing or testing code in a Angular package."
 stack: angular
+base: inspire-skills@5a26688
 layer: frontend
 language: typescript
 ---
@@ -15,8 +16,7 @@ access via `inject()`; HTTP behind a service layer (or repository abstraction),
 never called from a component. **State** — signals for local and service
 state (`signal`/`computed`/`linkedSignal`); a global store (NgRx, where the
 project adopts it) for cross-feature state; derived data computed in
-selectors/`computed`, never stored. `OnPush` everywhere; new references, never
-mutation.
+selectors/`computed`, never stored. `OnPush` everywhere; new references, never mutation.
 
 Module boundaries: features live under `@features/*` behind lazy-loaded
 routes and expose their routes plus public services — another feature never
@@ -116,7 +116,7 @@ when a scoped form exists; a face is verified by its own project going
 green.
 
 ## References
-Deep material under [`references/`](references/), read on demand:
+Deep material under [`references/`](references/), read on demand. Each file holds imported rules in marked zones, with INSPIRE's text around them:
 - [components.md](references/components.md) — component declaration, smart/dumb, OnPush, control flow, Material/ag-Grid patterns, communication, component tests.
 - [di.md](references/di.md) — `inject()`, provider scopes, tokens, abstract-class contracts, DestroyRef cleanup, testing with DI.
 - [directives.md](references/directives.md) — attribute/structural/host directives, composition API, observer-based directives.
