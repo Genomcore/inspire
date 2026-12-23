@@ -20,9 +20,24 @@
       "rule": "action-reachable",
       "message_substring": "nothing calls menu::order::open ",
       "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::by_prose ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::by_note ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::by_yaml_comment ",
+      "severity": "warning"
     }
   ],
-  "finding_count": 4,
+  "finding_count": 7,
   "forbidden": [
     "shop::order::kept"
   ]

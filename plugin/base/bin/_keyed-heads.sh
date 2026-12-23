@@ -501,6 +501,29 @@ kh_strip_comments() {
     '"${SDD_AWK_FENCE_FUNCS}" "$1"
 }
 
+# kh_guard_profiles — one path per skill whose `## Bindings` may name the guard owner: a
+#   backend skill that stack.md's `profiles:` names, or that one of those names in
+#   `language:`. Wider than sdd_binding_profiles, which leaves the languages out.
+kh_guard_profiles() {
+  local stack="$SDD_BOOTSTRAP_ROOT/stack.md" id skill
+  [ -f "$stack" ] || return 0
+  while IFS= read -r id; do
+    [ -n "$id" ] || continue
+    printf '%s\n' "$id"
+    while IFS= read -r skill; do
+      [ -n "$skill" ] && sdd_fm_value "$skill" '.language'
+    done < <(sdd_stack_skills "$id")
+  done < <(sdd_fm_list "$stack" '.profiles') | awk '$0 != "" && $0 != "null" && !seen[$0]++' \
+    | while IFS= read -r id; do
+        while IFS= read -r skill; do
+          [ -n "$skill" ] || continue
+          [ "$(sdd_fm_value "$skill" '.layer')" = "backend" ] || continue
+          sdd_body_section "$skill" "Bindings" | grep '[^[:space:]]' >/dev/null || continue
+          printf '%s\n' "$skill"
+        done < <(sdd_stack_skills "$id")
+      done | awk '!seen[$0]++'
+}
+
 # kh_guard_owner_lines <profile> — one `owner:{id}` row per `**Guard owner:**` line of
 #   the profile's `## Bindings`, comments and fenced examples aside. The prefix keeps a
 #   line that names nothing countable.

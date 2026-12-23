@@ -7,6 +7,8 @@ package: apps/api
 
 ## Actions
 
+Not [shop::order::by_prose](../_modules/shop/_domain/order/order.by_prose.action.md): it is private.
+
 - [shop::order::kept](../_modules/shop/_domain/order/order.kept.action.md)
 <!-- - [shop::order::commented](../_modules/shop/_domain/order/order.commented.action.md) -->
 <!--

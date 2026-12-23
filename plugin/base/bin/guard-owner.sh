@@ -24,31 +24,6 @@ trap 'rm -f "$GD_TMP" "$GD_UNITS"' EXIT
 
 [ -f "$STACK" ] || exit 0
 
-gd_profile_ids() {
-  local id skill language
-  while IFS= read -r id; do
-    [ -n "$id" ] || continue
-    printf '%s\n' "$id"
-    while IFS= read -r skill; do
-      [ -n "$skill" ] || continue
-      language="$(sdd_fm_value "$skill" '.language')"
-      [ -n "$language" ] && [ "$language" != "null" ] && printf '%s\n' "$language"
-    done < <(sdd_stack_skills "$id")
-  done < <(sdd_fm_list "$STACK" '.profiles') | awk '!seen[$0]++'
-}
-
-gd_binding_profiles() {
-  local id skill
-  while IFS= read -r id; do
-    while IFS= read -r skill; do
-      [ -n "$skill" ] || continue
-      [ "$(sdd_fm_value "$skill" '.layer')" = "backend" ] || continue
-      sdd_body_section "$skill" "Bindings" | grep '[^[:space:]]' >/dev/null || continue
-      printf '%s\n' "$skill"
-    done < <(sdd_stack_skills "$id")
-  done < <(gd_profile_ids) | awk '!seen[$0]++'
-}
-
 gd_is_guarded() {
   local key head fseg line
   kh_strip_comments "$1" > "$GD_TMP"
@@ -149,7 +124,7 @@ gd_unit_of() {
 PROFILES=()
 while IFS= read -r profile; do
   [ -n "$profile" ] && PROFILES+=("$profile")
-done < <(gd_binding_profiles)
+done < <(kh_guard_profiles)
 [ "${#PROFILES[@]}" -eq 1 ] || exit 0
 PROFILE="${PROFILES[0]}"
 

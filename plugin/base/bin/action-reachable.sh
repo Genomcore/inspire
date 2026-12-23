@@ -4,7 +4,7 @@
 # Rule: something calls every action. An action is reachable when one of these does:
 #
 #   - a bundle lists it, or its whole module, under `## Actions`;
-#   - a screen or a shell layout binds it in `## Bindings`;
+#   - a screen or a shell layout binds it in `### Data` or `### Dispatches`;
 #   - a store loads it in `## Server keys`;
 #   - a process calls it in `## Requires`, `## Before` or `## After`;
 #   - the binding profile's `**Guard owner:**` line names it: the guards call it;
@@ -82,27 +82,53 @@ live() {
     '$2 != "superseded" && substr($1, length($1) - length(end) + 1) == end' "$TMP/index"
 }
 
-# calls <type> <section>… — the path of every action linked in those sections of every
-# live artifact of the type; a bundle's modules too. A commented-out link calls nothing:
-# stripping comments keeps line numbers, so a link counts if its line still holds it.
+# called_text — stdin reduced to the text that calls, read as the deriver reads it: the
+# `Action` cell of a table row, and a list item with its indented lines. An action named
+# in a `Notes` cell or in a paragraph is only mentioned.
+called_text() {
+  awk '
+    /^[[:space:]]*\|/ {
+      item = 0; gsub(/\\\|/, "\001"); split($0, cell, "|")
+      gsub(/\001/, "|", cell[3]); print cell[3]; next
+    }
+    /^[[:space:]]*([0-9]+[.]|[-*])[[:space:]]/ { item = 1; print; next }
+    item && /^[[:space:]]+[^[:space:]]/ { print; next }
+    { item = 0 }
+  '
+}
+
+# LINKED — awk: whether the text writes the link to that target.
+LINKED='function linked(text, target) { return index(text, "](" target) || index(text, "](<" target) }'
+
+# calls <type> <section>… — the path of every action those sections of every live
+# artifact of the type call; a bundle's modules too. A section is `{h2}` or `{h2}/{h3}`,
+# and a commented-out link calls nothing.
 calls() {
   local type="$1" file rest section targets='[.]action[.]md$'
   [ "$type" = bundle ] && targets='[.](action|module)[.]md$'
   shift
   while IFS=$'\t' read -r file rest; do
     kh_strip_comments "$file" > "$TMP/uncommented"
-    for section in "$@"; do sdd_section_links "$file" "$section"; done \
-      | awk -F'\t' -v targets="$targets" '
-          FILENAME == ARGV[1] { line[FNR] = $0; next }
-          $5 ~ targets && index(line[$1], $3)
-        ' "$TMP/uncommented" - | cut -f5
+    for section in "$@"; do
+      case "$section" in
+        */*)      sdd_body_subsection "$TMP/uncommented" "${section%/*}" "${section#*/}" | called_text ;;
+        # A process calls every action this section links, in prose too.
+        Requires) sdd_body_section "$TMP/uncommented" "$section" ;;
+        *)        sdd_body_section "$TMP/uncommented" "$section" | called_text ;;
+      esac
+    done > "$TMP/text"
+    [ -s "$TMP/text" ] || continue
+    sdd_links "$file" | awk -F'\t' -v targets="$targets" "$LINKED"'
+      FILENAME == ARGV[1] { text = text "\n" $0; next }
+      $5 ~ targets && linked(text, $3) { print $5 }
+    ' "$TMP/text" -
   done < <(live "$type")
 }
 
 {
   calls bundle "Actions"
-  calls screen "Bindings"
-  calls layout "Bindings"
+  calls screen "Bindings/Data" "Bindings/Dispatches"
+  calls layout "Bindings/Data" "Bindings/Dispatches"
   calls store "Server keys"
   calls process "Requires" "Before" "After"
 } | sort -u > "$TMP/called"
@@ -125,25 +151,41 @@ ids() {
   ids "$TMP/called"
   while IFS= read -r profile; do
     [ -n "$profile" ] && kh_guard_owner_lines "$profile" | sed -n '1s/^owner://p' | sed 's/\./::/g'
-  done < <(sdd_binding_profiles)
+  done < <(kh_guard_profiles)
   live action | awk -F'\t' '{ module = $3; sub(/::.*/, "", module); print module "\t" $3 }'
 } > "$TMP/graph"
 
 # requires_entries — the `requires:` entries of every live action, in one pass, since a
-# yq run per action and per link costs seconds: `link<TAB>{path}<TAB>{line}` for a line
+# yq run per action and per link costs seconds: `link<TAB>{path}<TAB>{text}` for a line
 # that holds a link, `bare<TAB>{path}<TAB>{id}` for an id written without one. A
-# wikilink is neither.
+# wikilink is neither. In YAML a `#` opens a comment only after a space and outside
+# quotes, and a quote opens only where a value can start.
 requires_entries() {
   live action | cut -f1 | tr '\n' '\0' | xargs -0 awk '
+    function uncomment(s,   i, c, before, quote) {
+      before = " "
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (quote != "") {
+          if (c == "\\" && quote == "\"") i++
+          else if (c == quote && quote == "\047" && substr(s, i + 1, 1) == quote) i++
+          else if (c == quote) quote = ""
+        } else if (c == "#" && before ~ /[[:space:]]/) return substr(s, 1, i - 1)
+        else if ((c == "\"" || c == "\047") && before ~ /[[:space:],[]/) quote = c
+        before = c
+      }
+      return s
+    }
     FNR == 1 { on = 0; fm = /^---[[:space:]]*$/; next }
     fm && /^---[[:space:]]*$/ { fm = 0 }
     !fm { next }
-    /^[A-Za-z_]/ { on = /^requires:/ }
+    /^["\047A-Za-z_]/ { on = sub(/^["\047]?requires["\047]?[[:space:]]*:/, "") }
     !on { next }
     {
-      sub(/^requires:/, ""); sub(/(^|[[:space:]])#.*$/, "")
-      gsub(/\[\[[^]]*\]\]/, "")
-      if (gsub(/\[[^]]*\]\([^)]*\)/, "")) print "link\t" FILENAME "\t" FNR
+      gsub(/\t/, " "); $0 = uncomment($0)
+      if (index($0, "](")) print "link\t" FILENAME "\t" $0
+      gsub(/\[\[[^]]*\]\]/, ""); gsub(/\[[^]]*\]\([^)]*\)/, "")
+      if (index($0, "](")) next
       while (match($0, /[A-Za-z0-9_-]+(::|\.)[A-Za-z0-9_-]+(::|\.)[A-Za-z0-9_-]+/)) {
         print "bare\t" FILENAME "\t" substr($0, RSTART, RLENGTH)
         $0 = substr($0, RSTART + RLENGTH)
@@ -172,9 +214,9 @@ if [ -n "$(unreached)" ]; then
   requires_entries > "$TMP/requires" || no_verdict
   awk -F'\t' '$1 == "link" && !seen[$2]++ { print $2 }' "$TMP/requires" \
     | while IFS= read -r file; do
-        sdd_links "$file" | awk -F'\t' -v file="$file" '
-          FILENAME == ARGV[1] { if ($1 == "link" && $2 == file) line[$3]; next }
-          ($1 in line) && $5 != "" { print file "\t" $5 }
+        sdd_links "$file" | awk -F'\t' -v file="$file" "$LINKED"'
+          FILENAME == ARGV[1] { if ($1 == "link" && $2 == file) text = text "\n" $3; next }
+          $5 != "" && linked(text, $3) { print file "\t" $5 }
         ' "$TMP/requires" -
       done > "$TMP/edges"
   {

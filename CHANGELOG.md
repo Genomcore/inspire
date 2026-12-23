@@ -50,7 +50,8 @@ nothing.
 - **The review warns about an action that nothing calls.** `action-reachable.sh` reports an
   action that no bundle lists, by itself or through its whole module, that no screen,
   shell, store, process or `**Guard owner:**` line uses, and that no reachable action
-  names in `requires:`. A private action that something calls is not reported. It is a
+  names in `requires:`. A private action that something calls is not reported, and an
+  action only mentioned, in a `Notes` cell or a paragraph, is not called. It is a
   warning at every lifecycle, since an action is often written before the screen that
   calls it: add its caller, or delete the action. A superseded action is not reported,
   and a superseded artifact does not count as a caller.

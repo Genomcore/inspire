@@ -4,7 +4,8 @@ module: shop
 entity: order
 action: kept
 lifecycle: accepted
-requires: []
+requires:
+  - "[kept](order.kept.action.md)" # - "[later](order.by_yaml_comment.action.md)"
 ---
 
 ## Purpose
