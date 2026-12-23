@@ -1,5 +1,5 @@
 {
-  "commit": "dc31b6c6bb9fd9e8c5b6a15a35f95f9ebcfb8d83",
+  "commit": "51a677b0bb8488f12e7a3b5cb89e47635c52e125",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -14,7 +14,7 @@
     ".claude/skills/_references/conventions/rest.md": "66072451ad25ddb34e626960b2d596349afb38ae9793764e21647824ece6fc04",
     ".claude/skills/_references/derived-contract.md": "19a690164d3e2cbf3c0105dce2442d730f25205c256a8e78b116115cd8e6e083",
     ".claude/skills/_references/face-scope.md": "bb9fd24c693ba7c65749af80bb3a0071d6c4551bf3c6d4906ff27332b2c512e7",
-    ".claude/skills/_references/findings-format.md": "4ed70b28720b1273028b5bd37295e86a8c875cfb60df65f990bcda4c1ae44876",
+    ".claude/skills/_references/findings-format.md": "4c267df891ec4c05963a359d8a611a7a0dbee70f327eb3113ad62ee98523b4ab",
     ".claude/skills/_references/git-conventions.md": "989a6b0646d222ffa52c2ae91e60f5efa146268e1cacc2bc61584e2c4b459cee",
     ".claude/skills/_references/kb-links.md": "467bf5e37845ee56831a4ac739a73c25b5996ca0ebbbc25f2fc4d34e34e4ff23",
     ".claude/skills/_references/keyed-heads.md": "4cec00a292efbcb85662fdb1af379ea1e3ff5e562644aefd6ed878ec4f627a4b",
@@ -165,7 +165,7 @@
     ".inspire/bin/_lib.sh": "e66daeb96c6519eb159b8fd5b6800e0ccdf56e527149162c4390dd66f93e19cd",
     ".inspire/bin/_link-reads.sh": "dc701491f52e33acca45cb02be5dc8611aaefdc6bad44048f91cf7c9437b1e82",
     ".inspire/bin/action-fields-in-entity.sh": "1d533c36d85959da29e2f252679dd48d6a7359140a98cc11936510d6ef24075d",
-    ".inspire/bin/action-reachable.sh": "31ed0da9546bf9e5e000a43e2eee3932ef516a2e5eba0119c964763eb4e4750f",
+    ".inspire/bin/action-reachable.sh": "5a64ddfc00fc4701ac564288cb4b179c633e39a3ceb8eea3e7f94bde55b4b72a",
     ".inspire/bin/acyclic-deps.sh": "7c12cc1ef8f12936d1563191fc8494ffc6011e281820910de4336e21b858d8db",
     ".inspire/bin/adr-maturity-matches-features.sh": "a7ee37841851fecedd6ba1e2f45681eb0bbd761de015ba1e56d7a09d47f1ba47",
     ".inspire/bin/adr-split.sh": "f12546c4fe66bfb417c6854f20b86318034d3d38928756509c902dd570bdac67",
