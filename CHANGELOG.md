@@ -18,7 +18,8 @@ is asked about each file both sides changed, as for any shipped file. The review
 reports a layout header line that nothing reads: rewrite it as prose, move it into a
 section, or delete it. A misspelt label such as `**Component:**`, where the layout lacks
 `**Components:**`, is an error, and the pre-PR hook blocks `gh pr create` until the label
-is fixed.
+is fixed. The review also warns about each action that nothing calls; the warning blocks
+nothing.
 
 ### Added
 
@@ -46,6 +47,16 @@ is fixed.
   The four lines are listed once, in `.inspire/bin/header-lines.tsv`, so a line added to
   the format is accepted with no change to the rule. Lines inside sections, such as the
   variant bullets of LAY5, are not header lines.
+- **The review warns about an action that nothing calls.** `action-reachable.sh` reports an
+  action that no bundle lists, by itself or through its whole module, that no screen,
+  shell, store, process or `**Guard owner:**` line uses, and that no reachable action
+  names in `requires:`. A private action that something calls is not reported, and an
+  action only mentioned, in a `Notes` cell or a paragraph, is not called. It is a
+  warning at every lifecycle, since an action is often written before the screen that
+  calls it. If something runs the action, declare it: list a command in a `cli` bundle, and
+  give queued, scheduled or start-up work a process that requires it. Delete the action
+  only if nothing runs it. A superseded action is not reported,
+  and a superseded artifact does not count as a caller.
 
 ### Changed
 

@@ -24,43 +24,6 @@ trap 'rm -f "$GD_TMP" "$GD_UNITS"' EXIT
 
 [ -f "$STACK" ] || exit 0
 
-gd_profile_ids() {
-  local id skill language
-  while IFS= read -r id; do
-    [ -n "$id" ] || continue
-    printf '%s\n' "$id"
-    while IFS= read -r skill; do
-      [ -n "$skill" ] || continue
-      language="$(sdd_fm_value "$skill" '.language')"
-      [ -n "$language" ] && [ "$language" != "null" ] && printf '%s\n' "$language"
-    done < <(sdd_stack_skills "$id")
-  done < <(sdd_fm_list "$STACK" '.profiles') | awk '!seen[$0]++'
-}
-
-gd_binding_profiles() {
-  local id skill
-  while IFS= read -r id; do
-    while IFS= read -r skill; do
-      [ -n "$skill" ] || continue
-      [ "$(sdd_fm_value "$skill" '.layer')" = "backend" ] || continue
-      sdd_body_section "$skill" "Bindings" | grep '[^[:space:]]' >/dev/null || continue
-      printf '%s\n' "$skill"
-    done < <(sdd_stack_skills "$id")
-  done < <(gd_profile_ids) | awk '!seen[$0]++'
-}
-
-gd_owner_lines() {
-  kh_strip_comments "$1" > "$GD_TMP"
-  sdd_body_section "$GD_TMP" "Bindings" | awk "${SDD_AWK_FENCE_SKIP}"'
-    function trim(v) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", v); return v }
-    index($0, "**Guard owner:**") == 1 {
-      rest = trim(substr($0, length("**Guard owner:**") + 1))
-      if (match(rest, /`[^`]*`/)) rest = substr(rest, RSTART + 1, RLENGTH - 2)
-      print "owner:" trim(rest)
-    }
-  '"${SDD_AWK_FENCE_FUNCS}"
-}
-
 gd_is_guarded() {
   local key head fseg line
   kh_strip_comments "$1" > "$GD_TMP"
@@ -161,7 +124,7 @@ gd_unit_of() {
 PROFILES=()
 while IFS= read -r profile; do
   [ -n "$profile" ] && PROFILES+=("$profile")
-done < <(gd_binding_profiles)
+done < <(kh_guard_profiles)
 [ "${#PROFILES[@]}" -eq 1 ] || exit 0
 PROFILE="${PROFILES[0]}"
 
@@ -172,7 +135,7 @@ while IFS= read -r action; do
 done < <(sdd_find_actions "$SCOPE")
 [ "${#GUARDED[@]}" -gt 0 ] || exit 0
 
-OWNERS="$(gd_owner_lines "$PROFILE")"
+OWNERS="$(kh_guard_owner_lines "$PROFILE")"
 COUNT=0
 [ -n "$OWNERS" ] && COUNT="$(printf '%s\n' "$OWNERS" | grep -c '')"
 OWNER="$(printf '%s\n' "$OWNERS" | head -1)"

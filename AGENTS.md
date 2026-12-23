@@ -183,6 +183,7 @@ repo is both its source and its own marketplace.
       `screen-coherence.sh` checks screen identity (`{face}.{slug}`), keyed bindings
       and the screen↔layout join; `spec-identity.sh`, `face-exposure.sh` and
       `process-shape.sh` check ids, the actions a face's bundles expose, and processes;
+      `action-reachable.sh` warns about an action nothing calls;
       `store-coherence.sh` checks a face's store and every screen and shell that reads
       or writes it ([docs/adr/adr-face-store.md](docs/adr/adr-face-store.md));
       `entity-datastore.sh` checks each entity's `datastore:` against `stack.md`'s
