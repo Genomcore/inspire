@@ -230,7 +230,7 @@ fi
 
 while IFS=$'\t' read -r file id; do
   sdd_finding "warning" "action-reachable" "$file" \
-    "action-unreachable: nothing calls $id — no bundle lists it, no screen, shell, store, process or guard uses it, and no reachable action requires it; add its caller, or delete the action"
+    "action-unreachable: nothing calls $id — no bundle lists it, no screen, shell, store, process or guard uses it, and no reachable action requires it. If something runs it, declare that: bind it in its screen, list a command in a \`cli\` bundle, or give queued, scheduled or start-up work a process that requires it. Delete the action only if nothing runs it"
   sdd_count_warning
 done < <(unreached)
 

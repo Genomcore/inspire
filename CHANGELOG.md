@@ -53,7 +53,9 @@ nothing.
   names in `requires:`. A private action that something calls is not reported, and an
   action only mentioned, in a `Notes` cell or a paragraph, is not called. It is a
   warning at every lifecycle, since an action is often written before the screen that
-  calls it: add its caller, or delete the action. A superseded action is not reported,
+  calls it. If something runs the action, declare it: list a command in a `cli` bundle, and
+  give queued, scheduled or start-up work a process that requires it. Delete the action
+  only if nothing runs it. A superseded action is not reported,
   and a superseded artifact does not count as a caller.
 
 ### Changed

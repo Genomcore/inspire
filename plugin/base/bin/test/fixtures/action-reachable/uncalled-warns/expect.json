@@ -30,6 +30,11 @@
       "rule": "action-reachable",
       "message_substring": "nothing calls shop::order::below ",
       "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "list a command in a `cli` bundle, or give queued, scheduled or start-up work a process",
+      "severity": "warning"
     }
   ],
   "finding_count": 6,
