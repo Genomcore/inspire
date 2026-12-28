@@ -32,9 +32,10 @@ Read these, and only these:
    name, the screens whose `**Features:**` line names the feature, and the
    components, patterns and layouts those screens link to. Find the actions and the
    screens as [`feature-review.md`](feature-review.md) steps 2 and 4 do. A file
-   counts as named only by a link or by its id. A phrase such as "the home page" is
-   not a link: do not go and find the file it may mean. Read them for exact wording:
-   copy, error codes, field names, labels, order, limits.
+   counts as named only by a link or by its id, in backticks or not. A phrase such
+   as "the home page" is not a link: do not go and find the file it may mean. Stop at
+   those files: do not follow the links of a component to other components. Read
+   them for exact wording: copy, error codes, field names, labels, order, limits.
 3. The project's wire convention: the `## Wire conventions` section of
    `inspire_kb/00_bootstrap/stack.md` and the convention files it selects, resolved
    per [`_references/conventions/README.md`](../../_references/conventions/README.md).
@@ -65,7 +66,8 @@ This is the same rule as the acceptance-criteria gate
    <path>`, fix what it reports, then `.inspire/bin/trust.sh stamp <path> --skill
    feature`. The review prints its findings on stderr, one JSON line each. A draft
    with nothing to fix prints its `PASS` line and one `info` line that says the
-   cases are still a draft: that line is expected and is not something to fix.
+   cases are still a draft. That line names the feature file as its target; it is
+   expected and is not something to fix.
    Stamp again after any later edit: the stamp is replaced, never added twice. A
    link inside the cases file is a Markdown link, as in every spec file; the review
    reports a wikilink as an error.
@@ -83,6 +85,10 @@ This is the same rule as the acceptance-criteria gate
   criterion fits both, its wording decides: what a person sees, or what the page
   shows or orders, is `browser`; who may, what is refused and what is stored is
   `api`.
+- **A criterion that refuses someone, or that says something is not revealed, also
+  gets one `api` case,** whatever its wording. A page that shows nothing proves
+  nothing about the answer behind it. One `api` case for the rule is enough: it
+  takes the actor the rule excludes and does not repeat every branch.
 - **Split a criterion into several cases** when it has a happy path and an error path;
   a permission rule (one case with an actor who may, one with an actor who may not);
   "every", "never" or "whichever" (one case per branch it names, and the excluded
@@ -120,8 +126,8 @@ Add one bullet for each:
 
 - an alternative or error flow (`AF-n`, `EF-n`) that no criterion covers;
 - a criterion whose outcome is missing an edge (empty, maximum, two actors at once);
-- a criterion whose wording differs from the action or the screen that realizes it
-  (quote both);
+- a criterion whose wording differs from the action, the screen or a component of
+  the screen that realizes it (quote both);
 - a criterion that cannot be checked from outside (say why).
 
 Each question names the criterion or the flow and what is missing. A question is
