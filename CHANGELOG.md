@@ -19,7 +19,9 @@ reports a layout header line that nothing reads: rewrite it as prose, move it in
 section, or delete it. A misspelt label such as `**Component:**`, where the layout lacks
 `**Components:**`, is an error, and the pre-PR hook blocks `gh pr create` until the label
 is fixed. The review also warns about each action that nothing calls; the warning blocks
-nothing.
+nothing. A feature can now have a file of test cases beside it. Nothing changes for a project
+that writes none, except one `info` line in the review that counts the features without
+cases; it blocks nothing.
 
 ### Added
 
@@ -57,6 +59,28 @@ nothing.
   give queued, scheduled or start-up work a process that requires it. Delete the action
   only if nothing runs it. A superseded action is not reported,
   and a superseded artifact does not count as a caller.
+- **A feature can have a file of test cases.** `{use-case}.cases.md` sits beside
+  `{use-case}.feature.md` and fixes the data each acceptance criterion is checked with: the
+  actors, the data each case starts from, and one table of cases with the columns `AC`,
+  `Case`, `Data`, `Expected` and `Level`. Without it, each agent that checks a criterion
+  chooses its own data. The file is `draft` until a person reviews it, then `reviewed`. It is
+  opt-in per feature. The format, a template and an example are in `inspire-feature`
+  (INSPIRE-69).
+- **The review checks a cases file against its feature.** `cases-match-criteria.sh` runs
+  inside `review.sh`. It reports a criterion with no case, a case that names a criterion the
+  feature does not have, a level outside `api` and `browser`, a case id used twice, and a
+  cases file beside no feature. A reviewed file keeps `ac_sha256`, the hash of the criteria
+  at the review, which `cases-match-criteria.sh --hash` prints. When a criterion is changed,
+  added, removed or moved, the review reports the cases as out of date until a person reviews
+  them again. Ticking a criterion's checkbox does not change the hash. The findings are
+  warnings on a `draft` and errors on a `reviewed` file, so only reviewed cases block a pull
+  request. Two `info` lines name the features without cases and the files still in draft.
+- **`/inspire-feature cases {feature-id}` drafts the cases of a feature.** It reads the
+  feature and the spec files that realize it, never the code or the tests, and writes a
+  draft with at least one case per criterion and the questions the spec leaves open. It
+  never marks the file `reviewed`: a person reads the cases first, and above all checks that
+  the data of each case are possible. `review`, `update` and `delete` follow the cases file:
+  it is renamed and deleted with its feature.
 
 ### Changed
 
