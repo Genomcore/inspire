@@ -1,5 +1,5 @@
 {
-  "commit": "8e5cc39cd5fbb6a6b3c39574758293b22d3ddc5b",
+  "commit": "f8a87acbfdafec479bf545f4c8649df47dcf61f9",
   "files": {
     ".claude/agents/README.txt": "496010e6095bfa2def3e5dba41f045c6b435cfacbf7a900663c8a877aa489e85",
     ".claude/inspire/hooks/dispatch.sh": "b3363c5eed3e6296951fab275ae0b0f2d7dda5c18071c1ab0967e817d4709851",
@@ -120,7 +120,7 @@
     ".claude/skills/inspire-face/templates/face.template.md": "f4a0c94bbd138b02da06ed696de57fc6b06209937d3078ad4e077a95ce286a49",
     ".claude/skills/inspire-feature/SKILL.md": "af5ae39fbe883e0f90fbd815455bd14ba5760ebbecb5549b31e203b743579132",
     ".claude/skills/inspire-feature/references/feature-ac-gate.md": "e6ce69512bed4e3a83bd32f5f3c3ea4af8a70e1140aba5cb284779572c290448",
-    ".claude/skills/inspire-feature/references/feature-cases.md": "df2854c6ec43a7c920e64009fd5aa5995f0815be15598718e4cd2604824c3bcf",
+    ".claude/skills/inspire-feature/references/feature-cases.md": "76d9d0ff8443f87482324e7bb424d0b46c094d049ca50ee990f099973cb5392b",
     ".claude/skills/inspire-feature/references/feature-edits.md": "0c74b3fba275cb9ba913614a743ab521aecb6411792ad362e1479007ab875e70",
     ".claude/skills/inspire-feature/references/feature-review.md": "0d5e4e9e313dc806ddad2113320afa5ebccd08669ea8389beebca2dbc2387b27",
     ".claude/skills/inspire-feature/references/feature-scan.md": "3062319fe550596a9a106e5727624d239c05b1834edd9956bfe364cd7db18ef9",
