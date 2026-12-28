@@ -2,7 +2,7 @@
 id: 0320-test-cases-per-feature
 title: "0320 — a feature's acceptance criteria have no reviewed test cases, so each agent decides how to check them"
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-28
 reporter: "@jorge.delafuente"
 closed_by: null
 closed_at: null
@@ -54,7 +54,8 @@ INSPIRE 0.32.0 has no format for test cases either.
 
 - **A format `{use-case}.cases.md`, beside its feature.** It has three parts:
   - A header: `feature`, `status` (`draft` or `reviewed`), the date of the review and
-    `ac_sha256`, the hash of the acceptance criteria at the time of the review.
+    `ac_sha256`, the hash of the acceptance criteria at the time of the review. A script
+    computes the hash. Nobody writes it by hand.
   - "Actors and data": who takes part, and the data each case starts from.
   - "Cases": one table with the columns `AC`, `Case` (an id `C<n>` and a title), `Data`,
     `Expected` and `Level`.
@@ -65,6 +66,9 @@ INSPIRE 0.32.0 has no format for test cases either.
   - No case id repeats in the file.
   - The saved hash equals the hash of the criteria of today. When a criterion changes and nobody
     reviews its cases, the check fails and names the feature.
+  - A `draft` never fails the check. What is an error in a `reviewed` file is a warning in a
+    draft, and a draft needs no hash. The review names the files that are still a draft, so
+    cases that nobody reviewed do not look reviewed.
   - A feature without a cases file is valid. The review says it in one note, which counts the
     features without cases and names them. It gives no finding per feature.
 - **A skill that drafts the cases from the feature.** A person reviews the draft and marks it
@@ -90,12 +94,27 @@ INSPIRE 0.32.0 has no format for test cases either.
 - **Which names do the levels take: `api` and `e2e`, or `api` and `browser`?** The trial used
   `api` and `e2e`. In the projects the Factory builds, "e2e" names API tests. Proposed: `api`
   and `browser`.
-- **Who marks a file `reviewed`,** and is anything recorded besides the date?
+- **Does the review of a cases file reuse `endorsed:`?** `trust.sh endorse` already records who
+  put their name on a file and when, and the trust report says when the file changed after
+  that. It does not see a change in another file, the feature, which is what the hash is for.
+  Proposed: `trust.sh endorse` records the review, in place of a date of its own in the
+  header. `status` and `ac_sha256` stay.
+- **What does the hash cover once `B4-one-home-per-value` ships?** Then a criterion cites a
+  value of the domain and does not repeat it, while `Data` and `Expected` still copy it. The
+  value can change while the text of the criteria and the hash stay the same, and the stale
+  cases pass. Proposed: the hash also covers the claims that the criteria cite.
+- **Does a case say that it waits for another feature?** In the trial, 4 browser tests of 32
+  could pass only after a later ticket landed. Factory's tickets on cases ask what to do with
+  such a case. Their answer may need a mark in this format.
 - **Questions about the spec that appear while writing cases.** Two of the trial have no case:
   the flow of an item that no longer exists, and the text of a banner when every item is
   reserved. Where do they stay until someone answers them?
-- **Does the derivation of a unit read a `.cases.md` that is inside `_features/`?** Not tried.
-  The review and the Factory commands were tried (see Notes).
+- **Does the derivation of a unit read a `.cases.md` that is inside `_features/`?** Answered on
+  2026-12-28: no. The 70 units of the trial project were derived with its two cases files and
+  without them, and again with links to an action, an entity and a screen inside a cases
+  file. The contracts, the reports and the exit codes are the same, and no unit is refused.
+  The spec review does read a cases file as a file of the spec: a wikilink inside it is an
+  error, as in a feature.
 
 ## Acceptance criteria
 
@@ -104,6 +123,8 @@ INSPIRE 0.32.0 has no format for test cases either.
       exist, when a level is not valid and when a case id repeats. A test covers each rule.
 - [ ] The check fails when the saved hash does not equal the hash of the criteria of today, and
       it names the feature. A test covers it.
+- [ ] A `draft` with a fault gives warnings and the check passes. The review names the files
+      that are still a draft.
 - [ ] Features without a cases file give one note for the whole review, with their count and
       their names, and the check passes. No feature gets a finding of its own for this.
 - [ ] The skill writes a draft with `status: draft` and at least one case per criterion.
@@ -129,4 +150,8 @@ INSPIRE 0.32.0 has no format for test cases either.
   every review. The note replaces them.
 - **What exists already, outside this repository:** a script with the six rules, a skill that
   drafts the cases, and the two cases files of the bench case.
+- **Added on 2026-12-28, from the review of the pull request that filed this ticket:** the
+  rule for a `draft`, that a script computes the hash, and the open questions on `endorsed:`,
+  on `B4-one-home-per-value` and on a case that waits for another feature. The question on
+  derivation was answered the same day, with the trial that its answer describes.
 - **One build, one model, one bench case.** The three single-ticket trials ran once each.
