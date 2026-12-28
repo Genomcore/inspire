@@ -186,6 +186,8 @@ repo is both its source and its own marketplace.
       `action-reachable.sh` warns about an action nothing calls;
       `store-coherence.sh` checks a face's store and every screen and shell that reads
       or writes it ([docs/adr/adr-face-store.md](docs/adr/adr-face-store.md));
+      `cases-match-criteria.sh` checks a feature's file of test cases
+      (`{feature}.cases.md`) against the feature's acceptance criteria;
       `entity-datastore.sh` checks each entity's `datastore:` against `stack.md`'s
       `datastores:` and `default_datastore:`
       ([docs/adr/adr-entity-datastore.md](docs/adr/adr-entity-datastore.md)).
@@ -250,7 +252,7 @@ repo is both its source and its own marketplace.
       `_domain/`, `_processes/`), `_bundles/`, `_faces/{f}/` (face file, store, tokens,
       `_adr/`, `_screens/`, `_processes/`) and `_processes/` — then `06_spikes`, `98_lessons`
       and `99_tracker`. Every specification file carries a typed extension
-      (`.module.md`, `.feature.md`, `.entity.md`, `.action.md`, `.adr.md`,
+      (`.module.md`, `.feature.md`, `.cases.md`, `.entity.md`, `.action.md`, `.adr.md`,
       `.adr.rationale.md`, `.bundle.md`, `.face.md`, `.store.md`, `.screen.md`, `.process.md`,
       `.component.md` · `.layout.md` · `.pattern.md`, `{type}.template.md`), is found by
       it, and is linked to by a relative Markdown link to the file

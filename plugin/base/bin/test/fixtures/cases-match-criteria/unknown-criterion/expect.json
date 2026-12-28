@@ -1,0 +1,1 @@
+{"exit": 1, "finding_count": 1, "findings": [{"rule": "cases-match-criteria", "message_substring": "case `C4` names `SHR-05/AC-9`, which the feature does not have", "severity": "error"}]}

@@ -1,0 +1,1 @@
+{"exit": 1, "finding_count": 1, "findings": [{"rule": "cases-match-criteria", "message_substring": "`feature:` is `SHR-04`", "severity": "error"}]}

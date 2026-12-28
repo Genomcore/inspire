@@ -190,6 +190,20 @@ sides and neither can fire on a pre-0.9 file — they are **errors at every stat
 | `shell binds data for several faces` | store-coherence | A layout with `## Bindings` lists no single face in `faces:`. Give each face its own shell layout. |
 | `store key … has no reader` | store-coherence | Warning. Nothing reads the key and no key loads on its change. |
 
+### Test cases (by the cases file's `status:`: draft → warning, reviewed → error)
+
+| Type | Rule | Meaning |
+|---|---|---|
+| `feature: is …, and the file sits beside …` | cases-match-criteria | **Error.** The cases file names another feature in its header, or none. |
+| `status: is …` | cases-match-criteria | **Error.** The status is neither `draft` nor `reviewed`. |
+| `… sits beside no ….feature.md` | cases-match-criteria | **Error.** A cases file whose feature was renamed or deleted. |
+| `the cases of … are reviewed and carry no ac_sha256` | cases-match-criteria | **Error.** Without the hash, nothing tells whether the criteria changed after the review. The message prints the hash of today. |
+| `the acceptance criteria of … changed after its test cases were reviewed` | cases-match-criteria | `ac_sha256` is not the hash of the criteria of today. A person reviews the cases again, then sets the hash the message prints. |
+| `criterion … has no test case` | cases-match-criteria | A criterion of the feature is named by no row of the Cases table. |
+| `… names …, which the feature does not have` / `… names no criterion` | cases-match-criteria | A case points at a criterion that is gone, or at none. |
+| `… has level …` | cases-match-criteria | The Level cell is outside `SDD_CASE_LEVELS` (default `api browser`). |
+| `case id … appears twice` / `row … of the Cases table has no case id` | cases-match-criteria | A case id names one case: a test and a validator name the case by it. |
+
 ### Presentation and design system (warning at every state)
 
 Neither rule mints or reads a claim, and derive consults neither, so every type below is
@@ -242,12 +256,14 @@ places in a document, which no grep sees.
 
 ### Info
 
-One emitter, one message. `prose-style` announces which of its checks a project's
-language puts out of reach:
+Two emitters, one message each. `prose-style` announces which of its checks a project's
+language puts out of reach, and `cases-match-criteria` counts the features that have no
+file of test cases:
 
 | Type | Rule | Meaning |
 |---|---|---|
 | `prose-style skips R1 and R3, which are English-only, checks R6 and R7 against the tokens 00_bootstrap/style-tokens.md declares, and runs R2, R4 and R5; the writing contract still binds as authoring judgment` | prose-style | `00_bootstrap/project.md` declares an `output_language` other than English — `en`, `en-*`/`en_*` and `english` all count as English, case-insensitively, because the field is authored by hand and takes a code or a plain name. The note is emitted once, and R2, R4, R5, R6 and R7 still check every artifact. It reports a limit of the checker, never a defect in an artifact — so it is rendered as a run note rather than as a finding with a suggested follow-up. |
+| `features without test cases: {n} of {total} (…)` | cases-match-criteria | Some features in scope have no `{feature}.cases.md` beside them; the message names them. One note for the run, not one per feature: cases are opt-in per feature, so a feature without them is valid and nothing here blocks. No note when every feature has the file. |
 
 ## Exit codes
 

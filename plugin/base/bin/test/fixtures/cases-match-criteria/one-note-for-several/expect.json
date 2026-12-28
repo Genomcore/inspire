@@ -1,0 +1,1 @@
+{"exit": 0, "finding_count": 1, "findings": [{"rule": "cases-match-criteria", "message_substring": "features without test cases: 2 of 3 (`RSV-01`, `RSV-02`)", "severity": "info"}], "forbidden": ["has no test cases"]}

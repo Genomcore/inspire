@@ -1,0 +1,1 @@
+{"exit": 1, "finding_count": 1, "findings": [{"rule": "cases-match-criteria", "message_substring": "the acceptance criteria of `SHR-05` changed after its test cases were reviewed", "severity": "error"}]}
