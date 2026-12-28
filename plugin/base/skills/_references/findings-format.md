@@ -256,14 +256,15 @@ places in a document, which no grep sees.
 
 ### Info
 
-Two emitters, one message each. `prose-style` announces which of its checks a project's
-language puts out of reach, and `cases-match-criteria` counts the features that have no
-file of test cases:
+Two emitters. `prose-style` announces which of its checks a project's language puts out
+of reach. `cases-match-criteria` counts the features that have no file of test cases, and
+names the files that are still a draft:
 
 | Type | Rule | Meaning |
 |---|---|---|
 | `prose-style skips R1 and R3, which are English-only, checks R6 and R7 against the tokens 00_bootstrap/style-tokens.md declares, and runs R2, R4 and R5; the writing contract still binds as authoring judgment` | prose-style | `00_bootstrap/project.md` declares an `output_language` other than English — `en`, `en-*`/`en_*` and `english` all count as English, case-insensitively, because the field is authored by hand and takes a code or a plain name. The note is emitted once, and R2, R4, R5, R6 and R7 still check every artifact. It reports a limit of the checker, never a defect in an artifact — so it is rendered as a run note rather than as a finding with a suggested follow-up. |
 | `features without test cases: {n} of {total} (…)` | cases-match-criteria | Some features in scope have no `{feature}.cases.md` beside them; the message names them. One note for the run, not one per feature: cases are opt-in per feature, so a feature without them is valid and nothing here blocks. No note when every feature has the file. |
+| `test cases still a draft: {n} (…)` | cases-match-criteria | Some cases files in scope have `status: draft`; the message names their features. A draft never fails the run and one without a fault gives no other finding, so this note is what keeps unreviewed cases from looking reviewed. |
 
 ## Exit codes
 

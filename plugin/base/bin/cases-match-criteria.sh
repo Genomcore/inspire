@@ -43,6 +43,10 @@
 # and the header it needs for that: `feature:` names the feature the file sits
 # beside, `status:` is `draft` or `reviewed`, and a `reviewed` file has `ac_sha256`.
 #
+# A draft is named too. Its faults are warnings and it needs no hash, so a draft
+# with no fault gives no finding of its own: the run says in one `info` note which
+# features have cases that are still a draft.
+#
 # A feature without a cases file is valid: cases are opt-in per feature. The run
 # says it once, in one `info` note that counts those features and names them, and
 # not once per feature, so a project that has no cases yet does not get a warning
@@ -184,7 +188,11 @@ check_feature() {
 
   case "$status" in
     reviewed) severity="error" ;;
-    draft)    severity="warning" ;;
+    draft)
+      severity="warning"
+      DRAFT_CASES="${DRAFT_CASES:+$DRAFT_CASES, }\`$fid\`"
+      DRAFT_COUNT=$((DRAFT_COUNT + 1))
+      ;;
     *)
       _report "error" "$cases" \
         "\`status:\` is \`${status:-missing}\` — it is \`draft\` until a person reviews the cases, then \`reviewed\`"
@@ -289,6 +297,8 @@ check_feature() {
 FEATURES_SEEN=0
 WITHOUT_COUNT=0
 WITHOUT_CASES=""
+DRAFT_COUNT=0
+DRAFT_CASES=""
 
 # A cases file as the scope stands for the feature it sits beside. When that
 # feature is gone, the file stays the scope and the loop below reports it.
@@ -317,6 +327,13 @@ while IFS= read -r feature; do
   [ -z "$feature" ] && continue
   check_feature "$feature"
 done < <(sdd_find_features "$SCOPE" | LC_ALL=C sort)
+
+# A draft never fails the run, so the run names the drafts: cases that nobody
+# reviewed must not look reviewed because they gave no finding.
+if [ "$DRAFT_COUNT" -gt 0 ]; then
+  sdd_finding "info" "$RULE" "$SCOPE" \
+    "test cases still a draft: $DRAFT_COUNT ($DRAFT_CASES) — nobody has reviewed them yet; a person reviews a draft before its cases count (\`/inspire-feature cases\`)"
+fi
 
 # One note for the run, not one finding per feature (see the header).
 if [ "$WITHOUT_COUNT" -gt 0 ]; then
