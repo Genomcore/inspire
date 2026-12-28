@@ -65,7 +65,8 @@ INSPIRE 0.32.0 has no format for test cases either.
   - No case id repeats in the file.
   - The saved hash equals the hash of the criteria of today. When a criterion changes and nobody
     reviews its cases, the check fails and names the feature.
-  - A feature without a cases file gives a warning, not an error.
+  - A feature without a cases file is valid. The review says it in one note, which counts the
+    features without cases and names them. It gives no finding per feature.
 - **A skill that drafts the cases from the feature.** A person reviews the draft and marks it
   `reviewed`. In the two features of the trial, the review removed 3 of 27 draft cases and a wait
   time that the spec does not ask for, and it left 3 questions about the spec.
@@ -103,7 +104,8 @@ INSPIRE 0.32.0 has no format for test cases either.
       exist, when a level is not valid and when a case id repeats. A test covers each rule.
 - [ ] The check fails when the saved hash does not equal the hash of the criteria of today, and
       it names the feature. A test covers it.
-- [ ] A feature without a cases file gives a warning and the check passes.
+- [ ] Features without a cases file give one note for the whole review, with their count and
+      their names, and the check passes. No feature gets a finding of its own for this.
 - [ ] The skill writes a draft with `status: draft` and at least one case per criterion.
 - [ ] The review guidance says to check that the data of each case are possible.
 - [ ] The open questions are answered and the answers are recorded in this ticket.
@@ -122,6 +124,9 @@ INSPIRE 0.32.0 has no format for test cases either.
   of INSPIRE 0.32.0 gave the same findings on the bench case with the two cases files and without
   them. On the Board factory, `gcf claims`, `gcf: covers` and `gcf: spec` worked with the file
   present.
+- **One note, not a warning per feature.** A warning per feature without cases was tried on
+  2026-12-23. On the bench case, with 17 features and 2 cases files, it added 15 warnings to
+  every review. The note replaces them.
 - **What exists already, outside this repository:** a script with the six rules, a skill that
   drafts the cases, and the two cases files of the bench case.
 - **One build, one model, one bench case.** The three single-ticket trials ran once each.
