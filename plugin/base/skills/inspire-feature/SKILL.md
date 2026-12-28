@@ -182,7 +182,8 @@ changes are in [`references/feature-cases.md`](references/feature-cases.md).
     be made testable means, are
     [`references/feature-ac-gate.md`](references/feature-ac-gate.md)'s.
 11. **Check and stamp every write.** After `create`, `update`, or `delete`
-    writes the use-case file, run `.inspire/bin/review.sh <file>` and fix what
+    writes the use-case file, and after `cases` writes the cases file, run
+    `.inspire/bin/review.sh <file>` and fix what
     it reports on that file: every error, and every warning the operator does
     not choose to keep ([write-checks](../_references/write-checks.md)). Then
     run `.inspire/bin/trust.sh stamp <file> --skill feature`

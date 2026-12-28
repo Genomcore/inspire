@@ -27,11 +27,14 @@ Draft the cases of one feature. **Required arg:** `{feature-id}`.
 Read these, and only these:
 
 1. The feature file.
-2. Every spec file the feature links to or names, and the spec files that realize
-   it: the actions whose `## Purpose` links to the feature, the entities those
-   actions name, and the screens whose `**Features:**` line names the feature. Find
-   them as [`feature-review.md`](feature-review.md) steps 2 and 4 do. Read them for
-   exact wording: copy, error codes, field names, labels, order, limits.
+2. Every spec file the feature links to, and the spec files that realize it: the
+   actions whose `## Purpose` links to the feature, the entities those actions
+   name, the screens whose `**Features:**` line names the feature, and the
+   components, patterns and layouts those screens link to. Find the actions and the
+   screens as [`feature-review.md`](feature-review.md) steps 2 and 4 do. A file
+   counts as named only by a link or by its id. A phrase such as "the home page" is
+   not a link: do not go and find the file it may mean. Read them for exact wording:
+   copy, error codes, field names, labels, order, limits.
 3. The project's wire convention: the `## Wire conventions` section of
    `inspire_kb/00_bootstrap/stack.md` and the convention files it selects, resolved
    per [`_references/conventions/README.md`](../../_references/conventions/README.md).
@@ -60,9 +63,12 @@ This is the same rule as the acceptance-criteria gate
 6. **Check and stamp** the file per [`../SKILL.md`](../SKILL.md) § Rules. From the
    project root, with the path of the cases file: run `.inspire/bin/review.sh
    <path>`, fix what it reports, then `.inspire/bin/trust.sh stamp <path> --skill
-   feature`. The review prints its findings on stderr, one JSON line each; a draft
-   with nothing to report prints only its `PASS` line. Stamp again after any later
-   edit: the stamp is replaced, never added twice.
+   feature`. The review prints its findings on stderr, one JSON line each. A draft
+   with nothing to fix prints its `PASS` line and one `info` line that says the
+   cases are still a draft: that line is expected and is not something to fix.
+   Stamp again after any later edit: the stamp is replaced, never added twice. A
+   link inside the cases file is a Markdown link, as in every spec file; the review
+   reports a wikilink as an error.
 7. **Report** the number of cases per criterion, the questions, and that the file is
    a draft a person reviews. Never mark it `reviewed` in this subcommand.
 
@@ -73,12 +79,18 @@ This is the same rule as the acceptance-criteria gate
 - **The level follows what the criterion observes.** Copy, buttons, dialogs,
   navigation and what stays on screen are `browser`. Stored state, who may do what,
   error codes and the order of an answer are `api`. A criterion that states both gets
-  one case at each level, unless the `browser` case already shows the state.
+  one case at each level, unless the `browser` case already shows the state. When a
+  criterion fits both, its wording decides: what a person sees, or what the page
+  shows or orders, is `browser`; who may, what is refused and what is stored is
+  `api`.
 - **Split a criterion into several cases** when it has a happy path and an error path;
   a permission rule (one case with an actor who may, one with an actor who may not);
   "every", "never" or "whichever" (one case per branch it names, and the excluded
   one); an order (data that come out in another order when the rule is broken); or a
-  duration or a count (a case at the boundary).
+  duration or a count (a case at the boundary). Each branch gets one case, at the
+  one level that fits it: the rule on two levels is for the criterion, not for each
+  of its branches. Leave out the side of a permission rule that a case of another
+  criterion already proves.
 - **Data are concrete.** Names, values, which actor does what and in which order.
   Never "some item" or "valid data".
 - **Data are possible.** A case starts from the actors and the default data of the
@@ -108,8 +120,8 @@ Add one bullet for each:
 
 - an alternative or error flow (`AF-n`, `EF-n`) that no criterion covers;
 - a criterion whose outcome is missing an edge (empty, maximum, two actors at once);
-- a criterion whose wording differs from the action or the screen it links to (quote
-  both);
+- a criterion whose wording differs from the action or the screen that realizes it
+  (quote both);
 - a criterion that cannot be checked from outside (say why).
 
 Each question names the criterion or the flow and what is missing. A question is
