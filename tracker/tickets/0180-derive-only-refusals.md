@@ -2,7 +2,7 @@
 id: 0180-derive-only-refusals
 title: "0180 — a spec the Factory refuses can pass every INSPIRE rule"
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-22
 reporter: "@djessy.czaplicki"
 closed_by: null
 closed_at: null
@@ -71,3 +71,10 @@ closes Done with the column and the rule written, and no new check.
 - Factory note: a class that moves to a review rule changes nothing the Factory reads, since
   derive already refuses it. If the Factory's deriver then consults that rule, as it does for
   `OS-*`, the Factory work is filed in its tracker when this ships.
+
+**Amended 2026-12-22 (`0280-review-runs-the-deriver`, 0.30.1).**
+
+Since 0.30.1 the review runs the deriver (`derive-refusals.sh`), so an author meets every
+`DR-*` class before a run. No class needs a second check in a review rule. What is left to
+decide: whether `derived-contract.md` still needs the column and the rule for new classes, or
+this ticket closes Done.
