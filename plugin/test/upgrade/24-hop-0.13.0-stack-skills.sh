@@ -7,6 +7,16 @@ PLUGIN_ROOT="$HERE/.."
 . "$HERE/lib/assert.sh"
 . "$HERE/lib/fixtures.sh"
 
+# Every NestJS reference now carries the team's imported rules (0290), so none is
+# unchanged since v0.12.0. The case "an edited reference this release did not change"
+# runs against a copy of the plugin whose db-assertions.md is v0.12.0's, which is
+# what that release-to-release state looks like; nothing else in the copy differs.
+PLUGIN_COPY="$(mktemp -d)"; trap 'rm -rf "$PLUGIN_COPY"' EXIT
+cp -R "$PLUGIN_ROOT/." "$PLUGIN_COPY/"
+git -C "$REPO" show v0.12.0:plugin/base/skills/inspire-code/profiles/nestjs/references/db-assertions.md \
+  > "$PLUGIN_COPY/base/skills/inspire-code-nestjs/references/db-assertions.md"
+PLUGIN_ROOT="$PLUGIN_COPY"
+
 MZ="$PLUGIN_ROOT/scripts/materialize.sh"
 base="$PLUGIN_ROOT/base/skills"
 old=".claude/skills/inspire-code/profiles"

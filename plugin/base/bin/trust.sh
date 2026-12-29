@@ -184,7 +184,7 @@ owner_for() {
     design-system.md)                printf 'bootstrap\n' ;;
     *.adr.md|*.adr.rationale.md)     printf 'adr\n' ;;
     *.module.md)                     printf 'module\n' ;;
-    *.feature.md)                    printf 'feature\n' ;;
+    *.feature.md|*.cases.md)         printf 'feature\n' ;;
     *.entity.md|*.action.md)         printf 'domain\n' ;;
     *.face.md|*.bundle.md)           printf 'face\n' ;;
     *.process.md)                    printf 'process\n' ;;

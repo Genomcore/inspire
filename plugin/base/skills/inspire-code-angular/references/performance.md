@@ -6,9 +6,19 @@ selector memoization, bundle size, profiling, and the runtime checklist. The
 NgRx, ag-Grid, and ECharts sections apply only when the project uses those
 libraries.
 
-## Change detection
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
-### OnPush strategy
+<!-- base:start angular/angular-performance/SKILL.md sha256:6134c4e6698279a471be5939908809e3e53d957598c4f6538816db8360295ca5 -->
+# Angular Performance Optimization
+
+Techniques for optimizing Angular application performance.
+
+## Change Detection
+
+### OnPush Strategy
 
 Prevent unnecessary re-renders by using `OnPush`:
 
@@ -28,12 +38,12 @@ export class OptimizedComponent {
 ```
 
 **Rules for OnPush:**
-- Never mutate objects/arrays — always create new references
+- Never mutate objects/arrays - always create new references
 - Use `markForCheck()` after subscription callbacks that update local state
 - Use `async` pipe when possible (handles markForCheck automatically)
 - Use `detach()` + manual `detectChanges()` for maximum control
 
-### Detaching change detection
+### Detaching Change Detection
 
 For components that update on a schedule (e.g., real-time data):
 
@@ -64,7 +74,7 @@ export class RealtimeComponent implements OnInit, OnDestroy {
 }
 ```
 
-### Signals for automatic change detection
+### Signals for Automatic Change Detection
 
 Signals provide fine-grained reactivity without `markForCheck()`:
 
@@ -87,9 +97,9 @@ export class SignalComponent {
 }
 ```
 
-## Lazy loading
+## Lazy Loading
 
-### Route-level lazy loading
+### Route-Level Lazy Loading
 
 ```typescript
 export const routes: Routes = [
@@ -106,7 +116,7 @@ export const routes: Routes = [
 ];
 ```
 
-### Component-level lazy loading with @defer
+### Component-Level Lazy Loading with @defer
 
 ```html
 <!-- Load component when visible in viewport -->
@@ -140,7 +150,7 @@ export const routes: Routes = [
 }
 ```
 
-### Lazy loading standalone components
+### Lazy Loading Standalone Components
 
 ```typescript
 {
@@ -150,9 +160,9 @@ export const routes: Routes = [
 },
 ```
 
-## Rendering performance
+## Rendering Performance
 
-### track in @for loops
+### Track in @for Loops
 
 Always use `track` with a unique identifier:
 
@@ -173,7 +183,7 @@ Always use `track` with a unique identifier:
 }
 ```
 
-### Virtual scrolling
+### Virtual Scrolling
 
 For large lists, use CDK virtual scroll:
 
@@ -207,7 +217,7 @@ export class VirtualListComponent {
 }
 ```
 
-### ag-Grid server-side row model
+### ag-Grid Server-Side Row Model
 
 For large datasets, use server-side pagination:
 
@@ -222,9 +232,9 @@ gridOptions: GridOptions = {
 };
 ```
 
-## NgRx selector optimization
+## NgRx Selector Optimization
 
-### Memoized selectors
+### Memoized Selectors
 
 Selectors only recompute when their inputs change:
 
@@ -249,7 +259,7 @@ export const selectItemById = (props: { id: string }) =>
   createSelector(selectItems, (items) => items.find(i => i.id === props.id));
 ```
 
-### Avoid derived data in the store
+### Avoid Derived Data in Store
 
 Compute derived data in selectors, not in state:
 
@@ -275,7 +285,7 @@ export const selectItemCount = createSelector(
 );
 ```
 
-### Selector composition for view models
+### Selector Composition for View Models
 
 Combine selectors to build view models:
 
@@ -296,9 +306,9 @@ export const selectViewModel = createSelector(
 );
 ```
 
-## Memory leak prevention
+## Memory Leak Prevention
 
-### Subscription cleanup
+### Subscription Cleanup
 
 ```typescript
 // Pattern 1: takeUntil with destroy$ subject
@@ -329,7 +339,7 @@ ngOnInit(): void {
 // Template: {{ items$ | async }}
 ```
 
-### Common leak sources
+### Common Leak Sources
 
 ```typescript
 // Leak: Event listener without cleanup
@@ -356,9 +366,9 @@ ngOnInit(): void {
 }
 ```
 
-## Bundle size optimization
+## Bundle Size Optimization
 
-### Tree-shakeable providers
+### Tree-Shakeable Providers
 
 ```typescript
 // Good: Tree-shakeable - removed if unused
@@ -371,7 +381,7 @@ export class MyService {}
 })
 ```
 
-### Import only what you need
+### Import Only What You Need
 
 ```typescript
 // Good: Specific imports
@@ -382,19 +392,19 @@ import { MatIconModule } from '@angular/material/icon';
 import { MaterialModule } from './material.module'; // Huge bundle impact
 ```
 
-### Analyze bundle size
+### Analyze Bundle Size
 
 ```bash
 # Build with stats
 ng build --stats-json
 
 # Analyze with webpack-bundle-analyzer
-npx webpack-bundle-analyzer dist/<app-name>/stats.json
+npx webpack-bundle-analyzer dist/app/stats.json
 ```
 
-## Template optimization
+## Template Optimization
 
-### Avoid function calls in templates
+### Avoid Function Calls in Templates
 
 ```html
 <!-- Bad: Called on every change detection cycle -->
@@ -411,7 +421,7 @@ npx webpack-bundle-analyzer dist/<app-name>/stats.json
 <div>{{ item.formattedDate }}</div>
 ```
 
-### Pure pipes for repeated computations
+### Pure Pipes for Repeated Computations
 
 ```typescript
 @Pipe({
@@ -428,7 +438,7 @@ export class FileSizePipe implements PipeTransform {
 }
 ```
 
-## Image optimization
+## Image Optimization
 
 ### NgOptimizedImage
 
@@ -453,9 +463,25 @@ import { NgOptimizedImage } from '@angular/common';
 })
 ```
 
-## Profiling and diagnostics
+For advanced patterns including profiling techniques, web workers, and SSR performance, see the patterns further down this file.
+<!-- base:end -->
 
-### Angular DevTools profiler
+<!-- base:start angular/angular-performance/references/performance-patterns.md sha256:2fd36bdcf2588b39f13600738e57ab56f7be9cae443926e52c4b316e6424a50a -->
+# Angular Performance Advanced Patterns
+
+## Table of Contents
+- [Profiling and Diagnostics](#profiling-and-diagnostics)
+- [Web Workers for Heavy Computation](#web-workers-for-heavy-computation)
+- [Incremental Loading Patterns](#incremental-loading-patterns)
+- [NgRx Performance](#ngrx-performance)
+- [ag-Grid Performance](#ag-grid-performance)
+- [ECharts Performance](#echarts-performance)
+- [Network Optimization](#network-optimization)
+- [Runtime Performance Checklist](#runtime-performance-checklist)
+
+## Profiling and Diagnostics
+
+### Angular DevTools Profiler
 
 ```typescript
 // Enable in development
@@ -470,7 +496,7 @@ import { NgOptimizedImage } from '@angular/common';
 }
 ```
 
-### Custom performance marks
+### Custom Performance Marks
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -503,7 +529,7 @@ export class PerfMonitor {
 }
 ```
 
-### Change detection debugging
+### Change Detection Debugging
 
 ```typescript
 // Count change detection cycles
@@ -520,9 +546,9 @@ export class DebugComponent {
 }
 ```
 
-## Web workers for heavy computation
+## Web Workers for Heavy Computation
 
-### Creating a web worker
+### Creating a Web Worker
 
 ```bash
 ng generate web-worker data-processor
@@ -535,9 +561,9 @@ addEventListener('message', ({ data }) => {
 
   switch (type) {
     case 'FILTER_ITEMS': {
-      const filtered = payload.items.filter((item: any) =>
-        item.score >= payload.minScore &&
-        payload.categories.includes(item.category)
+      const filtered = payload.items.filter((v: any) =>
+        v.score >= payload.minScore &&
+        payload.categories.includes(v.category)
       );
       postMessage({ type: 'FILTER_RESULT', payload: filtered });
       break;
@@ -560,7 +586,7 @@ function computeItemStatistics(items: any[]): any {
 }
 ```
 
-### Using the worker in a service
+### Using the Worker in a Service
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -582,8 +608,8 @@ export class DataProcessorService {
   ): Observable<Item[]> {
     if (!this.worker) {
       // Fallback for SSR or no Worker support
-      return of(items.filter(item =>
-        item.score >= minScore && categories.includes(item.category)
+      return of(items.filter(v =>
+        v.score >= minScore && categories.includes(v.category)
       ));
     }
 
@@ -606,9 +632,9 @@ export class DataProcessorService {
 }
 ```
 
-## Incremental loading patterns
+## Incremental Loading Patterns
 
-### Pagination with infinite scroll
+### Pagination with Infinite Scroll
 
 ```typescript
 @Component({
@@ -650,7 +676,7 @@ export class InfiniteListComponent {
 }
 ```
 
-### Progressive data loading
+### Progressive Data Loading
 
 ```typescript
 @Component({...})
@@ -674,9 +700,9 @@ export class DashboardComponent implements OnInit {
 }
 ```
 
-## NgRx performance
+## NgRx Performance
 
-### Avoiding unnecessary store updates
+### Avoiding Unnecessary Store Updates
 
 ```typescript
 // Bad: Dispatching when value hasn't changed
@@ -694,7 +720,7 @@ onFilterChange(filter: string): void {
 }
 ```
 
-### distinctUntilChanged in subscriptions
+### distinctUntilChanged in Subscriptions
 
 ```typescript
 // Prevent component updates when selected value hasn't changed
@@ -707,7 +733,7 @@ this.store.select(selectItems).pipe(
 });
 ```
 
-### Flattening state reads
+### Flattening State Reads
 
 ```typescript
 // Bad: Multiple subscriptions
@@ -730,14 +756,14 @@ this.store.select(selectViewModel).pipe(
 // Template: @if (vm$ | async; as vm) { ... }
 ```
 
-## ag-Grid performance
+## ag-Grid Performance
 
-### Column definitions optimization
+### Column Definitions Optimization
 
 ```typescript
 columnDefs: ColDef[] = [
   {
-    field: 'name',
+    field: 'category',
     // Enable caching for filter values
     filterParams: {
       suppressMiniFilter: false,
@@ -755,7 +781,7 @@ columnDefs: ColDef[] = [
 ];
 ```
 
-### Server-side pagination
+### Server-Side Pagination
 
 ```typescript
 gridOptions: GridOptions = {
@@ -772,7 +798,7 @@ gridOptions: GridOptions = {
 };
 ```
 
-### Row buffer and DOM optimization
+### Row Buffer and DOM Optimization
 
 ```typescript
 gridOptions: GridOptions = {
@@ -784,9 +810,9 @@ gridOptions: GridOptions = {
 };
 ```
 
-## ECharts performance
+## ECharts Performance
 
-### Large dataset rendering
+### Large Dataset Rendering
 
 ```typescript
 chartOption: EChartsOption = {
@@ -810,7 +836,7 @@ chartOption: EChartsOption = {
 };
 ```
 
-### Lazy chart initialization
+### Lazy Chart Initialization
 
 ```html
 @defer (on viewport) {
@@ -827,9 +853,9 @@ chartOption: EChartsOption = {
 }
 ```
 
-## Network optimization
+## Network Optimization
 
-### HTTP caching with interceptors
+### HTTP Caching with Interceptors
 
 ```typescript
 export const cachingInterceptor: HttpInterceptorFn = (req, next) => {
@@ -855,7 +881,7 @@ export const cachingInterceptor: HttpInterceptorFn = (req, next) => {
 };
 ```
 
-### Request deduplication
+### Request Deduplication
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -882,7 +908,7 @@ export class DeduplicatedHttpService {
 }
 ```
 
-### Debounced search
+### Debounced Search
 
 ```typescript
 searchControl = new FormControl('');
@@ -896,9 +922,9 @@ results$ = this.searchControl.valueChanges.pipe(
 );
 ```
 
-## Runtime performance checklist
+## Runtime Performance Checklist
 
-### Component level
+### Component Level
 - [ ] OnPush change detection on all components
 - [ ] `track` expression in all `@for` loops using unique IDs
 - [ ] No function calls in templates (use pipes or computed values)
@@ -906,29 +932,30 @@ results$ = this.searchControl.valueChanges.pipe(
 - [ ] Virtual scrolling for lists > 100 items
 - [ ] Unsubscribe from all observables (takeUntil or async pipe)
 
-### State management level
+### State Management Level
 - [ ] Memoized selectors for derived data
 - [ ] View model selectors to reduce subscriptions
 - [ ] distinctUntilChanged where appropriate
 - [ ] No redundant store dispatches
 - [ ] Immutable state updates (spread operator)
 
-### Network level
+### Network Level
 - [ ] Server-side pagination for large datasets
 - [ ] Request deduplication
 - [ ] Debounced user input (search, filters)
 - [ ] HTTP caching for static data
 
-### Build level
+### Build Level
 - [ ] Lazy loaded feature modules
 - [ ] Tree-shakeable services (providedIn: 'root')
 - [ ] Specific Material module imports (not barrel imports)
 - [ ] Production build with optimization enabled
 - [ ] Analyze bundle size regularly
 
-### Grid / chart level
-- [ ] Server-side row model for ag-Grid (>1000 rows)
-- [ ] Limited cache blocks in ag-Grid
+### Grid / Chart Level
+- [ ] Server-side row model for ag-grid (>1000 rows)
+- [ ] Limited cache blocks in ag-grid
 - [ ] Large mode for ECharts scatter plots (>5000 points)
 - [ ] Sampling for ECharts line charts with dense data
 - [ ] Lazy chart initialization with @defer
+<!-- base:end -->

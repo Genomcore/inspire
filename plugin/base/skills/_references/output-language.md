@@ -51,6 +51,11 @@ A table's **column headers** are prose: translate them (`| Campo | Tipo | Notas 
 The validators read a table's columns by position, so its columns keep the order
 the template gives them.
 
+One table is read by name: the Cases table of a feature's file of test cases
+(`{feature}.cases.md`). Keep its heading `## Cases` and its headers `AC`, `Case` and
+`Level` verbatim, and translate the rest (`| AC | Case | Datos | Esperado | Level |`).
+A label goes after the name: `## Cases: Casos`.
+
 Translate the **prose** — titles, descriptions, rationale, section bodies, review
 findings addressed to the operator. Never the keys.
 

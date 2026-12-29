@@ -551,6 +551,25 @@ hasnt "links: any other image is not"                     "diagram" "$shapes"
 has   "links: a CRLF frontmatter is read as frontmatter"  "^2${T}md${T}gone-fm.md${T}x${T}\$" "$shapes"
 hasnt "links: and the fence after it is code"             "fenced" "$shapes"
 
+# ─────────────────────────────────────────────────────────────────────────────
+# action-reachable — what its fixtures cannot assert: the target, which post-commit.sh
+# filters on, and the exit code when an artifact cannot be read
+# ─────────────────────────────────────────────────────────────────────────────
+
+R="$ROOT/reachable/01_spec"; mkdir -p "$R"
+printf -- '---\nid: shop::order::alone\nlifecycle: draft\n---\n' > "$R/order.alone.action.md"
+printf -- '---\nid: shop::order::listed\n---\n' > "$R/order.listed.action.md"
+printf -- '---\nid: orders\n---\n\n## Actions\n\n- [listed](/reachable/01_spec/order.listed.action.md)\n' > "$R/orders.api.bundle.md"
+reach(){ (cd "$ROOT" && SDD_KB_ROOT=reachable SDD_SPEC_ROOT=reachable/01_spec SDD_REPO_ROOT="$ROOT" "$HERE/../action-reachable.sh" 2>&1); }
+eq    "action-reachable: the target is the action's file, and a link from the repository root calls" \
+      "$(reach | jq -r .target)" "reachable/01_spec/order.alone.action.md"
+if [ "$(id -u)" = 0 ]; then echo "SKIP action-reachable: root reads every file"
+else
+  printf -- '---\nid: platform\n---\n' > "$R/platform.api.bundle.md"; chmod 000 "$R/platform.api.bundle.md"
+  eq    "action-reachable: an unreadable caller stops the rule with exit 2" \
+        "$(reach >/dev/null; echo $?)" "2"
+fi
+
 echo ""
 echo "Passed: $pass · Failed: $fail"
 [ "$fail" -eq 0 ]

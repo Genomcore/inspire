@@ -9,6 +9,98 @@ that order, and a release omits any heading it has nothing under. Versions are
 the runtime identity in `plugin/.claude-plugin/plugin.json`, which
 `/inspire:init` freezes into a project's `.inspire.lock`.
 
+## 0.33.0 — 2026-12-22
+
+Upgrade with `/inspire:update`. The framework stack skills carry more coding rules, so new
+code in a NestJS, React, Angular, iOS or Android package is written and reviewed against
+them; code already built is not rebuilt for it. A project that edited one of those skills
+is asked about each file both sides changed, as for any shipped file. The review now
+reports a layout header line that nothing reads: rewrite it as prose, move it into a
+section, or delete it. A misspelt label such as `**Component:**`, where the layout lacks
+`**Components:**`, is an error, and the pre-PR hook blocks `gh pr create` until the label
+is fixed. The review also warns about each action that nothing calls; the warning blocks
+nothing. A feature can now have a file of test cases beside it. Nothing changes for a project
+that writes none, except one `info` line in the review that counts the features without
+cases; it blocks nothing.
+
+### Added
+
+- **The React, iOS and Android skills gain the coding rules they lacked.**
+  `inspire-code-react` had one reference, on tests. It now covers layering, props
+  contracts, component organisation, client state, effects, rendering and UI states,
+  accessibility and security, with worked examples. `inspire-code-ios` and
+  `inspire-code-android` gain a testing reference.
+- **`inspire-code-nestjs` gains rules on production code**: comments, one object parameter
+  per method, environment variables, naming, an English API surface, and an e2e spec for
+  every message consumer and scheduled job, not only for controllers. Its testing reference
+  adds the matchers a spec never uses and asks each spec to account for every injected
+  collaborator.
+- **The review reports a layout header line that nothing reads.** A layout takes four
+  header lines, `**Purpose:**`, `**State:**`, `**Pattern:**` and `**Components:**`, between
+  its title and its first section. Any other `**Label:**` line there declared nothing and
+  passed the review, so an author who copied a line from a pattern or a screen learnt it
+  had no effect only when an INSPIRE Factory run failed. `sections-present.sh` now reports
+  it by its label, with the four lines a layout takes: a warning, or an error when the
+  label is within two edits of one of them that the header does not carry, a misspelling
+  whose line is missing. A word near one the header has, such as `**Date:**` beside
+  `**State:**`, is only a warning. The error blocks the pre-PR hook, and its text holds no
+  line number, so INSPIRE Factory, which compares review errors by text, does not take it
+  for a new one when a line is added above.
+  The four lines are listed once, in `.inspire/bin/header-lines.tsv`, so a line added to
+  the format is accepted with no change to the rule. Lines inside sections, such as the
+  variant bullets of LAY5, are not header lines.
+- **The review warns about an action that nothing calls.** `action-reachable.sh` reports an
+  action that no bundle lists, by itself or through its whole module, that no screen,
+  shell, store, process or `**Guard owner:**` line uses, and that no reachable action
+  names in `requires:`. A private action that something calls is not reported, and an
+  action only mentioned, in a `Notes` cell or a paragraph, is not called. It is a
+  warning at every lifecycle, since an action is often written before the screen that
+  calls it. If something runs the action, declare it: list a command in a `cli` bundle, and
+  give queued, scheduled or start-up work a process that requires it. Delete the action
+  only if nothing runs it. A superseded action is not reported,
+  and a superseded artifact does not count as a caller.
+- **A feature can have a file of test cases.** `{use-case}.cases.md` sits beside
+  `{use-case}.feature.md` and fixes the data each acceptance criterion is checked with: the
+  actors, the data each case starts from, and one table of cases with the columns `AC`,
+  `Case`, `Data`, `Expected` and `Level`. Without it, each agent that checks a criterion
+  chooses its own data. The file is `draft` until a person reviews it, then `reviewed`. It is
+  opt-in per feature. The format, a template and an example are in `inspire-feature`
+  (INSPIRE-69).
+- **The review checks a cases file against its feature.** `cases-match-criteria.sh` runs
+  inside `review.sh`. It reports a criterion with no case, a case that names a criterion the
+  feature does not have, a level outside `api` and `browser`, a case id used twice, and a
+  cases file beside no feature. A reviewed file keeps `ac_sha256`, the hash of the criteria
+  at the review, which `cases-match-criteria.sh --hash` prints. The hash covers the whole
+  `Acceptance criteria` section, so when anything in it changes the review reports the cases
+  as out of date until a person reviews them again. Ticking a criterion's checkbox, wrapping
+  a line again or adding an HTML comment on lines of its own does not change the hash, and
+  the hash is the same in every locale. A row or a criterion inside such a comment does not
+  count. The findings are warnings on a `draft` and errors on a `reviewed` file, so
+  only reviewed cases block a pull request. Two `info` lines name the features without cases
+  and the files still in draft; a run on one feature file without cases says nothing. In
+  every output language the heading `## Cases` and the headers `AC`, `Case` and `Level` stay
+  as the template has them.
+- **`/inspire-feature cases {feature-id}` drafts the cases of a feature.** It reads the
+  feature and the spec files that realize it, never the code or the tests, and writes a
+  draft with at least one case per criterion and the questions the spec leaves open. It
+  never marks the file `reviewed`: a person reads the cases first, and above all checks that
+  the data of each case are possible. `review`, `update` and `delete` follow the cases file:
+  it is renamed and deleted with its feature.
+
+### Changed
+
+- **The NestJS rule on deferred work shows a neutral example.** `TODO` and `FIXME` comments
+  still name an owner and a ticket or a trigger; the rule is now INSPIRE's own text.
+- **The five framework skills keep imported rules apart from INSPIRE's own.** An imported
+  section sits between `base:start` and `base:end` comments in `references/`, and the
+  skill's `base:` field names the version it came from. INSPIRE's text and `SKILL.md` win
+  where they differ from it. No rule of a `SKILL.md` changes: its `## Bindings`, review and
+  forbidden-pattern sections, which INSPIRE Factory reads, are the same, and only the code
+  examples of the iOS and Android ones move to `references/`. A project may still edit its copy anywhere.
+  `_references/stack-skills.md` § Imported rules describes the format.
+- **The references are longer**: about 10,000 tokens more in NestJS and in Angular, and
+  6,000 in React, read on demand by topic.
+
 ## 0.32.0 — 2026-12-15
 
 Upgrade with `/inspire:update`. A layout can now name the components it draws on a

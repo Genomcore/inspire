@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "findings": [
+    {
+      "rule": "sections-present",
+      "severity": "warning",
+      "message_substring": "layout header line Date: is not one the layout format defines, and nothing reads it"
+    }
+  ],
+  "forbidden": ["misspelt"]
+}

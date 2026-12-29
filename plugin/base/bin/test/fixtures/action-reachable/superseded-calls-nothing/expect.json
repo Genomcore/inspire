@@ -1,0 +1,35 @@
+{
+  "exit": 0,
+  "findings": [
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::helper ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::shown ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::nightly ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::retired_bundle ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::retired_store ",
+      "severity": "warning"
+    }
+  ],
+  "finding_count": 5,
+  "forbidden": [
+    "nothing calls shop::order::old ",
+    "nothing calls shop::order::gone "
+  ]
+}

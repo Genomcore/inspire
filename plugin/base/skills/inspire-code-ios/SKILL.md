@@ -2,6 +2,7 @@
 name: inspire-code-ios
 description: "iOS stack conventions: layering, tests, forbidden patterns, quality gates, build commands and seed conventions. Use when writing or testing code in a iOS package."
 stack: ios
+base: inspire-skills@5a26688
 layer: frontend
 ---
 
@@ -17,20 +18,8 @@ not the answer.
 - `#expect` for assertions, `#require` for unwrapping optionals — a failed
   `#require` ends the test instead of cascading nil crashes.
 - Arrange-Act-Assert structure; test behavior, never implementation.
-- Parameterized cases via `@Test(arguments:)` instead of copy-pasted bodies:
-
-  ```swift
-  @Test("Item count formats correctly", arguments: [
-      (0, "No items"),
-      (1, "1 item"),
-      (5, "5 items")
-  ])
-  func testPluralization(count: Int, expected: String) {
-      let result = formatItemCount(count)
-      #expect(result == expected)
-  }
-  ```
-
+- Parameterized cases via `@Test(arguments:)` instead of copy-pasted bodies. Worked
+  examples and the finer test rules: [`references/testing.md`](references/testing.md).
 - Edge cases are part of the derived list: empty strings, nil, boundaries, and —
   specific to this stack — different locales.
 - Keep tests fast (< 1 second each); slowness here is a design smell, not a fixture

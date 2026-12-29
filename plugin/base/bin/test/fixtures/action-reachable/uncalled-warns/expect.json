@@ -1,0 +1,44 @@
+{
+  "exit": 0,
+  "findings": [
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::alone ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::sketch ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::ping ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::pong ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::top ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "nothing calls shop::order::below ",
+      "severity": "warning"
+    },
+    {
+      "rule": "action-reachable",
+      "message_substring": "list a command in a `cli` bundle, or give queued, scheduled or start-up work a process",
+      "severity": "warning"
+    }
+  ],
+  "finding_count": 6,
+  "forbidden": [
+    "shop::order::used"
+  ]
+}

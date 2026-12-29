@@ -68,8 +68,10 @@ keys-present.sh \
 constraints-mechanics.sh \
 spec-identity.sh \
 face-exposure.sh \
+action-reachable.sh \
 process-shape.sh \
 store-coherence.sh \
+cases-match-criteria.sh \
 stack-prose.sh \
 prose-style.sh"
 read -r -a RULES <<< "${SDD_REVIEW_RULES:-$DEFAULT_RULES}"

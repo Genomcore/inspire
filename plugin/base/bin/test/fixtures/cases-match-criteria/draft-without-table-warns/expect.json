@@ -1,0 +1,1 @@
+{"exit": 0, "finding_count": 2, "findings": [{"rule": "cases-match-criteria", "message_substring": "has no table with the columns `AC`, `Case` and `Level`", "severity": "warning"}, {"rule": "cases-match-criteria", "message_substring": "test cases still a draft: 1 (`SHR-05`)", "severity": "info"}], "forbidden": ["\"severity\":\"error\""]}

@@ -7,9 +7,19 @@ an `app-` BEM class prefix — the project declares its own selector and class
 prefixes; substitute them throughout. Angular Material and ag-Grid sections
 apply only when the project uses those libraries.
 
-## Component declaration
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
-### Standalone component (preferred for new components)
+<!-- base:start angular/angular-components/SKILL.md sha256:4d35381869ab8987637499eac20640188e7cbb61d9984ef1314e7e8b993641ce -->
+# Angular Components
+
+Build components in Angular following project conventions and modern patterns.
+
+## Component Declaration
+
+### Standalone Component (Preferred for New Components)
 
 ```typescript
 import { Component, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
@@ -36,10 +46,7 @@ export class FeatureCardComponent {
 }
 ```
 
-### Module-based component (existing pattern)
-
-In a codebase that still carries NgModules, follow the existing pattern rather
-than mixing styles within a feature:
+### Module-Based Component (Existing Pattern)
 
 ```typescript
 @Component({
@@ -54,7 +61,7 @@ export class FeatureListComponent implements OnInit, OnDestroy {
 }
 ```
 
-Register in the module:
+Register in module:
 
 ```typescript
 const COMPONENTS = [
@@ -74,9 +81,9 @@ const COMPONENTS = [
 export class FeatureModule {}
 ```
 
-## Smart vs dumb component pattern
+## Smart vs Dumb Component Pattern
 
-### Smart component (container)
+### Smart Component (Container)
 
 Handles state management, API calls, and business logic:
 
@@ -132,7 +139,7 @@ export class DocumentListComponent implements OnInit, OnDestroy {
 }
 ```
 
-### Dumb component (presentational)
+### Dumb Component (Presentational)
 
 Receives data via inputs, emits events via outputs. No store interaction:
 
@@ -162,7 +169,7 @@ export class DocumentCardComponent {
 }
 ```
 
-## OnPush change detection
+## OnPush Change Detection
 
 Always use `ChangeDetectionStrategy.OnPush` and trigger updates manually:
 
@@ -196,9 +203,9 @@ export class MyComponent {
 - `@Input` changes (Angular detects reference changes)
 - Event handlers triggered by template events (click, input, etc.)
 
-## Template syntax
+## Template Syntax
 
-### New control flow (use for new code)
+### New Control Flow (Use for New Code)
 
 ```html
 <!-- @if / @else -->
@@ -237,7 +244,7 @@ export class MyComponent {
 }
 ```
 
-### Async pipe pattern
+### Async Pipe Pattern
 
 ```html
 <!-- Observable binding -->
@@ -257,9 +264,7 @@ export class MyComponent {
 }
 ```
 
-## Material Design patterns
-
-Applies when the project uses Angular Material; skip otherwise.
+## Material Design Patterns
 
 ### Table
 
@@ -287,10 +292,10 @@ Applies when the project uses Angular Material; skip otherwise.
 </table>
 ```
 
-### Form fields with select
+### Form Fields with Select
 
 ```html
-<mat-form-field>
+<mat-form-field appSelectStyle>
   <mat-select
     multiple
     [matTooltip]="'filter.quality' | translate"
@@ -325,7 +330,7 @@ dialogRef.afterClosed().subscribe((confirmed) => {
 });
 ```
 
-### Buttons and icons
+### Buttons and Icons
 
 ```html
 <!-- Icon button -->
@@ -342,9 +347,9 @@ dialogRef.afterClosed().subscribe((confirmed) => {
 <mat-icon [ngStyle]="{ color: contextColor }">circle</mat-icon>
 ```
 
-## Input/output patterns
+## Input/Output Patterns
 
-### Traditional decorators
+### Traditional Decorators
 
 ```typescript
 @Input() items: Item[] = [];
@@ -355,7 +360,7 @@ dialogRef.afterClosed().subscribe((confirmed) => {
 @Output() delete = new EventEmitter<string>();
 ```
 
-### Observable inputs
+### Observable Inputs
 
 ```typescript
 // Input as Observable (for header-style components)
@@ -378,9 +383,6 @@ ngOnChanges(changes: SimpleChanges): void {
 
 ## Translation (i18n)
 
-Applies when the project uses @ngx-translate (or an equivalent runtime i18n
-layer). User-facing strings never appear hardcoded in templates.
-
 ```html
 <!-- Pipe in template -->
 {{ 'document.title' | translate }}
@@ -394,7 +396,7 @@ layer). User-facing strings never appear hardcoded in templates.
 [placeholder]="'search.placeholder' | translate"
 ```
 
-## Lifecycle management
+## Lifecycle Management
 
 ```typescript
 export class MyComponent implements OnInit, OnDestroy {
@@ -422,15 +424,29 @@ export class MyComponent implements OnInit, OnDestroy {
 }
 ```
 
-## Naming conventions
+## Naming Conventions
 
-- **Selector prefix:** the project's declared prefix (e.g. `app-document-list`)
+- **Selector prefix:** `app-` (e.g., `app-document-list`)
 - **File naming:** `feature-name.component.ts/html/scss/spec.ts`
 - **Class naming:** `FeatureNameComponent`
-- **BEM SCSS:** `.app-feature-name__section__element` — with the project's own
-  class prefix
+- **BEM SCSS:** `.app-feature-name__section__element`
 
-## Base class inheritance
+For advanced patterns including base classes, grid components, and complex layouts, see the patterns further down this file.
+<!-- base:end -->
+
+<!-- base:start angular/angular-components/references/component-patterns.md sha256:2ed39ec079f223a42a7407de404ed6e8c34266f7f9a7c561771375c65f08e836 -->
+# Angular Component Advanced Patterns
+
+## Table of Contents
+- [Base Class Inheritance](#base-class-inheritance)
+- [ag-Grid Components](#ag-grid-components)
+- [Dynamic Component Loading](#dynamic-component-loading)
+- [Complex Layouts](#complex-layouts)
+- [Material Theming Overrides](#material-theming-overrides)
+- [Component Communication](#component-communication)
+- [Testing Components](#testing-components)
+
+## Base Class Inheritance
 
 Use abstract base classes to share common behavior across similar components:
 
@@ -483,11 +499,9 @@ export class OrderGridComponent extends AbstractServerSideGridComponent {
 }
 ```
 
-## ag-Grid components
+## ag-Grid Components
 
-Applies when the project uses ag-Grid; skip otherwise.
-
-### Custom cell renderer
+### Custom Cell Renderer
 
 ```typescript
 @Component({
@@ -514,7 +528,7 @@ export class StatusCellRendererComponent implements ICellRendererAngularComp {
 }
 ```
 
-### Grid configuration
+### Grid Configuration
 
 ```typescript
 @Component({...})
@@ -559,7 +573,7 @@ export class DataGridComponent {
 }
 ```
 
-## Dynamic component loading
+## Dynamic Component Loading
 
 ### Using ViewContainerRef
 
@@ -612,9 +626,9 @@ getTemplate(): TemplateRef<any> {
 }
 ```
 
-## Complex layouts
+## Complex Layouts
 
-### Tab-based layout
+### Tab-Based Layout
 
 ```html
 <mat-tab-group (selectedTabChange)="onTabChange($event)">
@@ -631,7 +645,7 @@ getTemplate(): TemplateRef<any> {
 </mat-tab-group>
 ```
 
-### Header with actions
+### Header with Actions
 
 ```html
 <div class="app-page-header">
@@ -657,21 +671,19 @@ getTemplate(): TemplateRef<any> {
 </div>
 ```
 
-## SCSS patterns
+## SCSS Patterns
 
-Design tokens come from the project's shared style layer (see [styles.md](styles.md)).
-
-### Design token imports
+### Design System Imports
 
 ```scss
-@use 'src/assets/styles/typography';
-@use 'src/assets/styles/spacing';
-@use 'src/assets/styles/colors';
+@use '<design-system>/styles/typography';
+@use '<design-system>/styles/spacing';
+@use '<design-system>/styles/colors';
 @use 'src/assets/styles/globals';
 @use 'src/assets/styles/mixins';
 ```
 
-### Host selector with BEM
+### Host Selector with BEM
 
 ```scss
 :host {
@@ -711,7 +723,7 @@ Design tokens come from the project's shared style layer (see [styles.md](styles
 }
 ```
 
-### Material overrides
+### Material Overrides
 
 ```scss
 // Override Material component styles (use sparingly)
@@ -731,7 +743,7 @@ Design tokens come from the project's shared style layer (see [styles.md](styles
 }
 ```
 
-### Responsive patterns
+### Responsive Patterns
 
 ```scss
 :host {
@@ -747,30 +759,31 @@ Design tokens come from the project's shared style layer (see [styles.md](styles
 }
 ```
 
-### Status colors
+## Material Theming Overrides
 
 ```scss
+// Status colors
 .status {
   &--active {
-    color: colors.$color-success;
-    background-color: rgba(colors.$color-success, 0.1);
+    color: colors.$color_green;
+    background-color: rgba(colors.$color_green, 0.1);
   }
 
   &--inactive {
-    color: colors.$color-neutral;
-    background-color: rgba(colors.$color-neutral, 0.1);
+    color: colors.$color_mediumGrey;
+    background-color: rgba(colors.$color_mediumGrey, 0.1);
   }
 
   &--error {
-    color: colors.$color-error;
-    background-color: rgba(colors.$color-error, 0.1);
+    color: colors.$color_red;
+    background-color: rgba(colors.$color_red, 0.1);
   }
 }
 ```
 
-## Component communication
+## Component Communication
 
-### Parent to child (input binding)
+### Parent to Child (Input Binding)
 
 ```html
 <app-child
@@ -780,7 +793,7 @@ Design tokens come from the project's shared style layer (see [styles.md](styles
 />
 ```
 
-### Child to parent (event emission)
+### Child to Parent (Event Emission)
 
 ```html
 <!-- In child template -->
@@ -790,7 +803,7 @@ Design tokens come from the project's shared style layer (see [styles.md](styles
 <app-child (action)="handleChildAction($event)" />
 ```
 
-### Sibling communication via service
+### Sibling Communication via Service
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -808,7 +821,7 @@ export class SelectionService {
 }
 ```
 
-### ViewChild for direct access
+### ViewChild for Direct Access
 
 ```typescript
 @ViewChild(ChildComponent) child!: ChildComponent;
@@ -820,9 +833,9 @@ onParentAction(): void {
 }
 ```
 
-## Testing components
+## Testing Components
 
-### Smart component test
+### Smart Component Test
 
 ```typescript
 describe('DocumentListComponent', () => {
@@ -870,7 +883,7 @@ describe('DocumentListComponent', () => {
 });
 ```
 
-### Dumb component test
+### Dumb Component Test
 
 ```typescript
 describe('DocumentCardComponent', () => {
@@ -900,3 +913,12 @@ describe('DocumentCardComponent', () => {
   });
 });
 ```
+<!-- base:end -->
+
+**In INSPIRE:** in a codebase that still carries NgModules, follow the existing pattern
+rather than mixing styles within a feature. The Angular Material sections apply only when
+the project uses Angular Material, the ag-Grid sections only when it uses ag-Grid, and the
+translation sections only when it uses @ngx-translate or an equivalent runtime i18n layer;
+user-facing strings never appear hardcoded in templates either way. The selector and BEM
+class prefix is the project's declared one, shown here as `app-`. Design tokens come from
+the project's shared style layer (see [styles.md](styles.md)).

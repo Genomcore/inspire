@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "findings": [],
+  "finding_count": 0,
+  "forbidden": [
+    "action-reachable"
+  ]
+}

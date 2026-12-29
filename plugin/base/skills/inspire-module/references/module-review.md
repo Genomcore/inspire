@@ -87,6 +87,8 @@ findings. The rule set covers:
 - `stable-blockers` — stable actions don't require non-stable targets
 - `touched-entity-lifecycle` — accepted and stable actions touch only entities ≥ accepted
 - `entity-coherence` — per-field type-conflict, unsourced, and orphan-write findings
+- `action-reachable` — actions nothing calls
+- `cases-match-criteria` — a feature's file of test cases against its acceptance criteria
 
 Render findings via the shared format at
 [`.claude/skills/_references/findings-format.md`](../../_references/findings-format.md).

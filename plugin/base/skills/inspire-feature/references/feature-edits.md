@@ -77,8 +77,14 @@ dependencies, promoting priority, changing state
 3. On approval, apply it.
 4. If renamed: rename the file to `{new-id}.feature.md` in the same `_features/`,
    then search `inspire_kb/` (and any project code, `@covers` citations included)
-   for references to the old ID and offer fixes.
+   for references to the old ID and offer fixes. A cases file beside it is renamed
+   to `{new-id}.cases.md` and its `feature:` set to the new id.
 5. Run [`review {feature-id}`](feature-review.md) to verify no drift.
+6. If the `## Acceptance criteria` changed and the feature has a cases file, tell the
+   operator which cases name the changed criteria. A `reviewed` file is now out of
+   date and `cases-match-criteria.sh` reports it as an error until a person reviews
+   the cases again ([`feature-cases.md`](feature-cases.md) § When the criteria
+   change). Never set a new hash to silence the finding.
 
 **State advances usually arrive from the coding stage.** It offers
 the ladder's two moves at its cycle's edges — 🟡 → 🔵 when implementation starts,
@@ -98,7 +104,8 @@ Remove a feature and clean up all references.
 
 1. **Confirm** with the user: list every file touching this feature.
 2. Delete the use-case file
-   (`inspire_kb/01_spec/_modules/{module}/_features/{feature-id}.feature.md`).
+   (`inspire_kb/01_spec/_modules/{module}/_features/{feature-id}.feature.md`), and
+   `{feature-id}.cases.md` beside it when it exists.
 3. **screen spec:** in every face, remove the feature ID from any screen's
    `**Features:**` line (every `*.screen.md` under `inspire_kb/01_spec/`); if a
    screen's only feature was this one, flag it for removal (that's

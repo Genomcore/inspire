@@ -6,9 +6,21 @@ are Angular's reactive primitive — synchronous, fine-grained reactivity.
 Detect the Angular version in use from `@angular/core` in `package.json`
 before recommending version-gated APIs.
 
-## Core signal APIs
+The sections between `base:start` and `base:end` markers are imported coding rules
+([stack-skills.md](../../_references/stack-skills.md) § Imported rules). The text outside
+them, and [`SKILL.md`](../SKILL.md), are INSPIRE's own: where either differs from an
+imported section, INSPIRE's text wins.
 
-### signal() — writable state
+<!-- base:start angular/angular-signals/SKILL.md sha256:ae443a6229178aa293b5389be5311f749e2adcbec253c014bb80e87e109ab3b0 -->
+# Angular Signals
+
+Signals are Angular's reactive primitive for state management. They provide synchronous, fine-grained reactivity.
+
+> **Version awareness:** Detect the Angular version in use from `@angular/core` in `package.json` before recommending version-gated APIs.
+
+## Core Signal APIs
+
+### signal() - Writable State
 
 ```typescript
 import { signal } from '@angular/core';
@@ -30,7 +42,7 @@ const user = signal<User | null>(null);
 user.set({ id: 1, name: 'Alice' });
 ```
 
-### computed() — derived state
+### computed() - Derived State
 
 ```typescript
 import { signal, computed } from '@angular/core';
@@ -51,20 +63,19 @@ const filter = signal('');
 
 const filteredItems = computed(() => {
   const query = filter().toLowerCase();
-  return items().filter(item =>
+  return items().filter(item => 
     item.name.toLowerCase().includes(query)
   );
 });
 
-const totalPrice = computed(() =>
+const totalPrice = computed(() => 
   filteredItems().reduce((sum, item) => sum + item.price, 0)
 );
 ```
 
-### linkedSignal() — dependent state with reset
+### linkedSignal() - Dependent State with Reset
 
-`linkedSignal` was introduced in Angular 19 (developer preview) and is stable
-since Angular 20.
+> **Note:** `linkedSignal` was introduced in Angular 19 (developer preview) and is **stable since Angular 20**.
 
 ```typescript
 import { signal, linkedSignal } from '@angular/core';
@@ -96,7 +107,7 @@ const selectedItem = linkedSignal<Item[], Item | null>({
 });
 ```
 
-### effect() — side effects
+### effect() - Side Effects
 
 ```typescript
 import { signal, effect, inject, DestroyRef } from '@angular/core';
@@ -104,19 +115,19 @@ import { signal, effect, inject, DestroyRef } from '@angular/core';
 @Component({...})
 export class Search {
   query = signal('');
-
+  
   constructor() {
     // Effect runs when query changes
     effect(() => {
       console.log('Search query:', this.query());
     });
-
+    
     // Effect with cleanup
     effect((onCleanup) => {
       const timer = setInterval(() => {
         console.log('Current query:', this.query());
       }, 1000);
-
+      
       onCleanup(() => clearInterval(timer));
     });
   }
@@ -127,7 +138,7 @@ export class Search {
 - Run in injection context (constructor or with `runInInjectionContext`)
 - Automatically cleaned up when component destroys
 
-## Component state pattern
+## Component State Pattern
 
 ```typescript
 @Component({
@@ -135,7 +146,7 @@ export class Search {
   template: `
     <input [value]="newTodo()" (input)="newTodo.set($any($event.target).value)" />
     <button (click)="addTodo()" [disabled]="!canAdd()">Add</button>
-
+    
     <ul>
       @for (todo of filteredTodos(); track todo.id) {
         <li [class.done]="todo.done">
@@ -144,7 +155,7 @@ export class Search {
         </li>
       }
     </ul>
-
+    
     <p>{{ remaining() }} remaining</p>
   `,
 })
@@ -153,10 +164,10 @@ export class TodoList {
   todos = signal<Todo[]>([]);
   newTodo = signal('');
   filter = signal<'all' | 'active' | 'done'>('all');
-
+  
   // Derived state
   canAdd = computed(() => this.newTodo().trim().length > 0);
-
+  
   filteredTodos = computed(() => {
     const todos = this.todos();
     switch (this.filter()) {
@@ -165,11 +176,11 @@ export class TodoList {
       default: return todos;
     }
   });
-
-  remaining = computed(() =>
+  
+  remaining = computed(() => 
     this.todos().filter(t => !t.done).length
   );
-
+  
   // Actions
   addTodo() {
     const text = this.newTodo().trim();
@@ -181,7 +192,7 @@ export class TodoList {
       this.newTodo.set('');
     }
   }
-
+  
   toggleTodo(id: string) {
     this.todos.update(todos =>
       todos.map(t => t.id === id ? { ...t, done: !t.done } : t)
@@ -190,9 +201,9 @@ export class TodoList {
 }
 ```
 
-## RxJS interop
+## RxJS Interop
 
-### toSignal() — Observable to Signal
+### toSignal() - Observable to Signal
 
 ```typescript
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -201,20 +212,20 @@ import { interval } from 'rxjs';
 @Component({...})
 export class Timer {
   private http = inject(HttpClient);
-
+  
   // From observable - requires initial value or allowUndefined
   counter = toSignal(interval(1000), { initialValue: 0 });
-
+  
   // From HTTP - undefined until loaded
   users = toSignal(this.http.get<User[]>('/api/users'));
-
+  
   // With requireSync for synchronous observables (BehaviorSubject)
   private user$ = new BehaviorSubject<User | null>(null);
   currentUser = toSignal(this.user$, { requireSync: true });
 }
 ```
 
-### toObservable() — Signal to Observable
+### toObservable() - Signal to Observable
 
 ```typescript
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -223,9 +234,9 @@ import { switchMap, debounceTime } from 'rxjs';
 @Component({...})
 export class Search {
   query = signal('');
-
+  
   private http = inject(HttpClient);
-
+  
   // Convert signal to observable for RxJS operators
   results = toSignal(
     toObservable(this.query).pipe(
@@ -237,7 +248,7 @@ export class Search {
 }
 ```
 
-## Signal equality
+## Signal Equality
 
 ```typescript
 // Custom equality function
@@ -251,7 +262,7 @@ user.set({ id: 1, name: 'Alice Updated' }); // No update
 user.set({ id: 2, name: 'Bob' }); // Triggers update
 ```
 
-## Untracked reads
+## Untracked Reads
 
 ```typescript
 import { untracked } from '@angular/core';
@@ -267,7 +278,7 @@ const result = computed(() => {
 });
 ```
 
-## Service state pattern
+## Service State Pattern
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -275,14 +286,14 @@ export class Auth {
   // Private writable state
   private _user = signal<User | null>(null);
   private _loading = signal(false);
-
+  
   // Public read-only signals
   readonly user = this._user.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly isAuthenticated = computed(() => this._user() !== null);
-
+  
   private http = inject(HttpClient);
-
+  
   async login(credentials: Credentials): Promise<void> {
     this._loading.set(true);
     try {
@@ -294,18 +305,31 @@ export class Auth {
       this._loading.set(false);
     }
   }
-
+  
   logout(): void {
     this._user.set(null);
   }
 }
 ```
 
+For advanced patterns including resource(), see the patterns further down this file.
+<!-- base:end -->
+
+<!-- base:start angular/angular-signals/references/signal-patterns.md sha256:9f2f91a00ebf64825ef37cc79663add2ce560ea81b3acf16599fea6831c2c48e -->
+# Angular Signal Patterns
+
+## Table of Contents
+- [Resource API](#resource-api)
+- [Signal Store Pattern](#signal-store-pattern)
+- [Form State with Signals](#form-state-with-signals)
+- [Async Operations](#async-operations)
+- [Testing Signals](#testing-signals)
+
 ## Resource API
 
-`resource()` was introduced in Angular 19 (developer preview) and is stable
-since Angular 22. In v19–v21 the API may differ — verify for the Angular
-version in use. See [http.md](http.md) for `httpResource()`.
+> **Note:** `resource()` was introduced in Angular 19 (developer preview) and is **stable since Angular 22**. In v19–v21 the API may differ — verify for the Angular version in use.
+
+The `resource()` API handles async data fetching with signals:
 
 ```typescript
 import { resource, signal, computed } from '@angular/core';
@@ -313,7 +337,7 @@ import { resource, signal, computed } from '@angular/core';
 @Component({...})
 export class UserProfile {
   userId = signal<string>('');
-
+  
   // Resource fetches data when params change
   userResource = resource({
     params: () => ({ id: this.userId() }),
@@ -324,7 +348,7 @@ export class UserProfile {
       return response.json() as Promise<User>;
     },
   });
-
+  
   // Access resource state
   user = computed(() => this.userResource.value());
   isLoading = computed(() => this.userResource.isLoading());
@@ -332,7 +356,7 @@ export class UserProfile {
 }
 ```
 
-### Resource status
+### Resource Status
 
 ```typescript
 const userResource = resource({...});
@@ -352,7 +376,7 @@ userResource.set(newValue);
 userResource.update(current => ({ ...current, name: 'Updated' }));
 ```
 
-### Resource with default value
+### Resource with Default Value
 
 ```typescript
 const todosResource = resource({
@@ -367,7 +391,7 @@ const todosResource = resource({
 // value() returns Todo[] (never undefined due to defaultValue)
 ```
 
-### Conditional loading
+### Conditional Loading
 
 ```typescript
 const userId = signal<string | null>(null);
@@ -385,7 +409,7 @@ const userResource = resource({
 // Status is 'idle' when params returns undefined
 ```
 
-## Signal store pattern
+## Signal Store Pattern
 
 For complex state, create a dedicated store:
 
@@ -408,55 +432,55 @@ export class ProductSt {
     loading: false,
     error: null,
   });
-
+  
   // Selectors (computed signals)
   readonly products = computed(() => this.state().products);
   readonly selectedId = computed(() => this.state().selectedId);
   readonly filter = computed(() => this.state().filter);
   readonly loading = computed(() => this.state().loading);
   readonly error = computed(() => this.state().error);
-
+  
   readonly filteredProducts = computed(() => {
     const { products, filter } = this.state();
     if (!filter) return products;
-    return products.filter(p =>
+    return products.filter(p => 
       p.name.toLowerCase().includes(filter.toLowerCase())
     );
   });
-
+  
   readonly selectedProduct = computed(() => {
     const { products, selectedId } = this.state();
     return products.find(p => p.id === selectedId) ?? null;
   });
-
+  
   private http = inject(HttpClient);
-
+  
   // Actions
   setFilter(filter: string): void {
     this.state.update(s => ({ ...s, filter }));
   }
-
+  
   selectProduct(id: string | null): void {
     this.state.update(s => ({ ...s, selectedId: id }));
   }
-
+  
   async loadProducts(): Promise<void> {
     this.state.update(s => ({ ...s, loading: true, error: null }));
-
+    
     try {
       const products = await firstValueFrom(
         this.http.get<Product[]>('/api/products')
       );
       this.state.update(s => ({ ...s, products, loading: false }));
     } catch (err) {
-      this.state.update(s => ({
-        ...s,
-        loading: false,
-        error: 'Failed to load products'
+      this.state.update(s => ({ 
+        ...s, 
+        loading: false, 
+        error: 'Failed to load products' 
       }));
     }
   }
-
+  
   async addProduct(product: Omit<Product, 'id'>): Promise<void> {
     const newProduct = await firstValueFrom(
       this.http.post<Product>('/api/products', product)
@@ -469,7 +493,7 @@ export class ProductSt {
 }
 ```
 
-## Form state with signals
+## Form State with Signals
 
 ```typescript
 interface FormState<T> {
@@ -487,31 +511,31 @@ function createFormField<T>(
   const value = signal(initialValue);
   const touched = signal(false);
   const dirty = signal(false);
-
+  
   const errors = computed(() => {
     return validators
       .map(v => v(value()))
       .filter((e): e is string => e !== null);
   });
-
+  
   const valid = computed(() => errors().length === 0);
-
+  
   return {
     value,
     touched: touched.asReadonly(),
     dirty: dirty.asReadonly(),
     errors,
     valid,
-
+    
     setValue(newValue: T) {
       value.set(newValue);
       dirty.set(true);
     },
-
+    
     markTouched() {
       touched.set(true);
     },
-
+    
     reset() {
       value.set(initialValue);
       touched.set(false);
@@ -527,29 +551,29 @@ export class Signup {
     v => !v ? 'Email is required' : null,
     v => !v.includes('@') ? 'Invalid email' : null,
   ]);
-
+  
   password = createFormField('', [
     v => !v ? 'Password is required' : null,
     v => v.length < 8 ? 'Password must be at least 8 characters' : null,
   ]);
-
-  formValid = computed(() =>
+  
+  formValid = computed(() => 
     this.email.valid() && this.password.valid()
   );
 }
 ```
 
-## Async operations
+## Async Operations
 
-### Debounced search
+### Debounced Search
 
 ```typescript
 @Component({...})
 export class Search {
   query = signal('');
-
+  
   private http = inject(HttpClient);
-
+  
   // Debounced search using toObservable
   results = toSignal(
     toObservable(this.query).pipe(
@@ -561,7 +585,7 @@ export class Search {
     ),
     { initialValue: [] }
   );
-
+  
   // Loading state
   private searching = signal(false);
   readonly isSearching = this.searching.asReadonly();
@@ -583,23 +607,23 @@ export class Search {
 }
 ```
 
-### Optimistic updates
+### Optimistic Updates
 
 ```typescript
 @Injectable({ providedIn: 'root' })
 export class Todo {
   private todos = signal<Todo[]>([]);
   readonly items = this.todos.asReadonly();
-
+  
   private http = inject(HttpClient);
-
+  
   async toggleTodo(id: string): Promise<void> {
     // Optimistic update
     const previousTodos = this.todos();
     this.todos.update(todos =>
       todos.map(t => t.id === id ? { ...t, done: !t.done } : t)
     );
-
+    
     try {
       await firstValueFrom(
         this.http.patch(`/api/todos/${id}/toggle`, {})
@@ -612,27 +636,27 @@ export class Todo {
 }
 ```
 
-## Testing signals
+## Testing Signals
 
 ```typescript
 describe('Counter', () => {
   it('should increment count', () => {
     const component = new Counter();
-
+    
     expect(component.count()).toBe(0);
-
+    
     component.increment();
     expect(component.count()).toBe(1);
-
+    
     component.increment();
     expect(component.count()).toBe(2);
   });
-
+  
   it('should compute doubled value', () => {
     const component = new Counter();
-
+    
     expect(component.doubled()).toBe(0);
-
+    
     component.count.set(5);
     expect(component.doubled()).toBe(10);
   });
@@ -654,7 +678,7 @@ describe('ProductSt', () => {
     store = TestBed.inject(ProductSt);
     httpMock = TestBed.inject(HttpTestingController);
   });
-
+  
   it('should filter products', () => {
     // Set initial state
     store['state'].set({
@@ -667,9 +691,9 @@ describe('ProductSt', () => {
       loading: false,
       error: null,
     });
-
+    
     expect(store.filteredProducts().length).toBe(2);
-
+    
     store.setFilter('app');
     expect(store.filteredProducts().length).toBe(1);
     expect(store.filteredProducts()[0].name).toBe('Apple');
@@ -677,7 +701,7 @@ describe('ProductSt', () => {
 });
 ```
 
-## Signal debugging
+## Signal Debugging
 
 ```typescript
 // Debug effect to log signal changes
@@ -698,3 +722,8 @@ effect(() => {
   }
 });
 ```
+<!-- base:end -->
+
+**In INSPIRE:** `resource()` was introduced in Angular 19 as a developer preview and is
+stable since Angular 22; in v19–v21 the API may differ, so verify it for the Angular version
+in use. `httpResource()` is in [http.md](http.md).

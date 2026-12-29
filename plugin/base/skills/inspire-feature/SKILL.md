@@ -1,6 +1,6 @@
 ---
 name: inspire-feature
-description: "Lifecycle of a feature / use case: create / review / update / scan / delete a use-case file in a module and propagate to the screens, specs and ADRs that cite it. Use when adding, auditing, or removing features."
+description: "Lifecycle of a feature / use case: create / review / update / scan / delete a use-case file in a module and propagate to the screens, specs and ADRs that cite it, and draft or review the test cases of a feature. Use when adding, auditing, or removing features, or when writing their test cases."
 ---
 
 # /inspire-feature — Feature-level Operations
@@ -27,6 +27,7 @@ Tools find features by extension, never by directory: every `*.feature.md` under
 - `/inspire-feature delete {feature-id}` — remove + orphan checks across layers
 - `/inspire-feature scan {feature-id}` — SDD layer alignment for one feature (fast)
 - `/inspire-feature scan {module}` — batch SDD layer alignment for all features of a module
+- `/inspire-feature cases {feature-id}` — draft the test cases of one feature, or review them with a person
 
 ## Subcommands in `references/`
 
@@ -39,6 +40,7 @@ below is an index, not the flow.
 | [`review`](references/feature-review.md) | Review one feature across all KB layers, or batch-review every feature of a module in parallel |
 | [`scan`](references/feature-scan.md) | SDD-layer entry point — surface candidate actions and chain into `/inspire-domain` |
 | [`create`](references/feature-edits.md) / [`update`](references/feature-edits.md) / [`delete`](references/feature-edits.md) | New use-case file / modify description, dependencies, priority / remove + orphan checks across layers |
+| [`cases`](references/feature-cases.md) | Draft `{feature-id}.cases.md` from the feature, and review it with a person before it is marked `reviewed` |
 | [acceptance-criteria gate](references/feature-ac-gate.md) | Judgment gate for `## Acceptance criteria` — run inline by `create` and `update`, not a subcommand of its own |
 
 ## Use case template
@@ -65,6 +67,70 @@ write-once and never renumbered (deleting a step leaves a gap, which is the
 contract working), and most use-case entries are legitimately **prose-only** —
 a use case describes what from the user's perspective, and a head that does not
 fit exactly is worse than no head.
+
+## Test cases file
+
+A feature may have a file of test cases beside it,
+`inspire_kb/01_spec/_modules/{module}/_features/{feature-id}.cases.md`. It fixes the
+data each acceptance criterion is checked with, so every agent that checks a
+criterion uses the same data and a person has reviewed them. It is opt-in per
+feature: a feature without it is valid.
+
+Template: [`templates/cases.template.md`](templates/cases.template.md). The file has
+a header and two sections, and may carry a third for questions:
+
+- **Header.** `feature:` is the id of the feature the file sits beside. `status:` is
+  `draft` or `reviewed`. A reviewed file adds `reviewed:`, the date of the review,
+  and `ac_sha256:`, the hash of the acceptance criteria at that review.
+- **`## Actors and data`.** Who takes part, and the data each case starts from.
+- **`## Cases`.** One table with the columns `AC`, `Case`, `Data`, `Expected` and
+  `Level`. A row is one case. `Case` starts with the case id, `C<n>`, which is
+  write-once like an `AC-n`. `Level` is one of the project's levels, `api` and
+  `browser` by default.
+- **`## Questions for the spec`** (optional). What the spec leaves open, until the
+  feature answers it.
+
+An example, for a feature `SHR-05` with three criteria:
+
+```markdown
+---
+feature: SHR-05
+status: reviewed
+reviewed: "2026-12-17"
+ac_sha256: "25267a00c8195d5e9f0d6a63d791233eb0e34d0ef711132924b1d49e167a10b0"
+---
+
+# SHR-05: Test cases
+
+> Feature: [SHR-05](SHR-05.feature.md)
+
+## Actors and data
+
+| Actor | Who |
+|---|---|
+| Owner | Signed-in person, "Ana Pérez". |
+| Loner | Signed-in person with no friend. |
+
+Default data: Owner has three friends, Zoë, Carla and Mateo.
+
+Levels: `api` is a test against the API alone. `browser` is a test in a browser against
+the application running whole.
+
+## Cases
+
+| AC | Case | Data | Expected | Level |
+|----|------|------|----------|-------|
+| AC-1 | C1 — Friends ordered by name | Default data. Owner lists friends. | Carla, Mateo, Zoë, in this order. | api |
+| AC-2 | C2 — Remove opens the confirmation | Default data. Owner chooses Remove on Zoë. | A dialog titled "Remove Zoë?" with Remove and Keep. | browser |
+| AC-3 | C3 — Empty state | Loner opens My friends. | "You have no friends yet." is shown. | browser |
+```
+
+`.inspire/bin/cases-match-criteria.sh` checks the file inside `review.sh`: every
+criterion has a case, every case names a criterion the feature has, each level is
+valid, no case id repeats, and `ac_sha256` is the hash of the criteria of today. Its
+findings are warnings while the file is a `draft` and errors once it is `reviewed`.
+How to draft the cases, what a person reviews and what happens when a criterion
+changes are in [`references/feature-cases.md`](references/feature-cases.md).
 
 ## Rules
 
@@ -116,10 +182,17 @@ fit exactly is worse than no head.
     be made testable means, are
     [`references/feature-ac-gate.md`](references/feature-ac-gate.md)'s.
 11. **Check and stamp every write.** After `create`, `update`, or `delete`
-    writes the use-case file, run `.inspire/bin/review.sh <file>` and fix what
+    writes the use-case file, and after `cases` writes the cases file, run
+    `.inspire/bin/review.sh <file>` and fix what
     it reports on that file: every error, and every warning the operator does
     not choose to keep ([write-checks](../_references/write-checks.md)). Then
     run `.inspire/bin/trust.sh stamp <file> --skill feature`
     ([trust-stamps](../_references/trust-stamps.md#stamping)); rewriting one
     that carries `endorsed:` is disclosed to the operator first
     ([trust-stamps](../_references/trust-stamps.md#endorsement)).
+12. **A cases file follows its feature.** It is renamed with the feature and deleted
+    with it. When the `## Acceptance criteria` change, the cases of a `reviewed`
+    file are out of date until a person reviews them again
+    ([`references/feature-cases.md`](references/feature-cases.md) § When the
+    criteria change). Never set `status: reviewed` or `ac_sha256:` without the
+    operator's explicit yes for that file.

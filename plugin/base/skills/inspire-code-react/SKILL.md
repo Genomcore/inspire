@@ -2,6 +2,7 @@
 name: inspire-code-react
 description: "React stack conventions: layering, tests, forbidden patterns, quality gates, build commands and seed conventions. Use when writing or testing code in a React package."
 stack: react
+base: inspire-skills@5a26688
 layer: frontend
 language: typescript
 ---
@@ -36,10 +37,8 @@ not the answer.
 - GIVEN/WHEN/THEN. **Mocks MUST be centralized** in a `tests/**/mocks/` layer and
   MUST NOT be defined inline per test; a test overrides only the fields it cares about.
 - Run: `npm run test` · `npm run test:e2e`.
-- The authoring detail — the GIVEN/WHEN/THEN comment discipline and the centralized
-  mock architecture with its extension steps — lives in
-  [`references/testing.md`](references/testing.md); read it before
-  writing or modifying any spec or mock.
+- The authoring detail (comment discipline, the centralized mock architecture) lives in
+  [`references/testing.md`](references/testing.md); read it before any spec or mock.
 
 ## Forbidden patterns
 - **No business logic or data fetching in components** — push it to a hook /
@@ -269,6 +268,7 @@ from `## Routes` above rather than reading a router file.
 
 ## References
 
-- [`references/testing.md`](references/testing.md) — the spec-authoring
-  detail: GIVEN/WHEN/THEN comment discipline, the centralized mock architecture and
-  how to extend it. Read before writing or modifying any spec or mock.
+- [`references/testing.md`](references/testing.md) — the spec-authoring detail and the
+  mock architecture. Read before writing or modifying any spec or mock.
+- [`references/coding-standards.md`](references/coding-standards.md) — the production-code
+  rules, with worked examples beside it. Read before writing or changing production code.

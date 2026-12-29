@@ -26,6 +26,13 @@ INSPIRE Factory builds every component the line names before the layout. The she
 use. A layout has no `**Deferred components:**` line: no component waits for a layout, so
 the two never form a circle.
 
+These four are the header lines a layout takes, between its title and its first `##`:
+`**Purpose:**`, `**State:**`, `**Pattern:**` and `**Components:**`. They are listed once, in
+`.inspire/bin/header-lines.tsv`. Nothing reads any other `**Label:**` line there, so the
+review reports it: a warning, or an error when the label is a misspelling of one of the
+four that the layout lacks (`**Component:**` with no `**Components:**`), since the line it
+meant to be is missing. The error blocks the pre-PR hook.
+
 ## The shell binds data
 
 The shell is the one layout that shows data and fires actions: the signed-in user in
