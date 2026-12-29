@@ -1,0 +1,1 @@
+{"exit": 1, "finding_count": 1, "findings": [{"rule": "cases-match-criteria", "message_substring": "carry no `ac_sha256`", "severity": "error"}]}

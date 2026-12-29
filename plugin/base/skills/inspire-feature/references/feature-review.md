@@ -36,6 +36,14 @@ Reviews one feature across all layers. Runs inline (no agents).
    exists and is not superseded or rejected — an ADR present is the current decision
    at its maturity. Surface prototype drift items that reference unimplemented ADR
    requirements.
+6. **Test cases.** When `{feature-id}.cases.md` sits beside the feature, run
+   `.inspire/bin/cases-match-criteria.sh` on it and report its findings. Then read
+   the cases as [`feature-cases.md`](feature-cases.md) § Review by a person asks,
+   and first of all check that **the data of each case are possible**: the case
+   starts from the actors and the data its file declares, and from a state the spec
+   allows. A script cannot check this. Report the file's `status:`; a `draft` is
+   named as not reviewed yet. When there is no cases file, report the layer `N/A`:
+   cases are opt-in per feature.
 
 **Output format (single):**
 
@@ -56,6 +64,7 @@ Reviews one feature across all layers. Runs inline (no agents).
 | screen spec (`*.screen.md`) | ✅/❌/N/A | Screens: {list} |
 | Prototype (/prototype) | ✅/⚠️/❌/N/A | Drift: {count} |
 | Specs (`*.action.md`) | ✅/❌/N/A | Actions: {list} |
+| Test cases (`*.cases.md`) | ✅/⚠️/❌/N/A | {status} · {n} cases · Findings: {count} |
 | ADR alignment | ✅/⚠️/❌ | |
 
 ## Issues

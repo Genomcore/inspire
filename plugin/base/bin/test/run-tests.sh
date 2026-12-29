@@ -321,6 +321,19 @@ if [ -z "$filter" ]; then
   rm -f "$translated_kb_out"
 fi
 
+if [ -z "$filter" ]; then
+  total=$((total + 1))
+  cases_hash_out="$(mktemp)"
+  if bash "$SCRIPT_DIR/test-cases-hash.sh" >"$cases_hash_out" 2>&1; then
+    echo "PASS cases-match-criteria.sh/hash"
+  else
+    failed=$((failed + 1))
+    echo "FAIL cases-match-criteria.sh/hash" >&2
+    cat "$cases_hash_out" >&2
+  fi
+  rm -f "$cases_hash_out"
+fi
+
 echo ""
 echo "Total: $total · Failed: $failed"
 [ $failed -eq 0 ]

@@ -1,0 +1,1 @@
+{"exit": 1, "finding_count": 1, "findings": [{"rule": "cases-match-criteria", "message_substring": "`SHR-06.cases.md` sits beside no `SHR-06.feature.md`", "severity": "error"}]}

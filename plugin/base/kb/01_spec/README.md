@@ -39,6 +39,7 @@ bundle, entity, action, process or screen id never starts with `_`.
 |---|---|---|
 | Module hub | `{module}.module.md` | `{module}` |
 | Feature (use case) | `{use-case}.feature.md` | `{use-case}` |
+| Test cases of a feature | `{use-case}.cases.md` | none of its own: `feature:` names its feature |
 | Entity | `{entity}.entity.md` | `id:` (`{module}.{entity}`) |
 | Action | `{entity}.{action}.action.md` | `id:` (`{module}::{entity}::{action}`) |
 | ADR (decision) | `{slug}.adr.md` | `adr-{slug}` |

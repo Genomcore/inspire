@@ -79,7 +79,7 @@ what `--skill` takes:
 |---|---|
 | `*.adr.md`, `*.adr.rationale.md` | adr |
 | `*.module.md` | module |
-| `*.feature.md` | feature |
+| `*.feature.md`, `*.cases.md` | feature |
 | `*.entity.md`, `*.action.md` | domain |
 | `*.face.md`, `*.bundle.md` | face |
 | `*.process.md` | process |
