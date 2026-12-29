@@ -2,7 +2,7 @@
 id: B5-react-skill-from-the-team
 title: "B5 — the React stack skill defers its own rules"
 created: 2026-10-30
-updated: 2026-11-25
+updated: 2026-12-22
 reporter: "@dario.blasco"
 closed_by: null
 closed_at: null
@@ -76,3 +76,10 @@ the plumbing.
 - No Factory port. The INSPIRE Factory reads the project's skills.
 - If the canonical copy lives in the team's repository, the external-source criterion
   that `F07-gates` dropped comes back here, not in F07.
+
+**Amended 2026-12-22 (`0290-stack-skills-track-team-base`, 0.33.0).**
+
+The team's React rules are now in `inspire-code-react/references/`, imported from
+`Genomcore/inspire-skills`. Ownership is decided: the team's repository owns the base, and
+INSPIRE owns its overrides and guardrails. Still open here: module boundaries, quality gates
+with their `gates:`, and whether the wording goes through the bench.

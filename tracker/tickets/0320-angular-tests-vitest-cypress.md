@@ -11,8 +11,8 @@ size: L
 importance: High
 skills: [code, config]
 status: Open
-blocked_by: [0290-stack-skills-track-team-base]
-related_to: [B1-config-replaces-bootstrap]
+blocked_by: []
+related_to: [B1-config-replaces-bootstrap, 0290-stack-skills-track-team-base]
 ---
 
 ## Origin
@@ -91,6 +91,6 @@ Factory, so it has its own ticket and is not part of 0290.
 
 - **Possible Factory work.** If the check finds a gap in the Factory, its ticket is filed in
   the Factory's tracker, and the two changes ship together.
-- **Why it waits for 0290.** That ticket puts the Angular rules in marked zones and records
-  the current default as INSPIRE's text with a guard. This ticket changes that text and that
-  guard.
+- **`0290-stack-skills-track-team-base` shipped in 0.33.0.** The Angular rules are in marked
+  zones, and the current default is INSPIRE's text with a guard in `import-base.json`. This
+  ticket changes that text and that guard.
