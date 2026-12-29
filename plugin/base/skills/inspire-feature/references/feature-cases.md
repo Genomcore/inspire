@@ -15,7 +15,14 @@ Cases are opt-in per feature. A feature without the file is valid. The format is
 `.inspire/bin/cases-match-criteria.sh` checks what a machine can check: every
 criterion has a case, every case names a criterion the feature has, each level is
 valid, no case id repeats, and the criteria have not changed since the review. It
-runs inside `review.sh`. That the data of a case are possible is not something it can
+runs inside `review.sh`. A row or a criterion inside an HTML comment does not count.
+A comment is one that starts a line and is closed; `<!--` after other text on its
+line is text.
+
+The check and the Factory find the cases by name. In every output language, write the
+heading `## Cases` and the three headers `AC`, `Case` and `Level` as the template has
+them. A label in the project's language goes after the name (`## Cases: Casos`). The
+other headings and headers are prose: translate them. That the data of a case are possible is not something it can
 check: that is the review below.
 
 ## Subcommand: cases
@@ -155,18 +162,25 @@ review and never replaces it. Go through the file with the operator and check:
 Then, only on the operator's explicit yes for this file:
 
 1. Set `status: reviewed` and `reviewed: "{today}"`.
-2. Set `ac_sha256:` to the output of
-   `.inspire/bin/cases-match-criteria.sh --hash {feature-id}.feature.md`. Never write
-   a hash by hand.
-3. Run `.inspire/bin/review.sh {feature-id}.cases.md`. At `reviewed`, what was a
-   warning in the draft is an error: fix it before the review is done.
+2. Set `ac_sha256:` to the output of `.inspire/bin/cases-match-criteria.sh --hash
+   <path>`, run from the project root with the path of the feature file. Never write a
+   hash by hand.
+3. Run `.inspire/bin/review.sh <path>` from the project root, with the path of the
+   cases file. At `reviewed`, what was a warning in the draft is an error: fix it
+   before the review is done.
 4. Stamp the file.
+
+Both commands take a path from the project root, as in step 6 of the subcommand. A
+file name alone is not a path the review finds: `review.sh` then checks nothing and
+prints `PASS`, and `--hash` stops with its usage line.
 
 ## When the criteria change
 
-The hash covers the text and the order of the criteria. It leaves out the checkbox and
-the line wrapping, so marking a criterion done changes nothing. When a criterion is
-changed, added, removed or moved, `cases-match-criteria.sh` reports the cases of the
-feature as out of date, as an error when they are `reviewed`. The fix is a review, not
+The hash covers the whole `Acceptance criteria` section of the feature: every
+criterion, in order, and any other line of the section, such as a paragraph under a
+criterion or a bullet without a checkbox. It leaves out the checkbox, the line wrapping
+and the HTML comments that start a line, so marking a criterion done changes nothing. When anything else
+in the section changes, `cases-match-criteria.sh` reports the cases of the feature as
+out of date, as an error when they are `reviewed`. The fix is a review, not
 a new hash: read the cases against the criteria of today, change the cases that no
 longer hold, and only then set the hash again as above.

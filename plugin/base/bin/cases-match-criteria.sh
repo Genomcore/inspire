@@ -25,6 +25,16 @@
 # `Level` cell is one of the levels. The columns are found by their names in the header
 # row, so their order is free and a project can add columns.
 #
+# The heading `## Cases` and the three headers `AC`, `Case` and `Level` are read as
+# written, in every output language: the Factory reads the same file by the same
+# names. A project in another language writes its label after the name, `## Cases:
+# Casos`, and translates the other headers (`Datos`, `Esperado`).
+#
+# An HTML comment that starts a line is not part of the file for this gate: a row
+# inside it is not a case, and a criterion inside it asks for none. `<!--` after other
+# text on its line is text, and so is a comment that nothing closes. A no-break space
+# reads as a space.
+#
 # What this gate checks, per feature that has a cases file:
 #
 #   criterion-without-case   a criterion with an id has no row
@@ -52,17 +62,22 @@
 # not once per feature, so a project that has no cases yet does not get a warning
 # on each feature at every review.
 #
-# The hash. `--hash <feature.md>` prints it. It is the SHA-256 of the criteria as one
-# line each, `AC-3: text`, in the order of the file. The checkbox is left out, so
-# marking a criterion done does not change it. A criterion wrapped over several lines
-# is joined and its spaces are collapsed, so wrapping it again does not change it
-# either. A changed, added, removed or moved criterion does.
+# The hash. `--hash <feature.md>` prints it. It is the SHA-256 of the whole
+# `Acceptance criteria` section: every line of it, a paragraph after an empty line, a
+# continuation without indent and a bullet without a checkbox included. Two things are
+# left out. The checkbox, so marking a criterion done does not change the hash. The
+# line breaks and the runs of spaces, which read as one space, so wrapping a criterion
+# again does not change it either. An HTML comment that starts a line is left out too. Any other change
+# to the section changes the hash. The bytes are read in the C locale and a no-break
+# space reads as a space, so the hash is the same on every machine.
 #
 # Severity follows the cases file's own `status:`, as the lifecycle-progressive rules
 # follow `lifecycle:`:
 #
 #   draft     → warning  (nobody has reviewed it; a draft must not block)
 #   reviewed  → error    (a person signed these cases off against these criteria)
+#
+# A draft without its Cases table is a warning as well.
 #
 # A header that cannot be read (`status:` outside the two values, a `feature:` that
 # names another feature) is an error at any status: without it nothing else here can
@@ -75,7 +90,9 @@
 #
 # Scope. A directory checks every feature under it. A feature file checks that
 # feature. A cases file checks the feature it sits beside, so a skill that writes
-# `SHR-05.cases.md` reviews that one file and gets these rules.
+# `SHR-05.cases.md` reviews that one file and gets these rules. The note that counts
+# the features without cases is for a directory: one feature file without cases gives
+# no finding, so a commit of that feature says nothing about cases.
 #
 # Usage:
 #   .inspire/bin/cases-match-criteria.sh                       # every feature
@@ -84,6 +101,10 @@
 #   .inspire/bin/cases-match-criteria.sh --hash path/to/SHR-05.feature.md
 
 set -uo pipefail
+
+# Every byte reads the same on every machine: in a UTF-8 locale some awks take a
+# no-break space for a space and some do not, and the hash would differ between them.
+export LC_ALL=C
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/_lib.sh"
@@ -99,33 +120,87 @@ _sha256() {
   fi
 }
 
-# feature_criteria <feature.md> — one line per criterion, `AC-3: text`, without the
-# checkbox, with a wrapped criterion joined and its spaces collapsed. A criterion
-# without an id prints its text alone. This is the text the hash is taken from.
-feature_criteria() {
-  sdd_body_section "$1" "Acceptance criteria" | awk '
-    function flush() {
-      if (!have) return
-      gsub(/[[:space:]]+/, " ", text)
+NBSP="$(printf '\302\240')"
+WORK="$(mktemp -d -t cases-match.XXXXXX)"
+trap 'rm -rf "$WORK"' EXIT
+
+# without_comments <file> — the file as this gate reads it: its HTML comments
+# blanked out, line structure kept, and each no-break space read as a space.
+#
+# A comment is one that starts a line (up to three spaces before `<!--`) and runs to
+# the `-->` that closes it, on that line or a later one, as a Markdown reader takes
+# an HTML block. What follows `-->` on its line stays. `<!-->` and `<!--->` are whole
+# comments. `<!--` after other text on its line is text: a criterion or a cell can
+# quote it. A comment that nothing closes is text too, so it never hides the lines
+# after it. A fenced block passes through as it is.
+#
+# The no-break space: in the C locale it is two bytes that `[[:space:]]` does not
+# take, and a criterion or a row written with one would stop counting without a word.
+without_comments() {
+  awk -v nbsp="$NBSP" '
+      { l = $0; gsub(nbsp, " ", l); line[NR] = l }
+      END {
+        i = 1
+        while (i <= NR) {
+          l = line[i]
+          if (sdd_fence(l) || sdd_in_fence()) { print l; i++; continue }
+          if (l ~ /^ ? ? ?<!--/) {
+            rest = l; sub(/^ ? ? ?<!--/, "", rest)
+            last = 0; tail = ""
+            if (substr(rest, 1, 1) == ">") { last = i; tail = substr(rest, 2) }
+            else if (substr(rest, 1, 2) == "->") { last = i; tail = substr(rest, 3) }
+            else if ((p = index(rest, "-->")) > 0) { last = i; tail = substr(rest, p + 3) }
+            else for (j = i + 1; j <= NR; j++) {
+              if ((p = index(line[j], "-->")) > 0) { last = j; tail = substr(line[j], p + 3); break }
+            }
+            if (last) {
+              for (j = i; j < last; j++) print ""
+              sub(/^[ \t]+/, "", tail)
+              print tail
+              i = last + 1
+              continue
+            }
+          }
+          print l; i++
+        }
+      }
+    '"${SDD_AWK_FENCE_FUNCS}" "$1"
+}
+
+# section_of <file> <section> — the section without its HTML comments. The comments
+# go first: a template comment names the sections, and it is not one of them.
+section_of() {
+  without_comments "$1" > "$WORK/plain.md"
+  sdd_body_section "$WORK/plain.md" "$2"
+}
+
+# criteria_text <feature.md> — the whole `Acceptance criteria` section as one line:
+# the checkbox of a bullet removed, line breaks and runs of spaces read as one space.
+# This is the text the hash is taken from.
+criteria_text() {
+  section_of "$1" "Acceptance criteria" | awk '
+    {
+      line = $0
+      sub(/^[ \t]*-[ \t]+\[[ xX]\][ \t]*/, "- ", line)
+      text = text " " line
+    }
+    END {
+      gsub(/[ \t\r\v\f]+/, " ", text)
       sub(/^ /, "", text); sub(/ $/, "", text)
       print text
-      have = 0; text = ""
     }
-    /^-[[:space:]]+\[[ xX]\]/ {
-      flush()
-      line = $0
-      sub(/^-[[:space:]]+\[[ xX]\][[:space:]]*/, "", line)
-      text = line; have = 1
-      next
-    }
-    have && /^[[:space:]]+[^[:space:]]/ { text = text " " $0; next }
-    { flush() }
-    END { flush() }
   '
 }
 
+# criteria_ids <feature.md> — the ids of the criteria, one per line, in the order of
+# the file. A criterion is a checkbox bullet, as criteria-have-tests.sh reads it.
+criteria_ids() {
+  section_of "$1" "Acceptance criteria" \
+    | sed -nE 's/^-[[:space:]]+\[[ xX]\][[:space:]]*(AC-[0-9]+)(:.*|[[:space:]].*)?$/\1/p'
+}
+
 criteria_hash() {
-  feature_criteria "$1" | _sha256
+  criteria_text "$1" | _sha256
 }
 
 if [ "${1:-}" = "--hash" ]; then
@@ -152,9 +227,8 @@ if [ ! -e "$SCOPE" ]; then
 fi
 
 TAB="$(printf '\t')"
-CRITERIA_IDS="$(mktemp -t cases-criteria.XXXXXX)"
-CASE_ROWS="$(mktemp -t cases-rows.XXXXXX)"
-trap 'rm -f "$CRITERIA_IDS" "$CASE_ROWS"' EXIT
+CRITERIA_IDS="$WORK/criteria-ids"
+CASE_ROWS="$WORK/case-rows"
 
 _report() {  # _report <severity> <target> <message>
   sdd_finding "$1" "$RULE" "$2" "$3"
@@ -214,9 +288,8 @@ check_feature() {
   fi
 
   # ── The table ─────────────────────────────────────────────────────────────
-  feature_criteria "$feature" \
-    | sed -nE 's/^(AC-[0-9]+)(:.*|[[:space:]].*)?$/\1/p' > "$CRITERIA_IDS"
-  sdd_body_section "$cases" "Cases" > "$CASE_ROWS"
+  criteria_ids "$feature" > "$CRITERIA_IDS"
+  section_of "$cases" "Cases" > "$CASE_ROWS"
 
   local kind message
   while IFS="$TAB" read -r kind message; do
@@ -282,7 +355,7 @@ check_feature() {
     }
     END {
       if (!header_seen || !col_ac || !col_case || !col_level) {
-        say("E", "`## Cases` of " cname " has no table with the columns `AC`, `Case` and `Level` — the cases are the rows of that table")
+        say("S", "`## Cases` of " cname " has no table with the columns `AC`, `Case` and `Level` — the cases are the rows of that table, and the heading `## Cases` and these three headers are written as they are here in every output language (a label goes after the name: `## Cases: Casos`)")
         exit
       }
       for (i = 1; i <= ncrit; i++) {
@@ -335,8 +408,10 @@ if [ "$DRAFT_COUNT" -gt 0 ]; then
     "test cases still a draft: $DRAFT_COUNT ($DRAFT_CASES) — nobody has reviewed them yet; a person reviews a draft before its cases count (\`/inspire-feature cases\`)"
 fi
 
-# One note for the run, not one finding per feature (see the header).
-if [ "$WITHOUT_COUNT" -gt 0 ]; then
+# One note for the run, not one finding per feature (see the header). A run on one
+# feature file gives none: cases are opt-in, and a commit of a feature without them
+# has nothing to hear about cases.
+if [ "$WITHOUT_COUNT" -gt 0 ] && [ -d "$SCOPE" ]; then
   sdd_finding "info" "$RULE" "$SCOPE" \
     "features without test cases: $WITHOUT_COUNT of $FEATURES_SEEN ($WITHOUT_CASES) — each agent that checks their criteria decides with which data; a cases file beside a feature (\`{feature}.cases.md\`) fixes that data once, reviewed by a person"
 fi

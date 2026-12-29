@@ -70,11 +70,16 @@ cases; it blocks nothing.
   inside `review.sh`. It reports a criterion with no case, a case that names a criterion the
   feature does not have, a level outside `api` and `browser`, a case id used twice, and a
   cases file beside no feature. A reviewed file keeps `ac_sha256`, the hash of the criteria
-  at the review, which `cases-match-criteria.sh --hash` prints. When a criterion is changed,
-  added, removed or moved, the review reports the cases as out of date until a person reviews
-  them again. Ticking a criterion's checkbox does not change the hash. The findings are
-  warnings on a `draft` and errors on a `reviewed` file, so only reviewed cases block a pull
-  request. Two `info` lines name the features without cases and the files still in draft.
+  at the review, which `cases-match-criteria.sh --hash` prints. The hash covers the whole
+  `Acceptance criteria` section, so when anything in it changes the review reports the cases
+  as out of date until a person reviews them again. Ticking a criterion's checkbox, wrapping
+  a line again or adding an HTML comment on lines of its own does not change the hash, and
+  the hash is the same in every locale. A row or a criterion inside such a comment does not
+  count. The findings are warnings on a `draft` and errors on a `reviewed` file, so
+  only reviewed cases block a pull request. Two `info` lines name the features without cases
+  and the files still in draft; a run on one feature file without cases says nothing. In
+  every output language the heading `## Cases` and the headers `AC`, `Case` and `Level` stay
+  as the template has them.
 - **`/inspire-feature cases {feature-id}` drafts the cases of a feature.** It reads the
   feature and the spec files that realize it, never the code or the tests, and writes a
   draft with at least one case per criterion and the questions the spec leaves open. It

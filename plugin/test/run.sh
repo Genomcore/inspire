@@ -167,6 +167,7 @@ for s in "lib-tests.sh${TAB}_lib.sh/readers" \
          "test-decisions.sh${TAB}decisions.sh/behaviour" \
          "test-heading-keys.sh${TAB}heading-keys.sh/behaviour" \
          "test-translated-kb.sh${TAB}review.sh/translated-kb" \
+         "test-cases-hash.sh${TAB}cases-match-criteria.sh/hash" \
          "test-session-kb.sh${TAB}review.sh/session-kb"; do
   script="${s%%$TAB*}"; label="${s#*$TAB}"
   [ -f "$GOLDEN/$script" ] || continue

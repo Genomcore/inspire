@@ -4,7 +4,7 @@ status: draft
 # `status:` is `draft` until a person reviews the cases, then `reviewed`.
 # A reviewed file adds two keys, written at the review and never by hand before it:
 #   reviewed: "{YYYY-MM-DD}"        the date of the review
-#   ac_sha256: "{hash}"             `.inspire/bin/cases-match-criteria.sh --hash {FEATURE-ID}.feature.md`
+#   ac_sha256: "{hash}"             `.inspire/bin/cases-match-criteria.sh --hash <path of the feature file>`
 ---
 
 # {FEATURE-ID}: Test cases
@@ -42,7 +42,9 @@ the application running whole.
   case id, `C<n>`: ids are write-once, never renumbered and never reused, and gaps are
   legal. `Level` is one of the project's levels (`api` and `browser` by default). The
   columns are found by their names, so their order is free and a project may add
-  columns. Every criterion of the feature has at least one row.
+  columns. The heading `## Cases` and the headers `AC`, `Case` and `Level` stay as they
+  are in every output language; a label goes after the name (`## Cases: Casos`). Every
+  criterion of the feature has at least one row.
 -->
 
 ## Questions for the spec

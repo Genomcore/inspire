@@ -97,7 +97,7 @@ An example, for a feature `SHR-05` with three criteria:
 feature: SHR-05
 status: reviewed
 reviewed: "2026-12-17"
-ac_sha256: "e8c378b0f71bd5c85c17fbc7f3e34c27ca411c8bdaaf27a23fbfa847f3486295"
+ac_sha256: "25267a00c8195d5e9f0d6a63d791233eb0e34d0ef711132924b1d49e167a10b0"
 ---
 
 # SHR-05: Test cases
